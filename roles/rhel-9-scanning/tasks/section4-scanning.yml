@@ -1,0 +1,493 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to securtiy hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Scanning
+
+### Section 4 - Logging and Auditing
+
+### Pre-tasks: Gathering system architecture
+  # Related rules: 4.1.3, 4.1.5, 4.1.13
+  - name: Section 4 | Identify the System Architecture
+    block:
+    - name: Section 4 | System Architecture 64-bit
+      set_fact:
+        system_arch: 64
+      when: ansible_architecture == "x86_64"
+
+    - name: Section 4 | System Architecture 32-bit
+      set_fact:
+        system_arch: 32
+      when: ansible_architecture == "i686" or ansible_architecture == "i386"
+    tags:
+      - rule_4.1.3
+      - rule_4.1.5
+      - rule_4.1.13
+
+##### Rule 4.1.1.1
+  # - name: SCAN | 4.1.1.1 | Ensure auditd is installed (Automated)
+  #   block:
+  #   - name: SCAN | 4.1.1.1 | Ensure auditd is Installed
+  #     shell: rpm -q audit
+  #     register: rule_4_1_1_1
+  #     ignore_errors: yes
+    
+  #   - set_fact: 
+  #       rule_4_1_1_1_result: true
+  #     when: rule_4_1_1_1.rc == 0
+  #   - set_fact:
+  #       all_results: "{{ all_results|combine({'4.1.1.1':rule_4_1_1_1_result|default(false)}) }}"
+  #   when: rhel9_rule_4_1_1_1
+  #   ignore_errors: yes
+  #   tags:
+  #     - rule_4.1.1.1
+  #     - audit
+  #     - level2
+  #     - scan
+
+##### Rule 4.1.1.2
+  - name: SCAN | 4.1.1.2 | Ensure auditing for processes that start prior to auditd is enabled (Automated)
+    block:
+    - name: SCAN | 4.1.1.2 | Ensure Auditing for Processes that Start Prior to auditd is Enabled
+      shell: grubby --info=ALL | grep -Po '\baudit=1\b'
+      register: rule_4_1_1_2
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_4_1_1_2_result: true
+      when: rule_4_1_1_2.rc == 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.1.2':rule_4_1_1_2_result|default(false)}) }}"
+    when: rhel9_rule_4_1_1_2
+    ignore_errors: yes
+    tags:
+      - rule_4.1.1.2
+      - audit
+      - level2
+      - scan
+
+##### Rule 4.1.1.3
+  # CIS recommendation is '8192' or larger, however the number could be adjusted according to customer's policy
+  - name: SCAN | 4.1.1.3 | Ensure audit_backlog_limit is sufficient (Automated)
+    block:
+    - name: SCAN | 4.1.1.3 | Ensure audit_backlog_limit is Sufficient
+      shell: grubby --info=ALL | grep -Po '\baudit_backlog_limit=\d+\b' | head -1 | cut -d '=' -f2
+      register: rule_4_1_1_3
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_4_1_1_3_result: true
+      when: rule_4_1_1_3.stdout|int >= 8192
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.1.3':rule_4_1_1_3_result|default(false)}) }}"
+    when: rhel9_rule_4_1_1_3
+    ignore_errors: yes
+    tags:
+      - rule_4.1.1.3
+      - audit
+      - level2
+      - scan
+
+##### Rule 4.1.1.4
+  - name: SCAN | 4.1.1.4 | Ensure auditd service is enabled (Automated)
+    block:
+    - name: SCAN | 4.1.1.4 |A| Ensure auditd Service is Enabled
+      shell: systemctl is-enabled auditd
+      register: rule_4_1_1_4_a
+      ignore_errors: yes
+
+    - name: SCAN | 4.1.1.4 |B| Ensure auditd Service is Enabled
+      shell: systemctl is-active auditd
+      register: rule_4_1_1_4_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_4_1_1_4_result: true
+      when: rule_4_1_1_4_a.rc == 0 and rule_4_1_1_4_b.rc == 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.1.4':rule_4_1_1_4_result|default(false)}) }}"
+    when: rhel9_rule_4_1_1_4
+    ignore_errors: yes
+    tags:
+      - rule_4.1.1.4
+      - audit
+      - level2
+      - scan
+
+##### Rule 4.1.2.1
+  # The size (MB) is according to customers's policy
+  - name: SCAN | 4.1.2.1 | Ensure audit log storage size is configured (Automated)
+    block:
+    - name: SCAN | 4.1.2.1 | Ensure audit Log Storage Size is Configured
+      shell: grep -w '^\s*max_log_file' /etc/audit/auditd.conf | awk '{print $3}'
+      register: rule_4_1_2_1
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_4_1_2_1_result: true
+      when: rule_4_1_2_1.stdout|int == log_storage_size|int
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.2.1':rule_4_1_2_1_result|default(false)}) }}"
+    when: rhel9_rule_4_1_2_1
+    ignore_errors: yes
+    tags:
+      - rule_4.1.2.1
+      - retention
+      - level2
+      - scan
+
+##### Rule 4.1.2.2
+  - name: SCAN | 4.1.2.2 | Ensure audit logs are not automatically deleted (Automated)
+    block:
+    - name: SCAN | 4.1.2.2 | Ensure Audit Logs are Not Automatically Deleted
+      shell: grep '^\s*max_log_file_action' /etc/audit/auditd.conf | awk '{print $3}'
+      register: rule_4_1_2_2
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_4_1_2_2_result: true
+      when: rule_4_1_2_2.stdout == "keep_logs"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.2.2':rule_4_1_2_2_result|default(false)}) }}"
+    when: rhel9_rule_4_1_2_2
+    ignore_errors: yes
+    tags:
+      - rule_4.1.2.2
+      - retention
+      - level2
+      - scan
+
+##### Rule 4.1.2.3 - TBD
+
+##### Rule 4.1.3.1
+  - name: SCAN | 4.1.3.1 | Ensure changes to system administration scope (sudoers) is collected (Automated)
+    block:
+    - name: SCAN | 4.1.3.1 |A| Ensure Changes to System Administration Scope (sudoers) is Collected
+      shell: grep -ih 'scope' /etc/audit/rules.d/*.rules | grep -i '\-w /etc/sudoers' | wc -l
+      register: rule_4_1_3_1_a
+      ignore_errors: yes
+
+    - name: SCAN | 4.1.3.1 |B| Ensure Changes to System Administration Scope (sudoers) is Collected
+      shell: auditctl -l | grep 'scope' | grep -i '\-w /etc/sudoers' | wc -l
+      register: rule_4_1_3_1_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_4_1_3_1_result: true
+      when: rule_4_1_3_1_a.stdout != "0" and rule_4_1_3_1_b.stdout != "0"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.3.1':rule_4_1_3_1_result|default(false)}) }}"
+    when: rhel9_rule_4_1_3_1
+    ignore_errors: yes
+    tags:
+      - rule_4.1.3.1
+      - events
+      - level2
+      - scan
+
+##### Rule 4.1.3.2
+##### Rule 4.1.3.3
+##### Rule 4.1.3.4
+
+##### Rule 4.1.3.5
+  - name: SCAN | 4.1.3.5 | Ensure events that modify the system's network environment are collected (Automated)
+    block:
+    - name: SCAN | 4.1.3.5 |A| Ensure Events that Modify the System's Network Environment are Collected
+      shell: grep -ih 'system-locale' /etc/audit/rules.d/*.rules | wc -l
+      register: rule_4_1_3_5_a
+      ignore_errors: yes
+
+    - name: SCAN | 4.1.3.5 |B| Ensure Events that Modify the System's Network Environment are Collected
+      shell: auditctl -l | grep 'system-locale' | wc -l
+      register: rule_4_1_3_5_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_4_1_3_5_result: true
+      when: rule_4_1_3_5_a.stdout != "0" and rule_4_1_3_5_b.stdout != "0"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.3.5':rule_4_1_3_5_result|default(false)}) }}"
+    when: rhel9_rule_4_1_3_5
+    ignore_errors: yes
+    tags:
+      - rule_4.1.3.5
+      - events
+      - level2
+      - scan
+
+##### Rule 4.1.3.6
+##### Rule 4.1.3.7
+
+##### Rule 4.1.3.8
+  - name: SCAN | 4.1.3.8 | Ensure events that modify user/group information are collected (Automated)
+    block:
+    - name: SCAN | 4.1.3.8 |A| Ensure Events that Modify User/Group Information On Disk Configuration
+      shell: grep -ih 'identity' /etc/audit/rules.d/*.rules | wc -l
+      register: rule_4_1_3_8_a
+      ignore_errors: yes
+
+    - name: SCAN | 4.1.3.8 |B| Ensure Events that Modify User/Group Information on Loaded Rules
+      shell: auditctl -l | grep 'identity' | wc -l
+      register: rule_4_1_3_8_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_4_1_3_8_result: true
+      when: rule_4_1_3_8_a.stdout != "0" and rule_4_1_3_8_b.stdout != "0"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.3.8':rule_4_1_3_8_result|default(false)}) }}"
+    when: rhel9_rule_4_1_3_8
+    ignore_errors: yes
+    tags:
+      - rule_4.1.3.8
+      - events
+      - level2
+      - scan
+
+##### Rule 4.1.3.9
+##### Rule 4.1.3.10
+
+##### Rule 4.1.3.11
+  - name: SCAN | 4.1.3.11 | Ensure session initiation information is collected (Automated)
+    block:
+    - name: SCAN | 4.1.3.11 |A| Ensure Session Initiation Information is Collected
+      shell: grep -ih 'session' /etc/audit/rules.d/*.rules | wc -l
+      register: rule_4_1_3_11_a
+      ignore_errors: yes
+
+    - name: SCAN | 4.1.3.11 |B| Ensure Session Initiation Information is Collected
+      shell: auditctl -l | grep 'session' | wc -l
+      register: rule_4_1_3_11_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_4_1_3_11_result: true
+      when: rule_4_1_3_11_a.stdout != "0" and rule_4_1_3_11_b.stdout != "0"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.3.11':rule_4_1_3_11_result|default(false)}) }}"
+    when: rhel9_rule_4_1_3_11
+    ignore_errors: yes
+    tags:
+      - rule_4.1.3.11
+      - events
+      - level2
+      - scan
+
+##### Rule 4.1.3.12
+  - name: SCAN | 4.1.3.12 | Ensure login and logout events are collected (Automated)
+    block:
+    - name: SCAN | 4.1.3.12 |A| Ensure Login and Logout Events On Disk Config
+      shell: grep -ih 'logins' /etc/audit/rules.d/*.rules | wc -l
+      register: rule_4_1_3_12_a
+      ignore_errors: yes
+
+    - name: SCAN | 4.1.3.12 |B| Ensure Login and Logout Events On Loaded Rules
+      shell: auditctl -l | grep 'logins' | wc -l
+      register: rule_4_1_3_12_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_4_1_3_12_result: true
+      when: rule_4_1_3_12_a.stdout != "0" and rule_4_1_3_12_b.stdout != "0"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.3.12':rule_4_1_3_12_result|default(false)}) }}"
+    when: rhel9_rule_4_1_3_12
+    ignore_errors: yes
+    tags:
+      - rule_4.1.3.12
+      - events
+      - level2
+      - scan
+
+##### Rule 4.1.3.13
+  - name: SCAN | 4.1.3.13 | Ensure file deletion events by users are collected (Automated)
+    block:
+    - name: SCAN | 4.1.3.13 |A| Ensure File Deletion Events by Users on Disk Config
+      shell: grep -ih 'delete' /etc/audit/rules.d/*.rules | wc -l
+      register: rule_4_1_3_13_a
+      ignore_errors: yes
+
+    - name: SCAN | 4.1.3.13 |B| Ensure File Deletion Events by Users on Loaded Rules
+      shell: auditctl -l | grep 'delete' | wc -l
+      register: rule_4_1_3_13_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_4_1_3_13_result: true
+      when: rule_4_1_3_13_a.stdout != "0" and rule_4_1_3_13_b.stdout != "0"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.1.3.13':rule_4_1_3_13_result|default(false)}) }}"
+    when: rhel9_rule_4_1_3_13
+    ignore_errors: yes
+    tags:
+      - rule_4.1.3.13
+      - events
+      - level2
+      - scan
+
+##### Rule 4.1.3.14
+##### Rule 4.1.3.15
+##### Rule 4.1.3.16
+##### Rule 4.1.3.17
+##### Rule 4.1.3.18
+##### Rule 4.1.3.19
+##### Rule 4.1.3.20
+##### Rule 4.1.3.21
+##### Rule 4.1.4.1
+##### Rule 4.1.4.2
+##### Rule 4.1.4.3
+##### Rule 4.1.4.4
+##### Rule 4.1.4.5
+##### Rule 4.1.4.6
+##### Rule 4.1.4.7
+##### Rule 4.1.4.8
+##### Rule 4.1.4.9
+##### Rule 4.1.4.10
+
+##### Rule 4.2.1.1 TBD
+  # - name: SCAN | 4.2.1.1 | Ensure rsyslog is installed (Automated)
+  #   block:
+  #   - name: SCAN | 4.2.1.1 | Ensure rsyslog is Installed
+  #     shell: rpm -q rsyslog
+  #     register: rule_4_2_1_1
+  #     ignore_errors: yes
+    
+  #   - set_fact: 
+  #       rule_4_2_1_1_result: true
+  #     when: rule_4_2_1_1.rc == 0
+  #   - set_fact:
+  #       all_results: "{{ all_results|combine({'4.2.1.1':rule_4_2_1_1_result|default(false)}) }}"
+  #   when: rhel9_rule_4_2_1_1
+  #   ignore_errors: yes
+  #   tags:
+  #     - rule_4.2.1.1
+  #     - rsyslog
+  #     - level1
+  #     - scan
+
+##### Rule 4.2.1.2
+  - name: SCAN | 4.2.1.2 | Ensure rsyslog service is enabled (Automated)
+    block:
+    - name: SCAN | 4.2.1.2 |A| Ensure rsyslog Service is Enabled
+      shell: systemctl is-enabled rsyslog
+      register: rule_4_2_1_2_a
+      ignore_errors: yes
+
+    - name: SCAN | 4.2.1.2 |B| Ensure rsyslog Service is Enabled
+      shell: systemctl is-active rsyslog
+      register: rule_4_2_1_2_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_4_2_1_2_result: true
+      when: rule_4_2_1_2_a.rc == 0 and rule_4_2_1_2_b.rc == 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.2.1.2':rule_4_2_1_2_result|default(false)}) }}"
+    when: rhel9_rule_4_2_1_2
+    ignore_errors: yes
+    tags:
+      - rule_4.2.1.2
+      - rsyslog
+      - level1
+      - scan
+
+##### Rule 4.2.1.3
+  - name: SCAN | 4.2.1.3 | Ensure journald is configured to send logs to rsyslog (Manual)
+    block:
+    - name: SCAN | 4.2.1.3 | Ensure journald is Configured to Send Logs to rsyslog
+      shell: grep '^\s*ForwardToSyslog' /etc/systemd/journald.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+      register: rule_4_2_1_3
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_4_2_1_3_result: true
+      when: rule_4_2_1_3.stdout|lower == "yes"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.2.1.3':rule_4_2_1_3_result|default(false)}) }}"
+    when: rhel9_rule_4_2_1_3
+    ignore_errors: yes
+    tags:
+      - rule_4.2.1.3
+      - journald
+      - level1
+      - scan
+
+##### Rule 4.2.1.4
+  - name: SCAN | 4.2.1.4 | Ensure rsyslog default file permissions are configured (Automated)
+    block:
+    - name: SCAN | 4.2.1.4 | Ensure rsyslog Default File Permissions are Configured
+      shell: grep -Ps -h '^\h*\$FileCreateMode\h+0[0,2,4,6][0,2,4]0\b' /etc/rsyslog.conf | awk '{print $2}'
+      register: rule_4_2_1_4
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_4_2_1_4_result: true
+      when: rule_4_2_1_4.stdout == "0640" or rule_4_2_1_4.stdout == "0600"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.2.1.4':rule_4_2_1_4_result|default(false)}) }}"
+    when: rhel9_rule_4_2_1_4
+    ignore_errors: yes
+    tags:
+      - rule_4.2.1.4
+      - rsyslog
+      - level1
+      - scan
+
+##### Rule 4.2.1.5
+##### Rule 4.2.1.6
+##### Rule 4.2.1.7
+##### Rule 4.2.2.1.1
+##### Rule 4.2.2.1.2
+##### Rule 4.2.2.1.3
+##### Rule 4.2.2.1.4
+##### Rule 4.2.2.2
+
+##### Rule 4.2.2.3
+  - name: SCAN | 4.2.2.3 | Ensure journald is configured to compress large log files (Automated)
+    block:
+    - name: SCAN | 4.2.2.3 | Ensure journald is Configured to Compress Large Log Files
+      shell: grep -hi '^\s*Compress' /etc/systemd/journald.conf | cut -d '=' -f2
+      register: rule_4_2_2_3
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_4_2_2_3_result: true
+      when: rule_4_2_2_3.stdout|lower == "yes"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.2.2.3':rule_4_2_2_3_result|default(false)}) }}"
+    when: rhel9_rule_4_2_2_3
+    ignore_errors: yes
+    tags:
+      - rule_4.2.2.3
+      - journald
+      - level1
+      - scan
+
+##### Rule 4.2.2.4
+  - name: SCAN | 4.2.2.4 | Ensure journald is configured to write logfiles to persistent disk (Automated)
+    block:
+    - name: SCAN | 4.2.2.4 | Ensure journald is Configured to Write LogFiles to Persistent Disk
+      shell: grep -hi '^\s*Storage' /etc/systemd/journald.conf | cut -d '=' -f2
+      register: rule_4_2_2_4
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_4_2_2_4_result: true
+      when: rule_4_2_2_4.stdout|lower == "persistent"
+    - set_fact:
+        all_results: "{{ all_results|combine({'4.2.2.4':rule_4_2_2_4_result|default(false)}) }}"
+    when: rhel9_rule_4_2_2_4
+    ignore_errors: yes
+    tags:
+      - rule_4.2.2.4
+      - journald
+      - level1
+      - scan
+
+##### Rule 4.2.2.5
+##### Rule 4.2.2.6
+##### Rule 4.2.2.7
+##### Rule 4.2.3
+##### Rule 4.3
+
+#********* END *********#s

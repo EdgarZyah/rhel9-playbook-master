@@ -1,0 +1,608 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Scanning
+
+### Section 5 - Access, Authentication and Authorization
+
+##### Rule 5.1.1
+  - name: SCAN | 5.1.1 | Ensure cron daemon is enabled (Automated)
+    block:
+    - name: SCAN | 5.1.1 |A| Ensure cron Daemon is Enabled
+      shell: systemctl is-enabled crond
+      register: rule_5_1_1_a
+      ignore_errors: yes
+      
+    - name: SCAN | 5.1.1 |B| Ensure cron Daemon is Running
+      shell: systemctl is-active crond
+      register: rule_5_1_1_b
+      ignore_errors: yes
+      
+    - set_fact: 
+        rule_5_1_1_result: true
+      when: rule_5_1_1_a.rc == 0 and rule_5_1_1_b.rc == 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.1.1':rule_5_1_1_result|default(false)}) }}"
+    when: rhel9_rule_5_1_1
+    ignore_errors: yes
+    tags:
+      - rule_5.1.1
+      - cron
+      - level1
+      - scan
+
+##### Rule 5.1.2
+  - name: SCAN | 5.1.2 | Ensure permissions on /etc/crontab are configured (Automated)
+    block:
+    - name: SCAN | 5.1.2 | Ensure Permissions on /etc/crontab are Configured
+      shell: stat -L -c %u%g%a /etc/crontab
+      register: rule_5_1_2
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_1_2_result: true
+      when: rule_5_1_2.stdout == "00600"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.1.2':rule_5_1_2_result|default(false)}) }}"
+    when: rhel9_rule_5_1_2
+    ignore_errors: yes
+    tags:
+      - rule_5.1.2
+      - cron
+      - permission
+      - level1
+      - scan
+
+##### Rule 5.1.3
+  - name: SCAN | 5.1.3 | Ensure permissions on /etc/cron.hourly are configured (Automated)
+    block:
+    - name: SCAN | 5.1.3 | Ensure Permissions on /etc/cron.hourly are Configured
+      shell: stat -L -c %u%g%a /etc/cron.hourly
+      register: rule_5_1_3
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_1_3_result: true
+      when: rule_5_1_3.stdout == "00700" or rule_5_1_3.stdout == "00600"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.1.3':rule_5_1_3_result|default(false)}) }}"
+    when: rhel9_rule_5_1_3
+    ignore_errors: yes
+    tags:
+      - rule_5.1.3
+      - cron
+      - permission
+      - level1
+      - scan
+
+##### Rule 5.1.4
+  - name: SCAN | 5.1.4 | Ensure permissions on /etc/cron.daily are configured (Automated)
+    block:
+    - name: SCAN | 5.1.4 | Ensure Permissions on /etc/cron.daily are Configured
+      shell: stat -L -c %u%g%a /etc/cron.daily
+      register: rule_5_1_4
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_1_4_result: true
+      when: rule_5_1_4.stdout == "00700" or rule_5_1_4.stdout == "00600"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.1.4':rule_5_1_4_result|default(false)}) }}"
+    when: rhel9_rule_5_1_4
+    ignore_errors: yes
+    tags:
+      - rule_5.1.4
+      - cron
+      - permission
+      - level1
+      - scan
+
+##### Rule 5.1.5
+  - name: SCAN | 5.1.5 | Ensure permissions on /etc/cron.weekly are configured (Automated)
+    block:
+    - name: SCAN | 5.1.5 | Ensure Permissions on /etc/cron.weekly are Configured
+      shell: stat -L -c %u%g%a /etc/cron.weekly
+      register: rule_5_1_5
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_1_5_result: true
+      when: rule_5_1_5.stdout == "00700" or rule_5_1_5.stdout == "00600"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.1.5':rule_5_1_5_result|default(false)}) }}"
+    when: rhel9_rule_5_1_5
+    ignore_errors: yes
+    tags:
+      - rule_5.1.5
+      - cron
+      - permission
+      - level1
+      - scan
+
+##### Rule 5.1.6
+  - name: SCAN | 5.1.6 | Ensure permissions on /etc/cron.monthly are configured (Automated)
+    block:
+    - name: SCAN | 5.1.6 | Ensure Permissions on /etc/cron.monthly are Configured
+      shell: stat -L -c %u%g%a /etc/cron.monthly
+      register: rule_5_1_6
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_1_6_result: true
+      when: rule_5_1_6.stdout == "00700" or rule_5_1_6.stdout == "00600"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.1.6':rule_5_1_6_result|default(false)}) }}"
+    when: rhel9_rule_5_1_6
+    ignore_errors: yes
+    tags:
+      - rule_5.1.6
+      - cron
+      - permission
+      - level1
+      - scan
+
+##### Rule 5.1.7
+  - name: SCAN | 5.1.7 | Ensure permissions on /etc/cron.d are configured (Automated)
+    block:
+    - name: SCAN | 5.1.7 | Ensure Permissions on /etc/cron.d are Configured
+      shell: stat -L -c %u%g%a /etc/cron.d
+      register: rule_5_1_7
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_1_7_result: true
+      when: rule_5_1_7.stdout == "00700" or rule_5_1_7.stdout == "00600"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.1.7':rule_5_1_7_result|default(false)}) }}"
+    when: rhel9_rule_5_1_7
+    ignore_errors: yes
+    tags:
+      - rule_5.1.7
+      - cron
+      - permission
+      - level1
+      - scan
+
+##### Rule 5.1.8
+  - name: SCAN | 5.1.8 | Ensure cron is restricted to authorized users (Automated)
+    block:
+    - name: SCAN | 5.1.8 | Verify If cronie Package is Installed or Not
+      shell: systemctl is-active crond
+      register: rule_5_1_8
+      ignore_errors: yes
+
+    - name: SCAN | 5.1.8 |A| Ensure cron is Restricted to Authorized Users
+      shell: stat -L -c %u%g%a /etc/cron.allow
+      register: rule_5_1_8_a
+      ignore_errors: yes
+
+    - name: SCAN | 5.1.8 |B| Ensure cron is Restricted to Authorized Users
+      shell: stat -L /etc/cron.deny
+      register: rule_5_1_8_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_5_1_8_result: true
+      when: >-
+           (rule_5_1_8.rc != 0) or
+           (rule_5_1_8_a.stdout == "00600" and rule_5_1_8_b.rc != 0)
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.1.8':rule_5_1_8_result|default(false)}) }}"
+    when: rhel9_rule_5_1_8
+    ignore_errors: yes
+    tags:
+      - rule_5.1.8
+      - cron
+      - permission
+      - level1
+      - scan
+
+##### Rule 5.1.9
+  - name: SCAN | 5.1.9 | Ensure at is restricted to authorized users (Automated)
+    block:
+    - name: SCAN | 5.1.9 | Ensure at is Restricted to Authorized Users
+      shell: systemctl is-active atd
+      register: rule_5_1_9
+      ignore_errors: yes
+
+    - name: SCAN | 5.1.9 |A| Ensure at is Restricted to Authorized Users
+      shell: stat -L -c %u%g%a /etc/at.allow
+      register: rule_5_1_9_a
+      ignore_errors: yes
+
+    - name: SCAN | 5.1.9 |B| Ensure at is Restricted to Authorized Users
+      shell: stat -L /etc/at.deny
+      register: rule_5_1_9_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_5_1_9_result: true
+      when: >-
+           (rule_5_1_9.rc != 0) or
+           (rule_5_1_9_a.stdout == "00600" and rule_5_1_9_b.rc != 0)
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.1.9':rule_5_1_9_result|default(false)}) }}"
+    when: rhel9_rule_5_1_9
+    ignore_errors: yes
+    tags:
+      - rule_5.1.9
+      - at
+      - permission
+      - level1
+      - scan
+
+##### Rule 5.2.1
+  - name: SCAN | 5.2.1 | Ensure permissions on /etc/ssh/sshd_config are configured (Automated)
+    block:
+    - name: SCAN | 5.2.1 | Ensure Permissions on /etc/ssh/sshd_config are Configured
+      shell: stat -L -c %u%g%a /etc/ssh/sshd_config
+      register: rule_5_2_1
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_1_result: true
+      when: rule_5_2_1.stdout == "00600"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.1':rule_5_2_1_result|default(false)}) }}"
+    when: rhel9_rule_5_2_1
+    ignore_errors: yes
+    tags:
+      - rule_5.2.1
+      - sshd
+      - permission
+      - level1
+      - scan
+
+##### Rule 5.2.2 (Manual)
+##### Rule 5.2.3 (Manual)
+##### Rule 5.2.4 (Manual)
+
+##### Rule 5.2.5
+  - name: SCAN | 5.2.5 | Ensure SSH LogLevel is appropriate (Automated)
+    block:
+    - name: SCAN | 5.2.5 | Ensure SSH LogLevel is Appropriate
+      shell: sshd -T | grep -i 'loglevel' | awk '{print $2}'
+      register: rule_5_2_5
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_5_result: true
+      when: rule_5_2_5.stdout == "INFO" or rule_5_2_5.stdout == "VERBOSE"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.5':rule_5_2_5_result|default(false)}) }}"
+    when: rhel9_rule_5_2_5
+    ignore_errors: yes
+    tags:
+      - rule_5.2.5
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.6
+##### Rule 5.2.7
+
+##### Rule 5.2.8
+  - name: SCAN | 5.2.8 | Ensure SSH HostbasedAuthentication is disabled (Automated)
+    block:
+    - name: SCAN | 5.2.8 | Ensure SSH HostbasedAuthentication is Disabled
+      shell: sshd -T | grep -i 'hostbasedauthentication' | awk '{print $2}'
+      register: rule_5_2_8
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_8_result: true
+      when: rule_5_2_8.stdout == "no"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.8':rule_5_2_8_result|default(false)}) }}"
+    when: rhel9_rule_5_2_8
+    ignore_errors: yes
+    tags:
+      - rule_5.2.8
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.9
+  - name: SCAN | 5.2.9 | Ensure SSH PermitEmptyPasswords is disabled (Automated)
+    block:
+    - name: SCAN | 5.2.9 | Ensure SSH PermitEmptyPasswords is Disabled
+      shell: sshd -T | grep -i 'permitemptypasswords' | awk '{print $2}'
+      register: rule_5_2_9
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_9_result: true
+      when: rule_5_2_9.stdout == "no"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.9':rule_5_2_9_result|default(false)}) }}"
+    when: rhel9_rule_5_2_9
+    ignore_errors: yes
+    tags:
+      - rule_5.2.9
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.10
+  - name: SCAN | 5.2.10 | Ensure SSH PermitUserEnvironment is disabled (Automated)
+    block:
+    - name: SCAN | 5.2.10 | Ensure SSH PermitUserEnvironment is Disabled
+      shell: sshd -T | grep -i 'permituserenvironment' | awk '{print $2}'
+      register: rule_5_2_10
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_10_result: true
+      when: rule_5_2_10.stdout == "no"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.10':rule_5_2_10_result|default(false)}) }}"
+    when: rhel9_rule_5_2_10
+    ignore_errors: yes
+    tags:
+      - rule_5.2.10
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.11
+  - name: SCAN | 5.2.11 | Ensure SSH IgnoreRhosts is enabled (Automated)
+    block:
+    - name: SCAN | 5.2.11 | Ensure SSH IgnoreRhosts is Enabled
+      shell: sshd -T | grep -i 'ignorerhosts' | awk '{print $2}'
+      register: rule_5_2_11
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_11_result: true
+      when: rule_5_2_11.stdout == "yes"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.11':rule_5_2_11_result|default(false)}) }}"
+    when: rhel9_rule_5_2_11
+    ignore_errors: yes
+    tags:
+      - rule_5.2.11
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.12
+  - name: SCAN | 5.2.12 | Ensure SSH X11 forwarding is disabled (Automated)
+    block:
+    - name: SCAN | 5.2.12 | Ensure SSH X11 Forwarding is Disabled
+      shell: grep -Ei '^\s*x11forwarding\s+yes' /etc/ssh/sshd_config
+      register: rule_5_2_12
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_12_result: true
+      when: rule_5_2_12.stdout == ""
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.12':rule_5_2_12_result|default(false)}) }}"
+    when: rhel9_rule_5_2_12
+    ignore_errors: yes
+    tags:
+      - rule_5.2.12
+      - sshd
+      - level2
+      - scan
+
+##### Rule 5.2.13
+  - name: SCAN | 5.2.13 | Ensure SSH AllowTcpForwarding is disabled (Automated)
+    block:
+    - name: SCAN | 5.2.13 | Ensure SSH AllowTcpForwarding is Disabled
+      shell: sshd -T | grep -i 'allowtcpforwarding' | awk '{print $2}'
+      register: rule_5_2_13
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_5_2_13_result: true
+      when: rule_5_2_13.stdout == "no"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.13':rule_5_2_13_result|default(false)}) }}"
+    when: rhel9_rule_5_2_13
+    ignore_errors: yes
+    tags:
+      - rule_5.2.13
+      - sshd
+      - level2
+      - scan
+
+##### Rule 5.2.14 (Manual)
+
+##### Rule 5.2.15
+  - name: SCAN | 5.2.15 | Ensure SSH warning banner is configured (Automated)
+    block:
+    - name: SCAN | 5.2.15 | Ensure SSH Warning Banner is Configured
+      shell: sshd -T | grep -i 'banner' | awk '{print $2}'
+      register: rule_5_2_15
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_15_result: true
+      when: rule_5_2_15.stdout != "none"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.15':rule_5_2_15_result|default(false)}) }}"
+    when: rhel9_rule_5_2_15
+    ignore_errors: yes
+    tags:
+      - rule_5.2.15
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.16
+  - name: SCAN | 5.2.16 | Ensure SSH MaxAuthTries is set to 4 or less (Automated)
+    block:
+    - name: SCAN | 5.2.16 | Ensure SSH MaxAuthTries is Set to 4 or Less
+      shell: sshd -T | grep -i 'maxauthtries' | awk '{print $2}'
+      register: rule_5_2_16
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_16_result: true
+      when: rule_5_2_16.stdout|int <= 4
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.16':rule_5_2_16_result|default(false)}) }}"
+    when: rhel9_rule_5_2_16
+    ignore_errors: yes
+    tags:
+      - rule_5.2.16
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.17
+  - name: SCAN | 5.2.17 | Ensure SSH MaxStartups is configured (Automated)
+    block:
+    - name: SCAN | 5.2.17 | Ensure SSH MaxStartups is Configured
+      shell: sshd -T | grep -iw 'maxstartups' | awk '{print $2}'
+      register: rule_5_2_17
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_17_result: true
+      when: rule_5_2_17.stdout == "10:30:60"
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.17':rule_5_2_17_result|default(false)}) }}"
+    when: rhel9_rule_5_2_17
+    ignore_errors: yes
+    tags:
+      - rule_5.2.17
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.18
+  - name: SCAN | 5.2.18 | Ensure SSH MaxSessions is set to 10 or less (Automated)
+    block:
+    - name: SCAN | 5.2.18 | Ensure SSH MaxSessions is Set to 10 or Less
+      shell: sshd -T | grep -i 'maxsessions' | awk '{print $2}'
+      register: rule_5_2_18
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_18_result: true
+      when: rule_5_2_18.stdout|int <= 10
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.18':rule_5_2_18_result|default(false)}) }}"
+    when: rhel9_rule_5_2_18
+    ignore_errors: yes
+    tags:
+      - rule_5.2.18
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.19
+  - name: SCAN | 5.2.19 | Ensure SSH LoginGraceTime is set to one minute or less (Automated)
+    block:
+    - name: SCAN | 5.2.19 | Ensure SSH LoginGraceTime is Set to One Minute (60 secs) or Less
+      shell: sshd -T | grep -i 'logingracetime' | awk '{print $2}'
+      register: rule_5_2_19
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_5_2_19_result: true
+      when: rule_5_2_19.stdout|int >= 1 and rule_5_2_19.stdout|int <= 60
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.19':rule_5_2_19_result|default(false)}) }}"
+    when: rhel9_rule_5_2_19
+    ignore_errors: yes
+    tags:
+      - rule_5.2.19
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.2.20 - Each ClientAliveInterval and ClientAliveCountMax is greater than 0 (CIS recommends ClientAliveInterval is 15 and ClientAliveCountMax is 3)
+  - name: SCAN | 5.2.20 | Ensure SSH Idle Timeout Interval is configured (Automated)
+    block:
+    - name: SCAN | 5.2.20 |A| Ensure SSH Idle Timeout Interval (ClientAliveInterval) Parameter is Configured
+      shell: sshd -T | grep -i 'clientaliveinterval' | awk '{print $2}'
+      register: rule_5_2_20_a
+      ignore_errors: yes
+
+    - name: SCAN | 5.2.20 |B| Ensure SSH Idle Timeout Interval (ClientAliveCountMax) Parameter is Configured
+      shell: sshd -T | grep -i 'clientalivecountmax' | awk '{print $2}'
+      register: rule_5_2_20_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_5_2_20_result: true
+      when: rule_5_2_20_a.stdout|int > 0 and rule_5_2_20_b.stdout|int >= 3
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.2.20':rule_5_2_20_result|default(false)}) }}"
+    when: rhel9_rule_5_2_20
+    ignore_errors: yes
+    tags:
+      - rule_5.2.20
+      - sshd
+      - level1
+      - scan
+
+##### Rule 5.3.1 - TBD
+  - name: SCAN | 5.3.1 | Ensure sudo is installed (Automated)
+    block:
+    - name: SCAN | 5.3.1 | Ensure sudo is Installed
+      shell: rpm -q sudo
+      register: rule_5_3_1
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_5_3_1_result: true
+      when: rule_5_3_1.rc == 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.3.1':rule_5_3_1_result|default(false)}) }}"
+    when: rhel9_rule_5_3_1
+    ignore_errors: yes
+    tags:
+      - rule_5.3.1
+      - privilege
+      - level1
+      - scan
+
+##### Rule 5.3.2
+##### Rule 5.3.3
+##### Rule 5.3.4
+##### Rule 5.3.5
+##### Rule 5.3.6
+##### Rule 5.3.7
+##### Rule 5.4.1
+##### Rule 5.4.2
+##### Rule 5.5.1
+##### Rule 5.5.2
+##### Rule 5.5.3
+##### Rule 5.5.4
+##### Rule 5.6.1.1
+##### Rule 5.6.1.2
+##### Rule 5.6.1.3
+##### Rule 5.6.1.4
+##### Rule 5.6.1.5
+##### Rule 5.6.2
+##### Rule 5.6.3
+##### Rule 5.6.4
+##### Rule 5.6.5
+
+##### Rule 5.6.6 - TBD
+  - name: SCAN | 5.6.6 | Ensure root password is set (Automated)
+    block:
+    - name: SCAN | 5.6.6 | Ensure root Password is Set
+      shell: passwd -S root | grep 'PS'
+      register: rule_5_6_6
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_5_6_6_result: true
+      when: rule_5_6_6.rc == 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'5.6.6':rule_5_6_6_result|default(false)}) }}"
+    when: rhel9_rule_5_6_6
+    ignore_errors: yes
+    tags:
+      - rule_5.6.6
+      - user-account
+      - level1
+      - scan
+
+#********* END *********#

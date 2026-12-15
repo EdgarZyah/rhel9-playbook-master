@@ -1,0 +1,1091 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to scanning purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Rollback
+
+### Section 3 - Network Configuration
+
+### Pre-rollback section 3
+## Checking IPv6 Status
+##### Rule 3.1.1
+  - name: 3.1.1 | ROLLBACK | Ensure IPv6 status is identified (Manual)
+    block:
+    - name: 3.1.1 | ROLLBACK | Ensure IPv6 Status is Identified
+      shell: grep -Pqs '^\h*0\b' /sys/module/ipv6/parameters/disable_ipv6 && echo -e "enabled" || echo -e "disabled"
+      register: ipv6_status
+      ignore_errors: yes
+    tags:
+      - rule_3.1.1
+      - rule_3.2.1
+      - rule_3.3.1
+      - rule_3.3.2
+      - rule_3.3.9
+      - ipv6
+      - level1
+      - rollback
+
+##### Rule 3.1.2
+##### Rule 3.1.3
+
+##### Rule 3.2.1, IPv4 rule
+  - name: 3.2.1 | ROLLBACK | Ensure IP forwarding is disabled
+    block:
+    - name: 3.2.1 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.2.1 | ROLLBACK | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.ip_forward' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_2_1
+        ignore_errors: yes  
+
+      - name: 3.2.1 | ROLLBACK | On the Fly Config Value - Before
+        shell: sysctl net.ipv4.ip_forward | awk '{print $3}'
+        register: ip4_config_value_3_2_1
+        ignore_errors: yes
+
+    - name: 3.2.1 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.2.1 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          ip4_sysctl_file_3_2_1: "{{ harden_results['3.2.1'].audits[0].content | b64decode }}" 
+          ip4_forward_3_2_1: "{{ harden_results['3.2.1'].audits[1] }}"
+          ip4_forward_3_2_1_conf: "{{ harden_results['3.2.1'].audits[2] }}"
+          ip4_harden_changed_3_2_1: "{{ harden_results['3.2.1'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.2.1 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.2.1 | ROLLBACK |A| Ensure IP Forwarding is Disabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.ip_forward, value: '{{ ip4_forward_3_2_1_conf }}' }
+        ignore_errors: yes
+        register: ip4_rollback_3_2_1_a
+        when: (ip4_config_file_3_2_1.stdout != ip4_forward_3_2_1_conf) and ip4_forward_3_2_1_conf != ""
+
+      - name: 3.2.1 | ROLLBACK |B| Ensure IP Forwarding is Disabled - Modify
+        sysctl:
+          name: net.ipv4.ip_forward
+          state: absent
+          reload: yes
+        diff: yes
+        register: ip4_rollback_3_2_1_b
+        ignore_errors: yes
+        when: ip4_forward_3_2_1_conf == ""
+
+      - name: 3.2.1 | ROLLBACK |C| Ensure IP Forwarding is Disabled - Modify on the Fly
+        shell: sysctl -w net.ipv4.ip_forward={{ ip4_forward_3_2_1 }}
+        register: ip4_rollback_3_2_1_c
+        ignore_errors: yes
+        when: (ip4_config_value_3_2_1.stdout|int != ip4_forward_3_2_1|int)
+    when: rhel9_rule_3_2_1
+    tags:
+      - rule_3.2.1
+      - ip-forwarding
+      - ipv4
+      - level1
+      - rollback
+
+##### Rule 3.2.1, IPv6 rule
+  - name: 3.2.1 | ROLLBACK | IPv6 | Ensure IP forwarding is disabled
+    block:
+    - name: 3.2.1 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.2.1 | ROLLBACK | IPv6 | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.all\.forwarding' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_2_1
+        ignore_errors: yes  
+
+      - name: 3.2.1 | ROLLBACK | IPv6 | On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.all.forwarding | awk '{print $3}'
+        register: ip6_config_value_3_2_1
+        ignore_errors: yes
+
+    - name: 3.2.1 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.2.1 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          ip6_sysctl_file_3_2_1: "{{ harden_results['3.2.1_ipv6'].audits[0].content | b64decode }}" 
+          ip6_forward_3_2_1: "{{ harden_results['3.2.1_ipv6'].audits[1] }}"
+          ip6_forward_3_2_1_conf: "{{ harden_results['3.2.1_ipv6'].audits[2] }}"
+          ip6_harden_changed_3_2_1: "{{ harden_results['3.2.1_ipv6'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.2.1 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.2.1 | ROLLBACK | IPv6 |A| Ensure IP Forwarding is Disabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv6.conf.all.forwarding, value: '{{ ip6_forward_3_2_1_conf }}' }
+        ignore_errors: yes
+        register: ip6_rollback_3_2_1_a
+        when: (ip6_config_file_3_2_1.stdout != ip6_forward_3_2_1_conf) and ip6_forward_3_2_1_conf != ""
+
+      - name: 3.2.1 | ROLLBACK | IPv6 |B| Ensure IP Forwarding is Disabled - Modify
+        sysctl:
+          name: net.ipv6.conf.all.forwarding
+          state: absent
+          reload: yes
+        diff: yes
+        register: ip6_rollback_3_2_1_b
+        ignore_errors: yes
+        when: ip6_forward_3_2_1_conf == ""
+
+      - name: 3.2.1 | ROLLBACK | IPv6 |C| Ensure IP Forwarding is Disabled - Modify on the Fly
+        shell: sysctl -w net.ipv6.conf.all.forwarding={{ ip6_forward_3_2_1 }}
+        register: ip6_rollback_3_2_1_c
+        ignore_errors: yes
+        when: (ip6_config_value_3_2_1.stdout|int != ip6_forward_3_2_1|int)
+    when: rhel9_rule_3_2_1
+    tags:
+      - rule_3.2.1
+      - ip-forwarding
+      - ipv6
+      - level1
+      - rollback
+
+##### Rule 3.2.2
+  - name: 3.2.2 | ROLLBACK | Ensure packet redirect sending is disabled (Automated)
+    block:
+    - name: 3.2.2 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.2.2 | ROLLBACK |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.all\.send_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_2_2_a
+        ignore_errors: yes
+
+      - name: 3.2.2 | ROLLBACK |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.default\.send_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_2_2_b
+        ignore_errors: yes
+
+      - name: 3.2.2 | ROLLBACK |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.send_redirects | awk '{print $3}'
+        register: config_value_3_2_2_a
+        ignore_errors: yes
+
+      - name: 3.2.2 | ROLLBACK |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.send_redirects | awk '{print $3}'
+        register: config_value_3_2_2_b
+        ignore_errors: yes
+
+    - name: 3.2.2 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.2.2 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          sysctl_file_3_2_2: "{{ harden_results['3.2.2'].audits[0].content | b64decode }}" 
+          redirects_all_3_2_2: "{{ harden_results['3.2.2'].audits[1] }}"
+          redirects_default_3_2_2: "{{ harden_results['3.2.2'].audits[2] }}"
+          redirects_all_3_2_2_conf: "{{ harden_results['3.2.2'].audits[3] }}"
+          redirects_default_3_2_2_conf: "{{ harden_results['3.2.2'].audits[4] }}"
+          harden_changed_3_2_2: "{{ harden_results['3.2.2'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.2.2 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.2.2 | ROLLBACK |A| Ensure Packet Redirect Sending is Disabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.send_redirects, value: '{{ redirects_all_3_2_2_conf }}' }
+          - { name: net.ipv4.conf.default.send_redirects, value: '{{ redirects_default_3_2_2_conf }}' }
+        ignore_errors: yes
+        register: rollback_3_2_2_a
+        when: >
+             (config_file_3_2_2_a.stdout != redirects_all_3_2_2_conf or config_file_3_2_2_b.stdout != redirects_default_3_2_2_conf) and
+             (redirects_all_3_2_2_conf != "" or redirects_default_3_2_2_conf != "")
+
+      - name: 3.2.2 | ROLLBACK |B| Ensure Packet Redirect Sending is Disabled - Modify
+        sysctl:
+          name: net.ipv4.conf.all.send_redirects
+          state: absent
+          reload: yes
+        register: rollback_3_2_2_b
+        ignore_errors: yes
+        when: redirects_all_3_2_2_conf == ""
+
+      - name: 3.2.2 | ROLLBACK |C| Ensure Packet Redirect Sending is Disabled - Modify
+        sysctl:
+          name: net.ipv4.conf.default.send_redirects
+          state: absent
+          reload: yes
+        register: rollback_3_2_2_c
+        ignore_errors: yes
+        when: redirects_default_3_2_2_conf == ""
+
+      - name: 3.2.2 | ROLLBACK |D| Ensure Packet Redirect Sending is Disabled - Modify on the Fly
+        shell: sysctl -w net.ipv4.ip_forward={{ redirects_all_3_2_2 }}
+        register: rollback_3_2_2_d
+        ignore_errors: yes
+        when: (config_value_3_2_2_a.stdout|int != redirects_all_3_2_2|int)
+
+      - name: 3.2.2 | ROLLBACK |E| Ensure Packet Redirect Sending is Disabled - Modify on the Fly
+        shell: sysctl -w net.ipv4.conf.default.send_redirects={{ redirects_default_3_2_2 }}
+        register: rollback_3_2_2_e
+        ignore_errors: yes
+        when: (config_value_3_2_2_b.stdout|int != redirects_default_3_2_2|int)
+    when: rhel9_rule_3_2_2
+    tags:
+      - rule_3.2.2
+      - icmp
+      - ipv4
+      - level1
+      - rollback
+
+##### Rule 3.3.1, IPv4 block
+  - name: 3.3.1 | ROLLBACK | Ensure source routed packets are not accepted (Automated)
+    block:
+    - name: 3.3.1 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.1 | ROLLBACK |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.all\.accept_source_route' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_3_1_a
+        ignore_errors: yes
+
+      - name: 3.3.1 | ROLLBACK |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.default\.accept_source_route' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_3_1_b
+        ignore_errors: yes
+
+      - name: 3.3.1 | ROLLBACK |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.accept_source_route | awk '{print $3}'
+        register: ip4_config_value_3_3_1_a
+        ignore_errors: yes
+
+      - name: 3.3.1 | ROLLBACK |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.accept_source_route | awk '{print $3}'
+        register: ip4_config_value_3_3_1_b
+        ignore_errors: yes
+
+    - name: 3.3.1 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.1 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          ip4_sysctl_file_3_3_1: "{{ harden_results['3.3.1'].audits[0].content | b64decode }}" 
+          ip4_route_all_3_3_1: "{{ harden_results['3.3.1'].audits[1] }}"
+          ip4_route_default_3_3_1: "{{ harden_results['3.3.1'].audits[2] }}"
+          ip4_route_all_3_3_1_conf: "{{ harden_results['3.3.1'].audits[3] }}"
+          ip4_route_default_3_3_1_conf: "{{ harden_results['3.3.1'].audits[4] }}"
+          ip4_harden_changed_3_3_1: "{{ harden_results['3.3.1'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.1 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.1 | ROLLBACK |A| Ensure Source Routed Packets Are not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.accept_source_route, value: '{{ ip4_route_all_3_3_1_conf }}' }
+          - { name: net.ipv4.conf.default.accept_source_route, value: '{{ ip4_route_default_3_3_1_conf }}' }
+        ignore_errors: yes
+        register: ip4_rollback_3_3_1_a
+        when: >
+             (ip4_config_file_3_3_1_a.stdout != ip4_route_all_3_3_1_conf or ip4_config_file_3_3_1_b.stdout != ip4_route_default_3_3_1_conf) and
+             (ip4_route_all_3_3_1_conf != "" or ip4_route_default_3_3_1_conf != "")
+
+      - name: 3.3.1 | ROLLBACK |B| Ensure Source Routed Packets Are not Accepted - Modify
+        sysctl:
+          name: net.ipv4.conf.all.accept_source_route
+          state: absent
+          reload: yes
+        register: ip4_rollback_3_3_1_b
+        ignore_errors: yes
+        when: ip4_route_all_3_3_1_conf == ""
+
+      - name: 3.3.1 | ROLLBACK |C| Ensure Source Routed Packets Are not Accepted - Modify
+        sysctl:
+          name: net.ipv4.conf.default.accept_source_route
+          state: absent
+          reload: yes
+        register: ip4_rollback_3_3_1_c
+        ignore_errors: yes
+        when: ip4_route_default_3_3_1_conf == ""
+
+      - name: 3.3.1 | ROLLBACK |D| Ensure Source Routed Packets Are not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv4.conf.all.accept_source_route={{ ip4_route_all_3_3_1 }}
+        register: ip4_rollback_3_3_1_d
+        ignore_errors: yes
+        when: (ip4_config_value_3_3_1_a.stdout|int != ip4_route_all_3_3_1|int)
+
+      - name: 3.3.1 | ROLLBACK |E| Ensure Source Routed Packets Are not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv4.conf.default.accept_source_route={{ ip4_route_default_3_3_1 }}
+        register: ip4_rollback_3_3_1_e
+        ignore_errors: yes
+        when: (ip4_config_value_3_3_1_b.stdout|int != ip4_route_default_3_3_1|int)
+    when: rhel9_rule_3_3_1
+    tags:
+      - rule_3.3.1
+      - route
+      - ipv4
+      - level1
+      - rollback
+
+##### Rule 3.3.1, IPv6 block
+  - name: 3.3.1 | ROLLBACK | IPv6 | Ensure source routed packets are not accepted (Automated)
+    block:
+    - name: 3.3.1 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.1 | ROLLBACK | IPv6 |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.all\.accept_source_route' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_3_1_a
+        ignore_errors: yes
+
+      - name: 3.3.1 | ROLLBACK | IPv6 |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.default\.accept_source_route' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_3_1_b
+        ignore_errors: yes
+
+      - name: 3.3.1 | ROLLBACK | IPv6 |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.all.accept_source_route | awk '{print $3}'
+        register: ip6_config_value_3_3_1_a
+        ignore_errors: yes
+
+      - name: 3.3.1 | ROLLBACK | IPv6 |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.default.accept_source_route | awk '{print $3}'
+        register: ip6_config_value_3_3_1_b
+        ignore_errors: yes
+
+    - name: 3.3.1 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.1 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          ip6_sysctl_file_3_3_1: "{{ harden_results['3.3.1_ipv6'].audits[0].content | b64decode }}" 
+          ip6_route_all_3_3_1: "{{ harden_results['3.3.1_ipv6'].audits[1] }}"
+          ip6_route_default_3_3_1: "{{ harden_results['3.3.1_ipv6'].audits[2] }}"
+          ip6_route_all_3_3_1_conf: "{{ harden_results['3.3.1_ipv6'].audits[3] }}"
+          ip6_route_default_3_3_1_conf: "{{ harden_results['3.3.1_ipv6'].audits[4] }}"
+          ip6_harden_changed_3_3_1: "{{ harden_results['3.3.1_ipv6'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.1 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.1 | ROLLBACK | IPv6 |A| Ensure Source Routed Packets Are not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv6.conf.all.accept_source_route, value: '{{ ip6_route_all_3_3_1_conf }}' }
+          - { name: net.ipv6.conf.default.accept_source_route, value: '{{ ip6_route_default_3_3_1_conf }}' }
+        ignore_errors: yes
+        register: ip6_rollback_3_3_1_a
+        when: >
+             (ip6_config_file_3_3_1_a.stdout != ip6_route_all_3_3_1_conf or ip6_config_file_3_3_1_b.stdout != ip6_route_default_3_3_1_conf) and
+             (ip6_route_all_3_3_1_conf != "" or ip6_route_default_3_3_1_conf != "")
+
+      - name: 3.3.1 | ROLLBACK | IPv6 |B| Ensure Source Routed Packets Are not Accepted - Modify
+        sysctl:
+          name: net.ipv6.conf.all.accept_source_route
+          state: absent
+          reload: yes
+        register: ip6_rollback_3_3_1_b
+        ignore_errors: yes
+        when: ip6_route_all_3_3_1_conf == ""
+
+      - name: 3.3.1 | ROLLBACK | IPv6 |C| Ensure Source Routed Packets Are not Accepted - Modify
+        sysctl:
+          name: net.ipv6.conf.default.accept_source_route
+          state: absent
+          reload: yes
+        register: ip6_rollback_3_3_1_c
+        ignore_errors: yes
+        when: ip6_route_default_3_3_1_conf == ""
+
+      - name: 3.3.1 | ROLLBACK | IPv6 |D| Ensure Source Routed Packets Are not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv6.conf.all.accept_source_route={{ ip6_route_all_3_3_1 }}
+        register: ip6_rollback_3_3_1_d
+        ignore_errors: yes
+        when: (ip6_config_value_3_3_1_a.stdout|int != ip6_route_all_3_3_1|int)
+
+      - name: 3.3.1 | ROLLBACK | IPv6 |E| Ensure Source Routed Packets Are not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv6.conf.default.accept_source_route={{ ip6_route_default_3_3_1 }}
+        register: ip6_rollback_3_3_1_e
+        ignore_errors: yes
+        when: (ip6_config_value_3_3_1_b.stdout|int != ip6_route_default_3_3_1|int)
+    when: rhel9_rule_3_3_1
+    tags:
+      - rule_3.3.1
+      - route
+      - ipv6
+      - level1
+      - rollback
+
+##### Rule 3.3.2, IPv4 block
+  - name: 3.3.2 | ROLLBACK | Ensure ICMP redirects are not accepted (Automated)
+    block:
+    - name: 3.3.2 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.2 | ROLLBACK |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.all\.accept_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_3_2_a
+        ignore_errors: yes
+
+      - name: 3.3.2 | ROLLBACK |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.default\.accept_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_3_2_b
+        ignore_errors: yes
+
+      - name: 3.3.2 | ROLLBACK |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.accept_redirects | awk '{print $3}'
+        register: ip4_config_value_3_3_2_a
+        ignore_errors: yes
+
+      - name: 3.3.2 | ROLLBACK |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.accept_redirects | awk '{print $3}'
+        register: ip4_config_value_3_3_2_b
+        ignore_errors: yes
+
+    - name: 3.3.2 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.2 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          ip4_sysctl_file_3_3_2: "{{ harden_results['3.3.2'].audits[0].content | b64decode }}" 
+          ip4_redirects_all_3_3_2: "{{ harden_results['3.3.2'].audits[1] }}"
+          ip4_redirects_default_3_3_2: "{{ harden_results['3.3.2'].audits[2] }}"
+          ip4_redirects_all_3_3_2_conf: "{{ harden_results['3.3.2'].audits[3] }}"
+          ip4_redirects_default_3_3_2_conf: "{{ harden_results['3.3.2'].audits[4] }}"
+          ip4_harden_changed_3_3_2: "{{ harden_results['3.3.2'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.2 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.2 | ROLLBACK |A| Ensure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.accept_redirects, value: '{{ ip4_redirects_all_3_3_2_conf }}' }
+          - { name: net.ipv4.conf.default.accept_redirects, value: '{{ ip4_redirects_default_3_3_2_conf }}' }
+        ignore_errors: yes
+        register: ip4_rollback_3_3_2_a
+        when: >
+             (ip4_config_file_3_3_2_a.stdout != ip4_redirects_all_3_3_2_conf or ip4_config_file_3_3_2_b.stdout != ip4_redirects_default_3_3_2_conf) and
+             (ip4_redirects_all_3_3_2_conf != "" or ip4_redirects_default_3_3_2_conf != "")
+
+      - name: 3.3.2 | ROLLBACK |B| Ensure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: net.ipv4.conf.all.accept_redirects
+          state: absent
+          reload: yes
+        register: ip4_rollback_3_3_2_b
+        ignore_errors: yes
+        when: ip4_redirects_all_3_3_2_conf == ""
+
+      - name: 3.3.2 | ROLLBACK |C| Ensure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: net.ipv4.conf.default.accept_redirects
+          state: absent
+          reload: yes
+        register: ip4_rollback_3_3_2_c
+        ignore_errors: yes
+        when: ip4_redirects_default_3_3_2_conf == ""
+
+      - name: 3.3.2 | ROLLBACK |D| Ensure ICMP Redirects are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv4.conf.all.accept_redirects={{ ip4_redirects_all_3_3_2 }}
+        register: ip4_rollback_3_3_2_d
+        ignore_errors: yes
+        when: (ip4_config_value_3_3_2_a.stdout|int != ip4_redirects_all_3_3_2|int)
+
+      - name: 3.3.2 | ROLLBACK |E| Ensure ICMP Redirects are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv4.conf.default.accept_redirects={{ ip4_redirects_default_3_3_2 }}
+        register: ip4_rollback_3_3_2_e
+        ignore_errors: yes
+        when: (ip4_config_value_3_3_2_b.stdout|int != ip4_redirects_default_3_3_2|int)
+    when: rhel9_rule_3_3_2
+    tags:
+      - rule_3.3.2
+      - icmp
+      - ipv4
+      - level1
+      - rollback
+
+##### Rule 3.3.2, IPv6 block
+  - name: 3.3.2 | ROLLBACK | IPv6 | Ensure ICMP redirects are not accepted (Automated)
+    block:
+    - name: 3.3.2 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.2 | ROLLBACK | IPv6 |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.all\.accept_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_3_2_a
+        ignore_errors: yes
+
+      - name: 3.3.2 | ROLLBACK | IPv6 |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.default\.accept_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_3_2_b
+        ignore_errors: yes
+
+      - name: 3.3.2 | ROLLBACK | IPv6 |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.all.accept_redirects | awk '{print $3}'
+        register: ip6_config_value_3_3_2_a
+        ignore_errors: yes
+
+      - name: 3.3.2 | ROLLBACK | IPv6 |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.default.accept_redirects | awk '{print $3}'
+        register: ip6_config_value_3_3_2_b
+        ignore_errors: yes
+
+    - name: 3.3.2 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.2 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          ip6_sysctl_file_3_3_2: "{{ harden_results['3.3.2_ipv6'].audits[0].content | b64decode }}" 
+          ip6_redirects_all_3_3_2: "{{ harden_results['3.3.2_ipv6'].audits[1] }}"
+          ip6_redirects_default_3_3_2: "{{ harden_results['3.3.2_ipv6'].audits[2] }}"
+          ip6_redirects_all_3_3_2_conf: "{{ harden_results['3.3.2_ipv6'].audits[3] }}"
+          ip6_redirects_default_3_3_2_conf: "{{ harden_results['3.3.2_ipv6'].audits[4] }}"
+          ip6_harden_changed_3_3_2: "{{ harden_results['3.3.2_ipv6'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.2 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.2 | ROLLBACK | IPv6 |A| Ensure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv6.conf.all.accept_redirects, value: '{{ ip6_redirects_all_3_3_2_conf }}' }
+          - { name: net.ipv6.conf.default.accept_redirects, value: '{{ ip6_redirects_default_3_3_2_conf }}' }
+        ignore_errors: yes
+        register: ip6_rollback_3_3_2_a
+        when: >
+             (ip6_config_file_3_3_2_a.stdout != ip6_redirects_all_3_3_2_conf or ip6_config_file_3_3_2_b.stdout != ip6_redirects_default_3_3_2_conf) and
+             (ip6_redirects_all_3_3_2_conf != "" or ip6_redirects_default_3_3_2_conf != "")
+
+      - name: 3.3.2 | ROLLBACK | IPv6 |B| Ensure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: net.ipv6.conf.all.accept_redirects
+          state: absent
+          reload: yes
+        register: ip6_rollback_3_3_2_b
+        ignore_errors: yes
+        when: ip6_redirects_all_3_3_2_conf == ""
+
+      - name: 3.3.2 | ROLLBACK | IPv6 |C| Ensure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: net.ipv6.conf.default.accept_redirects
+          state: absent
+          reload: yes
+        register: ip6_rollback_3_3_2_c
+        ignore_errors: yes
+        when: ip6_redirects_default_3_3_2_conf == ""
+
+      - name: 3.3.2 | ROLLBACK | IPv6 |D| Ensure ICMP Redirects are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv6.conf.all.accept_redirects={{ ip6_redirects_all_3_3_2 }}
+        register: ip6_rollback_3_3_2_d
+        ignore_errors: yes
+        when: (ip6_config_value_3_3_2_a.stdout|int != ip6_redirects_all_3_3_2|int)
+
+      - name: 3.3.2 | ROLLBACK | IPv6 |E| Ensure ICMP Redirects are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv6.conf.default.accept_redirects={{ ip6_redirects_default_3_3_2 }}
+        register: ip6_rollback_3_3_2_e
+        ignore_errors: yes
+        when: (ip6_config_value_3_3_2_b.stdout|int != ip6_redirects_default_3_3_2|int)
+    when: rhel9_rule_3_3_2
+    tags:
+      - rule_3.3.2
+      - icmp
+      - ipv6
+      - level1
+      - rollback
+
+##### Rule 3.3.3
+  - name: 3.3.3 | ROLLBACK | Ensure secure ICMP redirects are not accepted (Automated)
+    block:
+    - name: 3.3.3 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.3 | ROLLBACK |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.all\.secure_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_3_a
+        ignore_errors: yes
+
+      - name: 3.3.3 | ROLLBACK |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.default\.secure_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_3_b
+        ignore_errors: yes
+
+      - name: 3.3.3 | ROLLBACK |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.secure_redirects | awk '{print $3}'
+        register: config_value_3_3_3_a
+        ignore_errors: yes
+
+      - name: 3.3.3 | ROLLBACK |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.secure_redirects | awk '{print $3}'
+        register: config_value_3_3_3_b
+        ignore_errors: yes
+
+    - name: 3.3.3 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.3 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          sysctl_file_3_3_3: "{{ harden_results['3.3.3'].audits[0].content | b64decode }}" 
+          secure_all_3_3_3: "{{ harden_results['3.3.3'].audits[1] }}"
+          secure_default_3_3_3: "{{ harden_results['3.3.3'].audits[2] }}"
+          secure_all_3_3_3_conf: "{{ harden_results['3.3.3'].audits[3] }}"
+          secure_default_3_3_3_conf: "{{ harden_results['3.3.3'].audits[4] }}"
+          harden_changed_3_3_3: "{{ harden_results['3.3.3'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.3 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.3 | ROLLBACK |A| Ensure Secure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.secure_redirects, value: '{{ secure_all_3_3_3_conf }}' }
+          - { name: net.ipv4.conf.default.secure_redirects, value: '{{ secure_default_3_3_3_conf }}' }
+        ignore_errors: yes
+        register: rollback_3_3_3_a
+        when: >
+             (config_file_3_3_3_a.stdout != secure_all_3_3_3_conf or config_file_3_3_3_b.stdout != secure_default_3_3_3_conf) and
+             (secure_all_3_3_3_conf != "" or secure_default_3_3_3_conf != "")
+
+      - name: 3.3.3 | ROLLBACK |B| Ensure Secure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: net.ipv4.conf.all.secure_redirects
+          state: absent
+          reload: yes
+        register: rollback_3_3_3_b
+        ignore_errors: yes
+        when: secure_all_3_3_3_conf == ""
+
+      - name: 3.3.3 | ROLLBACK |C| Ensure Secure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: net.ipv4.conf.default.secure_redirects
+          state: absent
+          reload: yes
+        register: rollback_3_3_3_c
+        ignore_errors: yes
+        when: secure_default_3_3_3_conf == ""
+
+      - name: 3.3.3 | ROLLBACK |D| Ensure Secure ICMP Redirects are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv4.conf.all.secure_redirects={{ secure_all_3_3_3 }}
+        register: rollback_3_3_3_d
+        ignore_errors: yes
+        when: (config_value_3_3_3_a.stdout|int != secure_all_3_3_3|int)
+
+      - name: 3.3.3 | ROLLBACK |E| Ensure Secure ICMP Redirects are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv4.conf.default.secure_redirects={{ secure_default_3_3_3 }}
+        register: rollback_3_3_3_e
+        ignore_errors: yes
+        when: (config_value_3_3_3_b.stdout|int != secure_default_3_3_3|int)
+    when: rhel9_rule_3_3_3
+    tags:
+      - rule_3.3.3
+      - icmp
+      - ipv4
+      - level1
+      - rollback
+
+##### Rule 3.3.4
+  - name: 3.3.4 | ROLLBACK | Ensure suspicious packets are logged (Automated)
+    block:
+    - name: 3.3.4 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.4 | ROLLBACK |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.all\.log_martians' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_4_a
+        ignore_errors: yes
+
+      - name: 3.3.4 | ROLLBACK |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.default\.log_martians' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_4_b
+        ignore_errors: yes
+
+      - name: 3.3.4 | ROLLBACK |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.log_martians | awk '{print $3}'
+        register: config_value_3_3_4_a
+        ignore_errors: yes
+
+      - name: 3.3.4 | ROLLBACK |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.log_martians | awk '{print $3}'
+        register: config_value_3_3_4_b
+        ignore_errors: yes
+
+    - name: 3.3.4 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.4 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          sysctl_file_3_3_4: "{{ harden_results['3.3.4'].audits[0].content | b64decode }}" 
+          martians_all_3_3_4: "{{ harden_results['3.3.4'].audits[1] }}"
+          martians_default_3_3_4: "{{ harden_results['3.3.4'].audits[2] }}"
+          martians_all_3_3_4_conf: "{{ harden_results['3.3.4'].audits[3] }}"
+          martians_default_3_3_4_conf: "{{ harden_results['3.3.4'].audits[4] }}"
+          harden_changed_3_3_4: "{{ harden_results['3.3.4'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.4 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.4 | ROLLBACK |A| Ensure Suspicious Packets are Logged - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.log_martians, value: '{{ martians_all_3_3_4_conf }}' }
+          - { name: net.ipv4.conf.default.log_martians, value: '{{ martians_default_3_3_4_conf }}' }
+        ignore_errors: yes
+        register: rollback_3_3_4_a
+        when: >
+             (config_file_3_3_4_a.stdout != martians_all_3_3_4_conf or config_file_3_3_4_b.stdout != martians_default_3_3_4_conf) and
+             (martians_all_3_3_4_conf != "" or martians_default_3_3_4_conf != "")
+
+      - name: 3.3.4 | ROLLBACK |B| Ensure Suspicious Packets are Logged - Modify
+        sysctl:
+          name: net.ipv4.conf.all.log_martians
+          state: absent
+          reload: yes
+        register: rollback_3_3_4_b
+        ignore_errors: yes
+        when: martians_all_3_3_4_conf == ""
+
+      - name: 3.3.4 | ROLLBACK |C| Ensure Secure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: net.ipv4.conf.default.log_martians
+          state: absent
+          reload: yes
+        register: rollback_3_3_4_c
+        ignore_errors: yes
+        when: martians_default_3_3_4_conf == ""
+
+      - name: 3.3.4 | ROLLBACK |D| Ensure Secure ICMP Redirects are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv4.conf.all.log_martians={{ martians_all_3_3_4 }}
+        register: rollback_3_3_4_d
+        ignore_errors: yes
+        when: (config_value_3_3_4_a.stdout|int != martians_all_3_3_4|int)
+
+      - name: 3.3.4 | ROLLBACK |E| Ensure Secure ICMP Redirects are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv4.conf.default.log_martians={{ martians_default_3_3_4 }}
+        register: rollback_3_3_4_e
+        ignore_errors: yes
+        when: (config_value_3_3_4_b.stdout|int != martians_default_3_3_4|int)
+    when: rhel9_rule_3_3_4
+    tags:
+      - rule_3.3.4
+      - martians
+      - ipv4
+      - level1
+      - rollback
+
+##### Rule 3.3.5
+  - name: 3.3.5 | ROLLBACK | Ensure broadcast ICMP requests are ignored (Automated)
+    block:
+    - name: 3.3.5 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.5 | ROLLBACK | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_5
+        ignore_errors: yes
+
+      - name: 3.3.5 | ROLLBACK | On the Fly Config Value - Before
+        shell: sysctl net.ipv4.icmp_echo_ignore_broadcasts | awk '{print $3}'
+        register: config_value_3_3_5
+        ignore_errors: yes
+
+    - name: 3.3.5 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.5 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          sysctl_file_3_3_5: "{{ harden_results['3.3.5'].audits[0].content | b64decode }}" 
+          broadcast_3_3_5: "{{ harden_results['3.3.5'].audits[1] }}"
+          broadcast_3_3_5_conf: "{{ harden_results['3.3.5'].audits[2] }}"
+          harden_changed_3_3_5: "{{ harden_results['3.3.5'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.5 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.5 | ROLLBACK |A| Ensure Broadcast ICMP Requests are Ignored - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.icmp_echo_ignore_broadcasts, value: '{{ broadcast_3_3_5_conf }}' }
+        ignore_errors: yes
+        register: rollback_3_3_5_a
+        when: (config_file_3_3_5.stdout != broadcast_3_3_5_conf) and broadcast_3_3_5_conf != ""
+
+      - name: 3.3.5 | ROLLBACK |B| Ensure Broadcast ICMP Requests are Ignored - Modify
+        sysctl:
+          name: net.ipv4.icmp_echo_ignore_broadcasts
+          state: absent
+          reload: yes
+        register: rollback_3_3_5_b
+        ignore_errors: yes
+        when: broadcast_3_3_5_conf == ""
+
+      - name: 3.3.5 | ROLLBACK |C| Ensure Broadcast ICMP Requests are Ignored - Modify on the Fly
+        shell: sysctl -w net.ipv4.icmp_echo_ignore_broadcasts={{ broadcast_3_3_5 }}
+        register: rollback_3_3_5_c
+        ignore_errors: yes
+        when: (config_value_3_3_5.stdout|int != broadcast_3_3_5|int)
+    when: rhel9_rule_3_3_5
+    tags:
+      - rule_3.3.5
+      - icmp
+      - ipv4
+      - level1
+      - rollback
+
+##### Rule 3.3.6
+  - name: 3.3.6 | ROLLBACK | Ensure bogus ICMP responses are ignored (Automated)
+    block:
+    - name: 3.3.6 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.6 | ROLLBACK | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_6
+        ignore_errors: yes
+
+      - name: 3.3.6 | ROLLBACK | On the Fly Config Value - Before
+        shell: sysctl net.ipv4.icmp_ignore_bogus_error_responses | awk '{print $3}'
+        register: config_value_3_3_6
+        ignore_errors: yes
+
+    - name: 3.3.6 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.6 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          sysctl_file_3_3_6: "{{ harden_results['3.3.6'].audits[0].content | b64decode }}" 
+          bogus_3_3_6: "{{ harden_results['3.3.6'].audits[1] }}"
+          bogus_3_3_6_conf: "{{ harden_results['3.3.6'].audits[2] }}"
+          harden_changed_3_3_6: "{{ harden_results['3.3.6'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.6 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.6 | ROLLBACK |A| Ensure Bogus ICMP Responses are Ignored - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.icmp_ignore_bogus_error_responses, value: '{{ bogus_3_3_6_conf }}' }
+        ignore_errors: yes
+        register: rollback_3_3_6_a
+        when: (config_file_3_3_6.stdout != bogus_3_3_6_conf) and bogus_3_3_6_conf != ""
+
+      - name: 3.3.6 | ROLLBACK |B| Ensure Bogus ICMP Responses are Ignored - Modify
+        sysctl:
+          name: net.ipv4.icmp_ignore_bogus_error_responses
+          state: absent
+          reload: yes
+        register: rollback_3_3_6_b
+        ignore_errors: yes
+        when: bogus_3_3_6_conf == ""
+
+      - name: 3.3.6 | ROLLBACK |C| Ensure Bogus ICMP Responses are Ignored - Modify on the Fly
+        shell: sysctl -w net.ipv4.icmp_ignore_bogus_error_responses={{ bogus_3_3_6 }}
+        register: rollback_3_3_6_c
+        ignore_errors: yes
+        when: (config_value_3_3_6.stdout|int != bogus_3_3_6|int)
+    when: rhel9_rule_3_3_6
+    tags:
+      - rule_3.3.6
+      - icmp
+      - ipv4
+      - level1
+      - rollback
+
+##### Rule 3.3.7
+
+##### Rule 3.3.8
+  - name: 3.3.8 | ROLLBACK | Ensure TCP SYN Cookies is enabled (Automated)
+    block:
+    - name: 3.3.8 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.8 | ROLLBACK | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.tcp_syncookies' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_8
+        ignore_errors: yes
+
+      - name: 3.3.8 | ROLLBACK | On the Fly Config Value - Before
+        shell: sysctl net.ipv4.tcp_syncookies | awk '{print $3}'
+        register: config_value_3_3_8
+        ignore_errors: yes
+
+    - name: 3.3.8 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.8 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          sysctl_file_3_3_8: "{{ harden_results['3.3.8'].audits[0].content | b64decode }}" 
+          syncookies_3_3_8: "{{ harden_results['3.3.8'].audits[1] }}"
+          syncookies_3_3_8_conf: "{{ harden_results['3.3.8'].audits[2] }}"
+          harden_changed_3_3_8: "{{ harden_results['3.3.8'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.8 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.8 | ROLLBACK |A| Ensure TCP SYN Cookies is Enabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.tcp_syncookies, value: '{{ syncookies_3_3_8_conf }}' }
+        ignore_errors: yes
+        register: rollback_3_3_8_a
+        when: (config_file_3_3_8.stdout != syncookies_3_3_8_conf) and syncookies_3_3_8_conf != ""
+
+      - name: 3.3.8 | ROLLBACK |B| Ensure TCP SYN Cookies is Enabled - Modify
+        sysctl:
+          name: net.ipv4.tcp_syncookies
+          state: absent
+          reload: yes
+        register: rollback_3_3_8_b
+        ignore_errors: yes
+        when: syncookies_3_3_8_conf == ""
+
+      - name: 3.3.8 | ROLLBACK |C| Ensure TCP SYN Cookies is Enabled - Modify on the Fly
+        shell: sysctl -w net.ipv4.tcp_syncookies={{ syncookies_3_3_8 }}
+        register: rollback_3_3_8_c
+        ignore_errors: yes
+        when: (config_value_3_3_8.stdout|int != syncookies_3_3_8|int)
+    when: rhel9_rule_3_3_8
+    tags:
+      - rule_3.3.8
+      - syn-cookies
+      - ipv4
+      - level1
+      - rollback
+
+##### Rule 3.3.9, IPv6 rule
+  - name: 3.3.9 | ROLLBACK | IPv6 | Ensure IPv6 router advertisements are not accepted (Automated)
+    block:
+    - name: 3.3.9 | ROLLBACK | Before Rollback
+      block:
+      - name: 3.3.9 | ROLLBACK | IPv6 |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.all\.accept_ra' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_9_a
+        ignore_errors: yes
+
+      - name: 3.3.9 | ROLLBACK | IPv6 |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.default\.accept_ra' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_9_b
+        ignore_errors: yes
+
+      - name: 3.3.9 | ROLLBACK | IPv6 |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.all.accept_ra | awk '{print $3}'
+        register: config_value_3_3_9_a
+        ignore_errors: yes
+
+      - name: 3.3.9 | ROLLBACK | IPv6 |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.default.accept_ra | awk '{print $3}'
+        register: config_value_3_3_9_b
+        ignore_errors: yes
+
+    - name: 3.3.9 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 3.3.9 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          sysctl_file_3_3_9: "{{ harden_results['3.3.9'].audits[0].content | b64decode }}" 
+          router_ra_all_3_3_9: "{{ harden_results['3.3.9'].audits[1] }}"
+          router_ra_default_3_3_9: "{{ harden_results['3.3.9'].audits[2] }}"
+          router_ra_all_3_3_9_conf: "{{ harden_results['3.3.9'].audits[3] }}"
+          router_ra_default_3_3_9_conf: "{{ harden_results['3.3.9'].audits[4] }}"
+          harden_changed_3_3_9: "{{ harden_results['3.3.9'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 3.3.9 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 3.3.9 | ROLLBACK | IPv6 |A| Ensure IPv6 Router Advertisements are Not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv6.conf.all.accept_ra, value: '{{ router_ra_all_3_3_9_conf }}' }
+          - { name: net.ipv6.conf.default.accept_ra, value: '{{ router_ra_default_3_3_9_conf }}' }
+        ignore_errors: yes
+        register: rollback_3_3_9_a
+        when: >
+             (config_file_3_3_9_a.stdout != router_ra_all_3_3_9_conf or config_file_3_3_9_b.stdout != router_ra_default_3_3_9_conf) and
+             (router_ra_all_3_3_9_conf != "" or router_ra_default_3_3_9_conf != "")
+
+      - name: 3.3.9 | ROLLBACK | IPv6 |B| Ensure IPv6 Router Advertisements are Not Accepted - Modify
+        sysctl:
+          name: net.ipv6.conf.all.accept_ra
+          state: absent
+          reload: yes
+        register: rollback_3_3_9_b
+        ignore_errors: yes
+        when: router_ra_all_3_3_9_conf == ""
+
+      - name: 3.3.9 | ROLLBACK | IPv6 |C| Ensure IPv6 Router Advertisements are Not Accepted - Modify
+        sysctl:
+          name: net.ipv6.conf.default.accept_ra
+          state: absent
+          reload: yes
+        register: rollback_3_3_9_c
+        ignore_errors: yes
+        when: router_ra_default_3_3_9_conf == ""
+
+      - name: 3.3.9 | ROLLBACK | IPv6 |D| Ensure IPv6 Router Advertisements are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv6.conf.all.accept_ra={{ router_ra_all_3_3_9 }}
+        register: rollback_3_3_9_d
+        ignore_errors: yes
+        when: (config_value_3_3_9_a.stdout|int != router_ra_all_3_3_9|int)
+
+      - name: 3.3.9 | ROLLBACK | IPv6 |E| Ensure IPv6 Router Advertisements are Not Accepted - Modify on the Fly
+        shell: sysctl -w net.ipv6.conf.default.accept_ra={{ router_ra_default_3_3_9 }}
+        register: rollback_3_3_9_e
+        ignore_errors: yes
+        when: (config_value_3_3_9_b.stdout|int != router_ra_default_3_3_9|int)
+    when: rhel9_rule_3_3_9
+    tags:
+      - rule_3.3.9
+      - router-ra
+      - ipv6
+      - level1
+      - rollback
+
+##### Rule 3.4.1.1
+##### Rule 3.4.1.2
+##### Rule 3.4.2.1
+##### Rule 3.4.2.2
+##### Rule 3.4.2.3
+##### Rule 3.4.2.4
+##### Rule 3.4.2.5
+##### Rule 3.4.2.6
+##### Rule 3.4.2.7
+
+#********* END *********#

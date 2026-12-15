@@ -1,0 +1,607 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Hardening
+
+#********* END *********#
+
+#####
+  - name: " 6.1.1 | HARDEN | Ensure permissions on /etc/passwd are configured"
+    block:
+    - name: " 6.1.1 | HARDEN | Ensure permissions on /etc/passwd are configured"
+      stat:
+        path: /etc/passwd
+      register: before_6_1_1
+      ignore_errors: yes
+    - name: " 6.1.1 | HARDEN | Ensure permissions on /etc/passwd are configured"
+      file:
+        path: /etc/passwd
+        owner: root
+        group: root
+        mode: '0644'
+      register: result_6_1_1
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'6.1.1':{'result':result_6_1_1|default({}),'audits':before_6_1_1|default({})}}) }}"
+    when: rhel9_rule_6_1_1
+    tags:
+     - level1
+     - harden
+     - rule_6.1.1
+     - rhel9
+
+#####
+  - name: " 6.1.2 | HARDEN | Ensure permissions on /etc/passwd- are configured "
+    block:
+    - name: " 6.1.2 | HARDEN | Ensure permissions on /etc/passwd- are configured "
+      stat:
+        path: /etc/passwd-
+      register: before_6_1_2
+      ignore_errors: yes
+    - name: " 6.1.2 | HARDEN | Ensure permissions on /etc/passwd- are configured"
+      file:
+        path: /etc/passwd-
+        owner: root
+        group: root
+        mode: '0644'
+      register: result_6_1_2
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'6.1.2':{'result':result_6_1_2|default({}),'audits':before_6_1_2|default({})}}) }}"
+    when: rhel9_rule_6_1_2
+    tags:
+     - level1
+     - harden
+     - rule_6.1.2
+     - rhel9
+
+#####
+  - name: " 6.1.3 | HARDEN | Ensure permissions on /etc/group are configured "
+    block:
+    - name: " 6.1.3 | HARDEN | Ensure permissions on /etc/group are configured "
+      stat:
+        path: /etc/group
+      register: before_6_1_3
+      ignore_errors: yes
+    - name: " 6.1.3 | HARDEN | Ensure permissions on /etc/group are configured"
+      file:
+        path: /etc/group
+        owner: root
+        group: root
+        mode: '0644'
+      register: result_6_1_3
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'6.1.3':{'result':result_6_1_3|default({}),'audits':before_6_1_3|default({})}}) }}"
+    when: rhel9_rule_6_1_3
+    tags:
+     - level1
+     - harden
+     - rule_6.1.3
+     - rhel9
+
+#####
+  - name: " 6.1.4 | HARDEN | Ensure permissions on /etc/group- are configured "
+    block:
+    - name: " 6.1.4 | HARDEN | Ensure permissions on /etc/group- are configured "
+      stat:
+        path: /etc/group-
+      register: before_6_1_4
+      ignore_errors: yes
+    - name: " 6.1.4 | HARDEN | Ensure permissions on /etc/group- are configured"
+      file:
+        path: /etc/group-
+        owner: root
+        group: root
+        mode: '0644'
+      register: result_6_1_4
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'6.1.4':{'result':result_6_1_4|default({}),'audits':before_6_1_4|default({})}}) }}"
+    when: rhel9_rule_6_1_4
+    tags:
+     - level1
+     - harden
+     - rule_6.1.4
+     - rhel9
+
+#####
+  - name: " 6.1.5 | HARDEN | Ensure permissions on /etc/shadow are configured"
+    block:
+    - name: " 6.1.5 | HARDEN | Ensure permissions on /etc/shadow are configured"
+      stat:
+        path: /etc/shadow
+      register: before_6_1_5
+      ignore_errors: yes
+    - name: " 6.1.5 | HARDEN | Ensure permissions on /etc/shadow are configured"
+      file:
+        path: /etc/shadow
+        owner: root
+        group: root
+        mode: '0000'
+      register: result_6_1_5
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'6.1.5':{'result':result_6_1_5|default({}),'audits':before_6_1_5|default({})}}) }}"
+    when: rhel9_rule_6_1_5
+    tags:
+     - level1
+     - harden
+     - rule_6.1.5
+     - rhel9
+
+#####
+  - name: " 6.1.6 | HARDEN |  Ensure permissions on /etc/shadow- are configured"
+    block:
+    - name: " 6.1.6 | HARDEN |  Ensure permissions on /etc/shadow- are configured"
+      stat:
+        path: /etc/shadow-
+      register: before_6_1_6
+      ignore_errors: yes
+    - name: " 6.1.6 | HARDEN | Ensure permissions on /etc/shadow- are configured"
+      file:
+        path: /etc/shadow-
+        owner: root
+        group: root
+        mode: '0000'
+      register: result_6_1_6
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'6.1.6':{'result':result_6_1_6|default({}),'audits':before_6_1_6|default({})}}) }}"
+    when: rhel9_rule_6_1_6
+    tags:
+     - level1
+     - harden
+     - rule_6.1.6
+     - rhel9
+
+#####
+  - name: " 6.1.7 | HARDEN | Ensure permissions on /etc/gshadow are configured"
+    block:
+    - name: " 6.1.7 | HARDEN | Ensure permissions on /etc/gshadow are configured"
+      stat:
+        path: /etc/gshadow
+      register: before_6_1_7
+      ignore_errors: yes
+    - name: " 6.1.7 | HARDEN | Ensure permissions on /etc/gshadow are configured"
+      file:
+        path: /etc/gshadow
+        owner: root
+        group: root
+        mode: '0000'
+      register: result_6_1_7
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'6.1.7':{'result':result_6_1_7|default({}),'audits':before_6_1_7|default({})}}) }}"
+    when: rhel9_rule_6_1_7
+    tags:
+     - level1
+     - harden
+     - rule_6.1.7
+     - rhel9
+
+#####
+  - name: " 6.1.8 | HARDEN |  Ensure permissions on /etc/gshadow- are configured"
+    block:
+    - name: " 6.1.8 | HARDEN |  Ensure permissions on /etc/gshadow- are configured"
+      stat:
+        path: /etc/gshadow-
+      register: before_6_1_8
+      ignore_errors: yes
+    - name: " 6.1.8 | HARDEN | Ensure permissions on /etc/gshadow- are configured"
+      file:
+        path: /etc/gshadow-
+        owner: root
+        group: root
+        mode: '0000'
+      register: result_6_1_8
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'6.1.8':{'result':result_6_1_8|default({}),'audits':before_6_1_8|default({})}}) }}"
+    when: rhel9_rule_6_1_8
+    tags:
+     - level1
+     - harden
+     - rule_6.1.8
+     - rhel9
+
+######
+  - name: " 6.2.13 | HARDEN | Ensure no local interactive users has .netrc files"
+    block:
+      - name: " 6.2.13 | HARDEN | Ensure no local interactive users has .netrc files"
+        shell: |
+          awk -F: '($1!~/(root|halt|sync|shutdown)/ && $7!~/^(\/usr)?\/sbin\/nologin(\/)?$/ && $7!~/(\/usr)?\/bin\/false(\/)?$/) { print $6 }' /etc/passwd | while read -r dir; do
+            if [ -d "$dir" ]; then
+              file="$dir/.netrc" 
+                [ ! -h "$file" ] && [ -f "$file" ] && rm -rf "$file"
+            fi
+          done
+        register: rhel9_rule_6_2_13_rc
+        ignore_errors: yes
+      - name: " 6.2.13 | HARDEN | Ensure no local interactive users has .netrc files"
+        block:
+          - slurp:
+              src: "{{ item }}"
+            with_items:
+              - "{{ rhel9_rule_6_2_13_rc.stdout_lines|default([]) }}"
+            register: before_6_2_13
+            ignore_errors: yes
+          - file:
+              path: "{{ item }}"
+              state: absent
+            with_items:
+              - "{{ rhel9_rule_6_2_13_rc.stdout_lines|default([]) }}"
+            register: result_6_2_13
+            ignore_errors: yes
+        when: rhel9_rule_6_2_13_rc.stdout != ""
+      - set_fact:
+          harden_results: "{{ harden_results|combine({'6.2.13':{'result':result_6_2_13|default({}),'audits':before_6_2_13|default({})}}) }}"
+    when: rhel9_rule_6_2_13
+    tags:
+     - level1
+     - harden
+     - rule_6.2.13
+     - rhel9
+
+#####     
+  - name: " 6.2.14 | HARDEN | Ensure no local interactive users has .forward files"
+    block:
+      - name: " 6.2.14 | HARDEN | Ensure no local interactive users has .forward files"
+        shell: |
+          awk -F: '($1!~/(root|halt|sync|shutdown)/ && $7!~/^(\/usr)?\/sbin\/nologin(\/)?$/ && $7!~/(\/usr)?\/bin\/false(\/)?$/) { print $6 }' /etc/passwd | while read -r dir; do
+            if [ -d "$dir" ]; then
+              file="$dir/.forward" 
+                [ ! -h "$file" ] && [ -f "$file" ] && rm -rf "$file"
+            fi
+          done
+        register: rhel9_rule_6_2_14_rc
+        ignore_errors: yes
+      - name: " 6.2.14 | HARDEN | Ensure no local interactive users has .forward files"
+        block:
+          - slurp:
+              src: "{{ item }}"
+            with_items:
+              - "{{ rhel9_rule_6_2_14_rc.stdout_lines|default([]) }}"
+            register: before_6_2_14
+            ignore_errors: yes
+          - file:
+              path: "{{ item }}"
+              state: absent
+            with_items:
+              - "{{ rhel9_rule_6_2_14_rc.stdout_lines|default([]) }}"
+            register: result_6_2_14
+            ignore_errors: yes
+        when: rhel9_rule_6_2_14_rc.stdout != ""
+      - set_fact:
+          harden_results: "{{ harden_results|combine({'6.2.14':{'result':result_6_2_14|default({}),'audits':before_6_2_14|default({})}}) }}"
+    when: rhel9_rule_6_2_14
+    tags:
+     - level1
+     - harden
+     - rule_6.2.14
+     - rhel9
+
+#####
+  - name: " 6.2.15 | HARDEN | Ensure no local interactive users has .rhosts files"
+    block:
+      - name: " 6.2.15 | HARDEN | Ensure no local interactive users has .rhosts files"
+        shell: |
+            awk -F: '($7 != "/sbin/nologin" && $7 != "/bin/false" && $7 != "/usr/sbin/nologin" && $7 != "/usr/bin/false" &&  $1 !~ /^(root|halt|sync|shutdown)$/ ) { print $1 " " $6 }' /etc/passwd | while read user dir; do
+             if [ -d "$dir" ] ; then
+               if [ ! -h "$dir/.rhosts" -a -f "$dir/.rhosts" ] ; then
+                 echo "$dir/.rhosts"
+               fi
+             fi
+            done
+        register: rhel9_rule_6_2_15_rc
+        ignore_errors: yes
+      - name: " 6.2.15 | HARDEN | Ensure no local interactive users has .rhosts files"
+        block:
+          - slurp:
+              src: "{{ item }}"
+            with_items:
+              - "{{ rhel9_rule_6_2_15_rc.stdout_lines|default([]) }}"
+            register: before_6_2_15
+            ignore_errors: yes
+          - file:
+              path: "{{ item }}"
+              state: absent
+            with_items:
+              - "{{ rhel9_rule_6_2_15_rc.stdout_lines|default([]) }}"
+            register: result_6_2_15
+            ignore_errors: yes
+        when: rhel9_rule_6_2_15_rc.stdout != ""
+      - set_fact:
+          harden_results: "{{ harden_results|combine({'6.2.15':{'result':result_6_2_15|default({}),'audits':before_6_2_15|default({})}}) }}"
+        ignore_errors: yes
+    when:
+      - rhel9_rule_6_2_15
+    tags:
+     - level1
+     - harden
+     - rule_6.2.15
+     - rhel9
+
+#####
+# Manually
+#  - name: " 6.1.15 | HARDEN |   Audit system file permissions"
+#    block:
+#      - name: " 6.1.15 | SCAN_MANUAL |  Audit system file permissions"
+#        shell:   rpm -Va | grep -vw c
+#        register: rhel9_rule_6_1_1_rc
+#        ignore_errors: yes
+#      - debug:
+#          var: rhel9_rule_6_1_15_rc.stdout_lines
+##          msg:
+##          - "Please review all installed packages: {{ rhel9_rule_6_1_15_rc.stdout_lines|list }}. "
+##          - "Once verified, please set rhel9_rule_6_1_15 to true in default/main.yml ."
+#        register: rhel9_rule_6_1_15_system_packages_installed_list
+#      - set_fact:
+#          rhel9_rule_6_1_15_result: false
+#      - set_fact:
+#          harden_results: "{{ harden_results|combine({'6.1.15':rhel9_rule_6_1_15_result|default(true)}) }}"
+#    when: rhel9_rule_6_1_15
+#    tags:
+#     - level2
+#     - scan
+#     - rule_6.1.15
+#     - rhel9
+
+#####
+# Manuall 
+  # - name: " 6.1.10 | HARDEN |  Ensure no world writable files exist"
+  #   block:
+  #     - name: " 6.1.10 | HARDEN |  Ensure no world writable files exist"
+  #       shell:  df --local -P | awk '{if (NR!=1) print $6}' | xargs -I '{}' find '{}' -xdev -type f -perm -0002
+  #       register: file_system
+  #       ignore_errors: yes
+  #     - stat:
+  #         path: "{{ item }}"
+  #       register: before_6_1_10
+  #       with_items: "{{ file_system.stdout_lines }}"
+  #       ignore_errors: yes
+  #     - file:
+  #         path: "{{ item }}"
+  #         mode: o-w
+  #       register: result_6_1_10
+  #       ignore_errors: yes
+  #       diff: yes
+  #       with_items: "{{ file_system.stdout_lines }}"
+  #     - set_fact:
+  #         harden_results: "{{ harden_results|combine({'6.1.10':{'result':result_6_1_10|default({}),'audits':before_6_1_10|default({})}}) }}"
+  #   when: rhel9_rule_6_1_10
+  #   tags:
+  #    - level1
+  #    - harden
+  #    - rule_6.1.10
+  #    - rhel9
+
+##### (MANUAL RULE)
+  # - name: " 6.2.2 | HARDEN | Ensure /etc/shadow password fields are not empty "
+  #   block:
+  #   - name: " 6.2.2 | HARDEN | Ensure /etc/shadow password fields are not empty - before"
+  #     shell: |
+  #        awk -F: '($2 == "" ) { print $1 " does not have a password "}' /etc/shadow
+  #     register: rhel9_rule_6_2_1_rc
+  #     ignore_errors: yes
+  #   - name: " 6.2.2 | HARDEN | Ensure /etc/shadow password fields are not empty - modify"
+  #     block:
+  #     - shell: |
+  #         awk -F: '($2 == "" ) { print $1 }' /etc/shadow
+  #       register:  before_6_2_1
+  #       ignore_errors: yes
+  #     - user:
+  #         name: "{{ item }}"
+  #         password_lock: true
+  #       diff: yes
+  #       register: result_6_2_1
+  #       ignore_errors: yes
+  #       with_items: "{{  before_6_2_1.stdout_lines | default([]) }}"
+  #     when: rhel9_rule_6_2_1_rc.stdout != ""
+  #   - set_fact:
+  #       harden_results: "{{ harden_results|combine({'6.2.2':{'result':result_6_2_1|default({}),'audits':before_6_2_1|default({})}}) }}"
+  #   when: rhel9_rule_6_2_1
+  #   tags:
+  #    - level1
+  #    - harden
+  #    - rule_6.2.2
+  #    - rhel9
+
+##### (MANUAL RULE)
+  # - name: " 6.2.7 | HARDEN | Ensure users' home directories permissions are 750 or more restrictive"
+  #   block:
+  #     - name: " 6.2.7 | HARDEN | Ensure users' home directories permissions are 750 or more restrictive "
+  #       shell: |
+  #          grep -E -v '^(halt|sync|shutdown)' /etc/passwd | awk -F: '($7 != "/sbin/nologin" && $7 != "/bin/false" && $7 != "/usr/sbin/nologin" && $7 != "/usr/bin/false") { print $1 " " $6 }' | while read user dir; do
+  #           if [ -d "$dir" ]; then
+  #             accessmod=$(stat -L -c "%a" "$dir")
+  #             if [ $accessmod -gt 750 ]; then
+  #               echo "$dir"
+  #             fi
+  #           fi
+  #          done
+  #       register: rhel9_rule_6_2_7_rc
+  #       ignore_errors: yes
+  #     - name: " 6.2.7 | HARDEN | Ensure users' home directories permissions are 750 or more restrictive "
+  #       block:
+  #         - stat:
+  #             path: "{{ item }}"
+  #           with_items:
+  #             - "{{ rhel9_rule_6_2_7_rc.stdout_lines|default([]) }}"
+  #           register: before_6_2_7
+  #           ignore_errors: yes
+  #         - file:
+  #             path: "{{ item }}"
+  #             mode: 0750
+  #           diff: yes
+  #           with_items:
+  #             - "{{ rhel9_rule_6_2_7_rc.stdout_lines|default([]) }}"
+  #           register: result_6_2_7
+  #           ignore_errors: yes
+  #       when: rhel9_rule_6_2_7_rc.stdout != ""
+  #     - set_fact:
+  #         harden_results: "{{ harden_results|combine({'6.2.7':{'result':result_6_2_7|default({}),'audits':before_6_2_7|default({})}}) }}"
+  #   when: rhel9_rule_6_2_7
+  #   tags:
+  #    - level1
+  #    - harden
+  #    - rule_6.2.7
+  #    - rhel9
+
+###### (MANUAL RULE)
+  # - name: " 6.2.21 | HARDEN |  Ensure users own their home directories"
+  #   block:
+  #     - name: " 6.2.21 | HARDEN |  Ensure users own their home directories"
+  #       shell: |
+  #          grep -E -v '^(halt|sync|shutdown|root)' /etc/passwd | awk -F: '($7 != "/sbin/nologin" && $7 != "/bin/false" && $7 != "/usr/sbin/nologin" && $7 != "/usr/bin/false") { print $1 " " $6 }' | while read user dir; do
+  #             if [ -d "$dir" ]; then
+  #                uidno=$(grep -w "$user" /etc/passwd|cut -d: -f3)
+  #                owner=$(stat -L -c "%U" "$dir")
+  #                  if [ "$uidno" -ge 1000 -a "$owner" != "$user" ]; then
+  #                     echo "$dir"
+  #                  fi
+  #             fi
+  #          done
+  #       register: rhel9_rule_6_2_8_rc
+  #       ignore_errors: yes
+  #     - name: " 6.2.21 | HARDEN |  Ensure users own their home directories"
+  #       block:
+  #         - stat:
+  #             path: "{{ item }}"
+  #           with_items:
+  #             - "{{ rhel9_rule_6_2_8_rc.stdout_lines|default([]) }}"
+  #           register: before_6_2_8
+  #         - shell: |
+  #             grep -E -v '^(halt|sync|shutdown|root)' /etc/passwd | awk -F: '($7 != "/sbin/nologin" && $7 != "/bin/false" && $7 != "/usr/sbin/nologin" && $7 != "/usr/bin/false") { print $1 " " $6 }' | while read user dir; do
+  #                if [ -d "$dir" ]; then
+  #                   uidno=$(grep -w "$user" /etc/passwd|cut -d: -f3)
+  #                   owner=$(stat -L -c "%U" "$dir")
+  #                     if [ "$uidno" -ge 1000 -a "$owner" != "$user" ]; then
+  #                       chown $user. $dir
+  #                     fi
+  #                fi
+  #             done
+  #           register: rhel9_rule_6_2_8_users
+  #           ignore_errors: yes
+  #         - stat:
+  #             path: "{{ item }}"
+  #           with_items:
+  #             - "{{ rhel9_rule_6_2_8_rc.stdout_lines|default([]) }}"
+  #           register: result_6_2_8
+  #           ignore_errors: yes
+  #       when: rhel9_rule_6_2_8_rc.stdout != ""
+  #     - set_fact:
+  #         harden_results: "{{ harden_results|combine({'6.2.21':{'result':result_6_2_8|default({}),'audits':before_6_2_8|default({})}}) }}"
+  #   when: rhel9_rule_6_2_8
+  #   tags:
+  #    - level1
+  #    - harden
+  #    - rule_6.2.21
+  #    - rhel9
+
+#####
+  # - name: " 6.2.22 | HARDEN |  Ensure users' .netrc Files are not group or world accessible"
+  #   block:
+  #     - name: " 6.2.22 | HARDEN |  Ensure users' .netrc Files are not group or world accessible"
+  #       shell: |
+  #         awk -F: '($1!~/(halt|sync|shutdown)/ && $7!~/^(\/usr)?\/sbin\/nologin(\/)?$/ && $7!~/(\/usr)?\/bin\/false(\/)?$/) { print $1 " " $6 }' /etc/passwd | while read -r user dir; do
+  #          if [ -d "$dir" ]; then
+  #           for file in "$dir"/.netrc; do
+  #            if [ ! -h "$file" ] && [ -f "$file" ]; then
+  #            fileperm=$(stat -L -c "%A" "$file")
+  #              if [ "$(echo "$fileperm" | cut -c6)" != "-" ] || [ "$(echo "$fileperm" | cut -c9)" != "-" ]; then
+  #              chmod go-w "$file"
+  #              fi
+  #            fi
+  #           done
+  #          fi
+  #         done
+  #       register: rhel9_rule_6_2_12_rc
+  #       ignore_errors: yes
+  #     - name: " 6.2.22 | HARDEN | Ensure users' .netrc Files are not group or world accessible"
+  #       block:
+  #         - slurp:
+  #             src: "{{ item }}"
+  #           with_items:
+  #             - "{{ rhel9_rule_6_2_12_rc.stdout_lines|default([]) }}"
+  #           register: before_6_2_12
+  #           ignore_errors: yes
+  #         - file:
+  #             path: "{{ item }}"
+  #             state: absent        
+  #           with_items:
+  #             - "{{ rhel9_rule_6_2_12_rc.stdout_lines|default([]) }}"
+  #           register: result_6_2_12
+  #           ignore_errors: yes
+  #       when: rhel9_rule_6_2_12_rc.stdout != ""
+  #     - set_fact:
+  #         harden_results: "{{ harden_results|combine({'6.2.22':{'result':result_6_2_12|default({}),'audits':before_6_2_12|default({})}}) }}"
+  #   when: rhel9_rule_6_2_12
+  #   tags:
+  #    - level1
+  #    - harden
+  #    - rule_6.2.22
+  #    - rhel9
+
+##### (MANUAL RULE)
+
+  # - name: " 6.2.20 | HARDEN | Ensure all users' home directories exist"
+  #   block:
+  #     - name: " 6.2.20 | HARDEN | Ensure all users' home directories exist "
+  #       shell: |
+  #         grep -E -v '^(halt|sync|shutdown)' /etc/passwd | awk -F: '($7 != "/sbin/nologin" && $7 != "/bin/false" && $7 != "/usr/sbin/nologin" && $7 != "/usr/bin/false") { print $1 " " $6 }' | while read -r user dir
+  #          do
+  #            if [ ! -d "$dir" ]; then
+  #                uidno=$(grep -w "$user" /etc/passwd|cut -d: -f3)
+  #                if [ "$uidno" -ge 1000 ]; then
+  #                  echo "$dir"
+  #                fi
+  #            fi
+  #          done
+  #       register: rhel9_rule_6_2_20_rc
+  #       ignore_errors: yes
+  #     - name: " 6.2.20 | HARDEN | Ensure users' home directories permissions are 750 or more restrictive "
+  #       block:
+  #         - stat:
+  #             path: "{{ item }}"
+  #           with_items:
+  #             - "{{ rhel9_rule_6_2_20_rc.stdout_lines|default([]) }}"
+  #           register: before_6_2_20
+  #         - shell: |
+  #             grep -E -v '^(halt|sync|shutdown)' /etc/passwd | awk -F: '($7 != "/sbin/nologin" && $7 != "/bin/false" && $7 != "/usr/sbin/nologin" && $7 != "/usr/bin/false") { print $1 " " $6 }' | while read -r user dir
+  #               do
+  #                 if [ ! -d "$dir" ]; then
+  #                    uidno=$(grep -w "$user" /etc/passwd|cut -d: -f3)
+  #                    if [ "$uidno" -ge 1000 ]; then
+  #                       mkdir -p $dir
+  #                       chown $user. $dir
+  #                       chmod 0750 $dir
+  #                    fi
+  #                 fi
+  #               done
+  #           register: rhel9_rule_6_2_20_users
+  #           ignore_errors: yes
+  #         - stat:
+  #             path: "{{ item }}"
+  #           with_items:
+  #             - "{{ rhel9_rule_6_2_20_rc.stdout_lines|default([]) }}"
+  #           register: result_6_2_20
+  #           ignore_errors: yes
+  #       when: rhel9_rule_6_2_20_rc.stdout != ""
+  #     - set_fact:
+  #         harden_results: "{{ harden_results|combine({'6.2.20':{'result':result_6_2_20|default({}),'audits':before_6_2_20|default({})}}) }}"
+  #   when: rhel9_rule_6_2_20
+  #   tags:
+  #    - level1
+  #    - harden
+  #    - rule_6.2.20
+  #    - rhel9

@@ -1,0 +1,95 @@
+1.1.2.1,Ensure /tmp is a separate partition,Level 1,Level 1
+1.1.2.2,Ensure nodev option set on /tmp partition,Level 1,Level 1
+1.1.2.3,Ensure noexec option set on /tmp partition,Level 1,Level 1
+1.1.2.4,Ensure nosuid option set on /tmp partition,Level 1,Level 1
+1.1.4.1,Ensure separate partition exists for /var/tmp,Level 2,Level 2
+1.1.4.2,Ensure noexec option set on /var/tmp partition,Level 1,Level 1
+1.1.4.3,Ensure nosuid option set on /var/tmp partition,Level 1,Level 1
+1.1.4.4,Ensure nodev option set on /var/tmp partition,Level 1,Level 1
+1.1.5.1,Ensure separate partition exists for /var/log,Level 2,Level 2
+1.1.6.1,Ensure separate partition exists for /var/log/audit,Level 2,Level 2
+1.1.7.1,Ensure separate partition exists for /home,Level 2,Level 2
+1.1.7.2,Ensure nodev option set on /home partition,Level 1,Level 1
+1.1.8.2,Ensure nodev option set on /dev/shm partition,Level 1,Level 1
+1.1.8.3,Ensure noexec option set on /dev/shm partition,Level 1,Level 1
+1.1.8.4,Ensure nosuid option set on /dev/shm partition,Level 1,Level 1
+1.5.3,Ensure address space layout randomization (ASLR) is enabled,Level 1,Level 1
+1.7.1,Ensure message of the day is configured properly,Level 1,Level 1
+1.7.2,Ensure local login warning banner is configured properly,Level 1,Level 1
+1.7.3,Ensure remote login warning banner is configured properly,Level 1,Level 1
+1.7.4,Ensure permissions on /etc/motd are configured,Level 1,Level 1
+1.7.5,Ensure permissions on /etc/issue are configured,Level 1,Level 1
+1.7.6,Ensure permissions on /etc/issue.net are configured,Level 1,Level 1
+2.2.4,Ensure DHCP Server is not installed,Level 1,Level 1
+2.2.5,Ensure DNS Server is not installed,Level 1,Level 1
+2.2.6,Ensure VSFTP Server is not installed,Level 1,Level 1
+2.2.8,Ensure a web server is not installed,Level 1,Level 1
+2.2.9,Ensure IMAP and POP3 server is not installed,Level 1,Level 1
+2.2.10,Ensure Samba is not installed,Level 1,Level 1
+2.2.11,Ensure HTTP Proxy Server is not installed,Level 1,Level 1
+2.2.15,Ensure mail transfer agent is configured for local-only mode,Level 1,Level 1
+2.2.18,Ensure rsync-daemon is not installed or the rsyncd service is masked,Level 1,Level 1
+3.2.1,Ensure IP forwarding is disabled,Level 1,Level 1
+3.2.2,Ensure packet redirect sending is disabled,Level 1,Level 1
+3.3.1,Ensure source routed packets are not accepted,Level 1,Level 1
+3.3.2,Ensure ICMP redirects are not accepted,Level 1,Level 1
+3.3.3,Ensure secure ICMP redirects are not accepted,Level 1,Level 1
+3.3.4,Ensure suspicious packets are logged,Level 1,Level 1
+3.3.5,Ensure broadcast ICMP requests are ignored,Level 1,Level 1
+3.3.6,Ensure bogus ICMP responses are ignored,Level 1,Level 1
+3.3.8,Ensure TCP SYN Cookies is enabled,Level 1,Level 1
+3.3.9,Ensure IPv6 router advertisements are not accepted,Level 1,Level 1
+4.1.1.2,Ensure auditing for processes that start prior to auditd is enabled,Level 2,Level 2
+4.1.1.3,Ensure audit_backlog_limit is sufficient,Level 2,Level 2
+4.1.1.4,Ensure auditd service is enabled,Level 2,Level 2
+4.1.2.1,Ensure audit log storage size is configured,Level 2,Level 2
+4.1.2.2,Ensure audit logs are not automatically deleted,Level 2,Level 2
+4.1.3.1,Ensure changes to system administration scope (sudoers) is collected,Level 2,Level 2
+4.1.3.5,Ensure events that modify the system's network environment are collected,Level 2,Level 2
+4.1.3.8,Ensure events that modify user/group information are collected,Level 2,Level 2
+4.1.3.11,Ensure session initiation information is collected,Level 2,Level 2
+4.1.3.12,Ensure login and logout events are collected,Level 2,Level 2
+4.2.1.2,Ensure rsyslog service is enabled,Level 1,Level 1
+4.2.1.3,Ensure journald is configured to send logs to rsyslog,Level 1,Level 1
+4.2.1.4,Ensure rsyslog default file permissions are configured,Level 1,Level 1
+4.2.2.3,Ensure journald is configured to compress large log files,Level 1,Level 1
+4.2.2.4,Ensure journald is configured to write logfiles to persistent disk,Level 1,Level 1
+5.1.1,Ensure cron daemon is enabled,Level 1,Level 1
+5.1.2,Ensure permissions on /etc/crontab are configured,Level 1,Level 1
+5.1.3,Ensure permissions on /etc/cron.hourly are configured,Level 1,Level 1
+5.1.4,Ensure permissions on /etc/cron.daily are configured,Level 1,Level 1
+5.1.5,Ensure permissions on /etc/cron.weekly are configured,Level 1,Level 1
+5.1.6,Ensure permissions on /etc/cron.monthly are configured,Level 1,Level 1
+5.1.7,Ensure permissions on /etc/cron.d are configured,Level 1,Level 1
+5.1.8,Ensure cron is restricted to authorized users,Level 1,Level 1
+5.1.9,Ensure at is restricted to authorized users,Level 1,Level 1
+5.2.1,Ensure permissions on /etc/ssh/sshd_config are configured,Level 1,Level 1
+5.2.5,Ensure SSH LogLevel is appropriate,Level 1,Level 1
+5.2.8,Ensure SSH HostbasedAuthentication is disabled,Level 1,Level 1
+5.2.9,Ensure SSH PermitEmptyPasswords is disabled,Level 1,Level 1
+5.2.10,Ensure SSH PermitUserEnvironment is disabled,Level 1,Level 1
+5.2.11,Ensure SSH IgnoreRhosts is enabled,Level 1,Level 1
+5.2.12,Ensure SSH X11 forwarding is disabled,Level 2,Level 1
+5.2.13,Ensure SSH AllowTcpForwarding is disabled,Level 2,Level 2
+5.2.15,Ensure SSH warning banner is configured,Level 1,Level 1
+5.2.16,Ensure SSH MaxAuthTries is set to 4 or less,Level 1,Level 1
+5.2.17,Ensure SSH MaxStartups is configured,Level 1,Level 1
+5.2.18,Ensure SSH MaxSessions is set to 10 or less,Level 1,Level 1
+5.2.19,Ensure SSH LoginGraceTime is set to one minute or less,Level 1,Level 1
+5.2.20,Ensure SSH Idle Timeout Interval is configured,Level 1,Level 1
+6.1.1,Ensure permissions on /etc/passwd are configured,Level 1,Level 1
+6.1.2,Ensure permissions on /etc/passwd- are configured,Level 1,Level 1
+6.1.3,Ensure permissions on /etc/group are configured,Level 1,Level 1
+6.1.4,Ensure permissions on /etc/group- are configured,Level 1,Level 1
+6.1.5,Ensure permissions on /etc/shadow are configured,Level 1,Level 1
+6.1.6,Ensure permissions on /etc/shadow- are configured,Level 1,Level 1
+6.1.7,Ensure permissions on /etc/gshadow are configured,Level 1,Level 1
+6.1.8,Ensure permissions on /etc/gshadow- are configured,Level 1,Level 1
+6.2.2,Ensure /etc/shadow password fields are not empty,Level 1,Level 1
+6.2.10,Ensure local interactive user home directories exist,Level 1,Level 1
+6.2.11,Ensure local interactive users own their home directories,Level 1,Level 1
+6.2.12,Ensure local interactive user home directories are mode 750 or more restrictive,Level 1,Level 1
+6.2.13,Ensure no local interactive user has .netrc files,Level 1,Level 1
+6.2.14,Ensure no local interactive user has .forward files,Level 1,Level 1
+6.2.15,Ensure no local interactive user has .rhosts files,Level 1,Level 1
+6.2.16,Ensure local interactive user dot files are not group or world writable,Level 1,Level 1

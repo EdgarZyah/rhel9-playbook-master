@@ -1,0 +1,821 @@
+---
+# Copyright 2023
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Rollback
+
+### Section 1 - Initial Setup
+
+### Gathering packages facts
+# related rules:
+  - name: Section 1 | Ansible Packages Facts
+    block:
+    - name: Section 1 | Gathering All Packages Data
+      package_facts:
+      ignore_errors: yes
+    - set_fact:
+        all_packages: "{{ ansible_facts.packages }}"
+      ignore_errors: yes
+    tags: always
+
+### Gathering service facts
+  # related rules: 
+  - name: Section 1 | Ansible Service Facts
+    block:
+    - name: Section 1 | Gathering All Services Data
+      service_facts:
+      ignore_errors: yes
+    - set_fact:
+        all_services: "{{ ansible_facts.services }}"
+      ignore_errors: yes
+    tags: always
+
+##### Rule related to fstab file
+  - name: 1.1.0.0 | ROLLBACK | /etc/fstab Backup
+    block:
+    - name: 1.1.0.0 | ROLLBACK | Replace /etc/fstab - Before
+      file:
+        path: /etc/fstab
+        state: absent
+      ignore_errors: true
+      when: harden_results['1.1.0.0'].audits.msg is defined and harden_results['1.1.0.0'].audits.msg.find('file not found') != -1
+
+    - name: 1.1.0.0 | ROLLBACK | Restore /etc/fstab Backup - After
+      block:
+        - name: 1.1.0.0 | ROLLBACK | Gathering Backup Content
+          set_fact:
+            data_fstab: "{{ harden_results['1.1.0.0'].audits.content | b64decode }}"
+          ignore_errors: true
+
+        - name: 1.1.0.0 | ROLLBACK | Restoring fstab File Content
+          copy:
+            content: "{{ data_fstab }}"
+            dest: /etc/fstab
+          ignore_errors: true
+
+        - name: 1.1.0.0 | ROLLBACK | Remounting /tmp
+          shell: mount -o remount /tmp
+          ignore_errors: true
+        - name: 1.1.0.0 | ROLLBACK | Remounting /var/tmp
+          shell: mount -o remount /var/tmp
+          ignore_errors: true
+        - name: 1.1.0.0 | ROLLBACK | Remounting /home
+          shell: mount -o remount /home
+          ignore_errors: true
+        - name: 1.1.0.0 | ROLLBACK | Remounting /dev/shm
+          shell: mount -o remount /dev/shm
+          ignore_errors: true
+      when: harden_results['1.1.0.0'].audits.content is defined
+
+    - name: 1.1.2.2 | ROLLBACK | Remount /tmp Partition
+      block:
+        - name: 1.1.2.2 | ROLLBACK | Remounting /tmp Options
+          shell: mount -o remount,dev,suid,exec /tmp
+          ignore_errors: true
+        - name: 1.1.2.2 | ROLLBACK | Restore /tmp Option
+          shell: mount -o remount,{{ harden_results['1.1.2.2'].option }} /tmp
+          ignore_errors: true
+      when: harden_results['1.1.2.2'].option is defined
+
+    - name: 1.1.4.2 | ROLLBACK | Remount /var/tmp
+      block: 
+        - name: 1.1.4.2 | ROLLBACK | Remount /var/tmp Option
+          shell: mount -o remount,dev,suid,exec /var/tmp
+          ignore_errors: true
+        - name: 1.1.4.2 | ROLLBACK | Restore /var/tmp Option
+          shell: mount -o remount,{{ harden_results['1.1.4.2'].option }} /var/tmp
+          ignore_errors: true
+      when: harden_results['1.1.4.2'].option is defined
+
+    - name: 1.1.7.2 | ROLLBACK | Remount /home
+      block:
+        - name: 1.1.7.2 | ROLLBACK | Remount /home Option
+          shell: mount -o remount,dev,suid,exec /home
+          ignore_errors: true
+        - name: 1.1.7.2 | ROLLBACK | Restore /home Option
+          shell: mount -o remount,{{ harden_results['1.1.7.2'].option }} /home
+          ignore_errors: true
+      when: harden_results['1.1.7.2'].option is defined
+
+    - name: 1.1.8.2 | ROLLBACK | Remount /dev/shm
+      block:
+        - name: 1.1.8.2 | ROLLBACK | Remount /dev/shm
+          shell: mount -o remount,dev,suid,exec /dev/shm
+          ignore_errors: true
+        - name: 1.1.8.2 | ROLLBACK | Remount /dev/shm Option
+          shell: mount -o remount,{{ harden_results['1.1.8.2'].option }} /dev/shm
+          ignore_errors: true
+      when: harden_results['1.1.8.2'].option is defined
+    when: >-
+         rhel9_rule_1_1_2_2 or rhel9_rule_1_1_4_2 or rhel9_rule_1_1_7_2 or rhel9_rule_1_1_8_2 or
+         rhel9_rule_1_1_2_3 or rhel9_rule_1_1_4_3 or rhel9_rule_1_1_8_3 or
+         rhel9_rule_1_1_2_3 or rhel9_rule_1_1_4_4 or rhel9_rule_1_1_8_4
+    tags:
+     - rule_1.1.0.0
+     - rule_1_1_2_2
+     - rule_1_1_2_3
+     - rule_1_1_2_4
+     - rule_1_1_4_2
+     - rule_1_1_4_3
+     - rule_1_1_4_4
+     - rule_1_1_7_2
+     - rule_1_1_8_2
+     - rule_1_1_8_3
+     - rule_1_1_8_4
+     - level1
+     - rollback
+     - rhel9
+
+##### Rule 1.1.9
+  - name: 1.1.9 | ROLLBACK | Disable USB Storage
+    block:
+    - name: 1.1.9 | ROLLBACK | Disable USB Storage
+      file:
+        path: /etc/modprobe.d/usb-storage.conf
+        state: absent
+      ignore_errors: true
+      when: harden_results['1.1.9'].audits[0].msg is defined and harden_results['1.1.9'].audits[0].msg.find('file not found') != -1
+
+    - name: 1.1.9 | ROLLBACK | Disable USB Storage
+      block:
+      - name: 1.1.9 | ROLLBACK | Disable USB Storage - Modify
+        set_fact:
+          data: "{{ harden_results['1.1.9'].audits[0].content | b64decode }}"
+        ignore_errors: true
+
+      - name: 1.1.9 | ROLLBACK | Disable USB Storage - Modify
+        copy:
+          content: "{{ data }}"
+          dest: /etc/modprobe.d/usb-storage.conf
+        ignore_errors: true
+      when: harden_results['1.1.9'].audits[0].content is defined
+    when: rhel9_rule_1_1_9
+    tags:
+     - level1
+     - rollback
+     - rule_1.1.9
+     - rhel9
+
+#####
+  # - name: " 1.2.2 | ROLLBACK | Ensure gpgcheck is globally activated"
+  #   block:
+  #   - name: " 1.2.2 | ROLLBACK | Ensure gpgcheck is globally activated"
+  #     file:
+  #       path: /etc/yum.conf
+  #       state: absent
+  #     ignore_errors: true
+  #     when: harden_results['1.2.2'].audits[0].msg is defined and harden_results['1.2.2'].audits[0].msg.find('file not found') != -1
+  #   - block:
+  #     - set_fact:
+  #         data: "{{ harden_results['1.2.2'].audits[0].content | b64decode }}"
+  #       ignore_errors: true
+  #     - copy:
+  #         content: "{{ data }}"
+  #         dest: /etc/yum.conf
+  #       ignore_errors: true
+  #     when: harden_results['1.2.2'].audits[0].content is defined
+  #   - name: " 1.2.2 | ROLLBACK | Ensure gpgcheck is globally activated"
+  #     block:
+  #     - file:
+  #         path: "{{ item }}"
+  #         state: absent
+  #       ignore_errors: true
+  #       with_items:
+  #         -  "{{ harden_results['1.2.2'].audits[1]|json_query('results[*].item') }}"
+  #     when: harden_results['1.2.2'].audits[1].results[0].msg is defined and harden_results['1.2.2'].audits[1].results[0].msg.find('file not found') != -1
+  #   - block:
+  #     - copy:
+  #         content: "{{ item.content| b64decode}}"
+  #         dest: "{{ item.item }}"
+  #       ignore_errors: true
+  #       with_items:
+  #         - "{{harden_results['1.2.2'].audits[1]|json_query('results[*]')}}"
+  #     when: harden_results['1.2.2'].audits[1].results[0].content is defined
+  #   when: rhel9_rule_1_2_2
+  #   tags:
+  #    - level1
+  #    - rollback
+  #    - rule_1.2.2
+  #    - rhel9
+
+##### new updated
+  # - name: 1.3.1 | ROLLBACK | Ensure AIDE is installed
+  #   block:
+  #   - set_fact:
+  #       before_state_1_3_1: "{{ 'present' if harden_results['1.3.1'].audits[0][0].name is defined else 'absent' }}"
+  #       harden_changed_1_3_1: "{{ harden_results['1.3.1'].result[0].changed }}"
+  #     ignore_errors: true
+
+  #   - name: 1.3.1 | ROLLBACK |  Ensure AIDE is installed"
+  #     dnf:
+  #       name: aide
+  #       state: "{{ before_state_1_3_1 }}"
+  #     ignore_errors: true
+  #     when: harden_changed_1_3_1 == true
+  #   when: rhel9_rule_1_3_1
+  #   tags:
+  #    - level1
+  #    - rollback
+  #    - rule_1.3.1
+  #    - rhel9
+
+##### Rule 1.3.2
+  # - name: 1.3.2 | ROLLBACK | Ensure filesystem integrity is regularly checked
+  #   block:
+  #   - name: 1.3.2 | ROLLBACK | Ensure filesystem Integrity is Regularly Checked - Before
+  #     shell: crontab -l -u root| grep -i 'aide'
+  #     ignore_errors: true
+  #     register: rule_1_3_2
+    
+  #   - name: 1.3.2 | ROLLBACK | Setup Value for Rollback
+  #     set_fact:
+  #       aide_before_1_3_2: "{{ harden_results['1.3.2'].audits[0] }}"
+
+  #   - name: 1.3.2 | ROLLBACK | Ensure filesystem Integrity is Regularly Checked
+  #     cron:
+  #       name: Run AIDE integrity check
+  #       job: /usr/sbin/aide --check
+  #       state: absent
+  #     ignore_errors: true
+  #     when: harden_results['1.3.2'].audits[1].stdout == "" and rule_1_3_2.rc == 0
+  #   when: rhel9_rule_1_3_2
+  #   tags:
+  #    - rule_1.3.2
+  #    - level1
+  #    - rollback
+  #    - rhel9
+
+#####
+  # - name: 1.4.1 | ROLLBACK | Ensure bootloader password is Set
+  #   shell: grep -i release /etc/redhat-release|sed 's/[^0-9]*//g' 2> /dev/null
+  #   register: rhel9_rule_1_4_1_o_rc
+  #   ignore_errors: true
+  #   tags:
+  #    - level1
+  #    - rule_1.4.1
+  #    - grub2_password
+  #    - rhel9
+  #    - rollback
+
+  # - name: 1.4.1 | ROLLBACK | Ensure bootloader password is set - for RHEL 7.2 and newer
+  #   block:
+  #   - file:
+  #       path: /boot/grub2/user.cfg
+  #       state: absent
+  #     ignore_errors: true
+  #     when: harden_results['1.4.1'].audits.msg is defined and harden_results['1.4.1'].audits.msg.find('file not found') != -1
+  #   - debug:
+  #       var: harden_results['1.4.1']
+
+  #   - block:
+  #     - set_fact:
+  #         data: "{{ harden_results['1.4.1'].audits.content | b64decode }}"
+  #       ignore_errors: true
+  #     - copy:
+  #         content: "{{ data }}"
+  #         dest: /boot/grub2/user.cfg
+  #       ignore_errors: true
+  #     when: harden_results['1.4.1'].audits.content is defined
+  #   when: rhel9_rule_1_4_1 and rhel9_rule_1_4_1_o_rc.stdout != "71"
+  #   tags:
+  #    - level1
+  #    - rollback
+  #    - rule_1.4.1
+  #    - rhel9
+
+##### Rule 1.1.6.4
+  - name: 1.4.2 | ROLLBACK | Ensure permissions on bootloader config are configured (Automated)
+    block:
+    - name: 1.4.2 | ROLLBACK | Ensure Permissions on Bootloader Config are Configured
+      block:
+      - name: 1.4.2 | ROLLBACK | Ensure Permissions on Bootloader Config are Configured - Before
+        stat:
+          path: /boot/grub2/grub.cfg
+        register: grub_perm_1_4_2
+        ignore_errors: yes
+
+      - name: 1.4.2 | ROLLBACK | Ensure Permissions on Bootloader Config are Configured - Before
+        stat:
+          path: /boot/grub2/grubenv
+        register: grubenv_perm_1_4_2
+        ignore_errors: yes
+
+    - name: 1.4.2 | ROLLBACK | Retrieve JSON Data
+      block:
+      - name: 1.4.2 | ROLLBACK | Ensure Permissions on Bootloader Config are Configured
+        set_fact:
+          grub_mode_1_4_2: "{{ harden_results['1.4.2'].audits[0].mode }}"
+          grub_user_1_4_2: "{{ harden_results['1.4.2'].audits[0].pw_name }}"
+          grub_group_1_4_2: "{{ harden_results['1.4.2'].audits[0].gr_name }}"
+          grubenv_mode_1_4_2: "{{ harden_results['1.4.2'].audits[1].mode }}"
+          grubenv_user_1_4_2: "{{ harden_results['1.4.2'].audits[1].pw_name }}"
+          grubenv_group_1_4_2: "{{ harden_results['1.4.2'].audits[1].gr_name }}"          
+          harden_changed_grub_1_4_2: "{{ harden_results['1.4.2'].result[0].changed }}"
+          harden_changed_grubenv_1_4_2: "{{ harden_results['1.4.2'].result[1].changed }}"
+        ignore_errors: true
+
+    - name: 1.4.2 | ROLLBACK | Start Rollback Proccess
+      block:  
+      - name: 1.4.2 | ROLLBACK | Ensure Permissions on Bootloader Config are Configured - Modify
+        file:
+          path: /boot/grub2/grub.cfg
+          owner: "{{ grub_user_1_4_2 }}"
+          group: "{{ grub_group_1_4_2 }}"
+          mode: "{{ grub_mode_1_4_2 }}"
+        diff: true
+        ignore_errors: true
+        when: (grub_perm_1_4_2.stat.mode != grub_mode_1_4_2) and harden_changed_grub_1_4_2 == true
+
+      - name: 1.4.2 | ROLLBACK | Ensure Permissions on Bootloader Config are Configured - Modify
+        file:
+          path: /boot/grub2/grubenv
+          owner: "{{ grubenv_user_1_4_2 }}"
+          group: "{{ grubenv_group_1_4_2 }}"
+          mode: "{{ grubenv_mode_1_4_2 }}"
+        diff: true
+        ignore_errors: true
+        when: (grubenv_perm_1_4_2.stat.mode != grubenv_mode_1_4_2) and harden_changed_grubenv_1_4_2 == true
+    when: rhel9_rule_1_4_2
+    tags:
+     - level1
+     - rollback
+     - rule_1.4.2
+     - rhel9
+
+##### Rule 1.5.1
+##### Rule 1.5.2
+
+##### Rule 1.5.3
+  - name: 1.5.3 | ROLLBACK | Ensure address space layout randomization (ASLR) is enabled
+    block:
+    - name: 1.5.3 | ROLLBACK | Before Rollback
+      block:
+      - name: 1.5.3 | ROLLBACK | Configuration File Value - Before
+        shell: grep -E -s '^\s*kernel\.randomize_va_space' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: aslr_config_file_1_5_3
+        ignore_errors: yes  
+
+      - name: 1.5.3 | ROLLBACK | On the Fly Config Value - Before
+        shell: sysctl kernel.randomize_va_space | awk '{print $3}'
+        register: aslr_config_value_1_5_3
+        ignore_errors: yes
+
+    - name: 1.5.3 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 1.5.3 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          aslr_sysctl_file_1_5_3: "{{ harden_results['1.5.3'].audits[0].content | b64decode }}" 
+          aslr_1_5_3: "{{ harden_results['1.5.3'].audits[1] }}"
+          aslr_1_5_3_conf: "{{ harden_results['1.5.3'].audits[2] }}"
+          aslr_harden_changed_1_5_3: "{{ harden_results['1.5.3'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 1.5.3 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 1.5.3 | ROLLBACK |A| Ensure Address Space Layout Randomization (ASLR) is Enabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: kernel.randomize_va_space, value: '{{ aslr_1_5_3_conf }}' }
+        ignore_errors: yes
+        register: aslr_rollback_1_5_3_a
+        when: (aslr_config_file_1_5_3.stdout != aslr_1_5_3_conf) and aslr_1_5_3_conf != ""
+
+      - name: 1.5.3 | ROLLBACK |B| Ensure Address Space Layout Randomization (ASLR) is Enabled - Modify
+        sysctl:
+          name: kernel.randomize_va_space
+          state: absent
+          reload: yes
+        diff: yes
+        register: aslr_rollback_1_5_3
+        ignore_errors: yes
+        when: aslr_1_5_3_conf == ""
+    when: rhel9_rule_1_5_3
+    tags:
+      - rule_1.5.3
+      - level1
+      - rollback
+      - rhel9
+
+######
+  # - name: " 1.6.1.2 | ROLLBACK |  Ensure SELinux is not disabled in bootloader configuration"
+  #   block:
+  #   - name: " 1.6.1.2 | ROLLBACK |  Ensure SELinux is not disabled in bootloader configuration "
+  #     file:
+  #       path: /etc/default/grub
+  #       state: absent
+  #     ignore_errors: true
+  #     when: harden_results['1.6.1.2'].audits.msg is defined and harden_results['1.6.1.2'].audits.msg.find('file not found') != -1
+  #   - name: 1.6.1.2 | ROLLBACK |  Ensure SELinux is not disabled in bootloader configuration
+  #     block:
+  #     - set_fact:
+  #         data: "{{ harden_results['1.6.1.2'].audits.content | b64decode }}"
+  #       ignore_errors: true
+  #     - copy:
+  #         content: "{{ data }}"
+  #         dest: /etc/default/grub
+  #       ignore_errors: true
+  #     when: harden_results['1.6.1.2'].audits.content is defined
+  #   - block:
+  #     - set_fact:
+  #         data: "{{ harden_results.CONFIG.results[9].content | b64decode }}"
+  #       ignore_errors: true
+  #     - copy:
+  #         content: "{{ data }}"
+  #         dest: /etc/default/grub
+  #       ignore_errors: true
+  #     when: harden_results.CONFIG.results[9].content is defined
+
+  #   when: rhel9_rule_1_6_1_2
+  #   tags:
+  #    - level1
+  #    - rollback
+  #    - rule_1.6.1.2
+  #    - rhel9
+
+######
+  # - name: " 1.6.1.3 | ROLLBACK |  Ensure SELinux policy is configured "
+  #   block:
+  #   - name: " 1.6.1.3 | ROLLBACK |  Ensure SELinux policy is configured "
+  #     file:
+  #       path: /etc/selinux/config
+  #       state: absent
+  #     ignore_errors: true
+  #     when: harden_results['1.6.1.3'].audits.msg is defined and harden_results['1.6.1.3'].audits.msg.find('file not found') != -1
+  #   - name: 1.6.1.3 | ROLLBACK |  Ensure SELinux policy is configured
+  #     block:
+  #     - set_fact:
+  #         data: "{{ harden_results['1.6.1.3'].audits.content | b64decode }}"
+  #       ignore_errors: true
+  #     - copy:
+  #         content: "{{ data }}"
+  #         dest: /etc/selinux/config
+  #       ignore_errors: true
+  #     when: harden_results['1.6.1.3'].audits.content is defined
+  #   - block:
+  #     - set_fact:
+  #         data: "{{ harden_results.CONFIG.results[10].content | b64decode }}"
+  #       ignore_errors: true
+  #     - copy:
+  #         content: "{{ data }}"
+  #         dest: /etc/selinux/config
+  #       ignore_errors: true
+  #     when: harden_results.CONFIG.results[10].content is defined
+  #   when: rhel9_rule_1_6_1_3
+  #   tags:
+  #    - level1
+  #    - rollback
+  #    - rule_1.6.1.3
+  #    - rhel9
+
+#####
+  # - name: " 1.6.1.4 | ROLLBACK |  Ensure the SELinux mode is enforcing or permissive "
+  #   block:
+  #   - name: " 1.6.1.4 | ROLLBACK |  Ensure the SELinux mode is enforcing or permissive "
+  #     file:
+  #       path: /etc/selinux/config
+  #       state: absent
+  #     ignore_errors: true
+  #     when: harden_results['1.6.1.4'].audits[0].msg is defined and harden_results['1.6.1.4'].audits[0].msg.find('file not found') != -1
+  #   - name: 1.6.1.4 | ROLLBACK |  Ensure the SELinux mode is enforcing or permissive
+  #     block:
+  #     - set_fact:
+  #         data: "{{ harden_results['1.6.1.4'].audits[0].content | b64decode }}"
+  #       ignore_errors: true
+  #     - copy:
+  #         content: "{{ data }}"
+  #         dest: /etc/selinux/config
+  #       ignore_errors: true
+  #     when: harden_results['1.6.1.4'].audits[0].content is defined
+  #   - block:
+  #     - set_fact:
+  #         data: "{{ harden_results.CONFIG.results[10].content | b64decode }}"
+  #       ignore_errors: true
+  #     - copy:
+  #         content: "{{ data }}"
+  #         dest: /etc/selinux/config
+  #       ignore_errors: true
+  #     when: harden_results.CONFIG.results[10].content is defined
+  #   - block:
+  #     - set_fact:
+  #         before_se: "{{ harden_results['1.6.1.4'].audits[1].stdout }}"
+  #     - name: Run setenforce command
+  #       shell: setenforce 1
+  #       ignore_errors: true
+  #       when: before_se == "enforcing"
+  #     - shell: setenforce 0
+  #       ignore_errors: true
+  #       when: before_se == "permissive"
+  #     when: harden_results['1.6.1.4'].audits[1].stdout is defined
+  #   when: rhel9_rule_1_6_1_4
+  #   tags:
+  #    - level1
+  #    - rollback
+  #    - rule_1.6.1.4
+  #    - rhel9
+
+#####
+  # - name: " 1.6.1.5 | ROLLBACK |  Ensure the SELinux mode is enforcing "
+  #   block:
+  #   - name: " 1.6.1.5 | ROLLBACK |  Ensure the SELinux mode is enforcing "
+  #     file:
+  #       path: /etc/selinux/config
+  #       state: absent
+  #     ignore_errors: true
+  #     when: harden_results['1.6.1.5'].audits[0].msg is defined and harden_results['1.6.1.5'].audits[0].msg.find('file not found') != -1
+  #   - name: 1.6.1.5 | ROLLBACK |  Ensure the SELinux mode is enforcing
+  #     block:
+  #     - set_fact:
+  #         data: "{{ harden_results['1.6.1.5'].audits[0].content | b64decode }}"
+  #       ignore_errors: true
+  #     - copy:
+  #         content: "{{ data }}"
+  #         dest: /etc/selinux/config
+  #       ignore_errors: true
+  #     when: harden_results['1.6.1.5'].audits[0].content is defined
+  #   - set_fact:
+  #       data: "{{ harden_results.CONFIG.results[10].content | b64decode }}"
+  #     ignore_errors: true
+  #   - copy:
+  #       content: "{{ data }}"
+  #       dest: /etc/selinux/config
+  #     ignore_errors: true
+  #     when: harden_results.CONFIG.results[10].content is defined
+  #   - block:
+  #     - set_fact:
+  #         before_se: "{{ harden_results['1.6.1.5'].audits[1].stdout }}"
+  #     - name: Run setenforce command
+  #       shell: setenforce 1
+  #       ignore_errors: true
+  #       when: before_se == "enforcing"
+  #     - shell: setenforce 0
+  #       ignore_errors: true
+  #       when: before_se == "permissive"
+  #     when: harden_results['1.6.1.5'].audits[1].stdout is defined
+  #   when: rhel9_rule_1_6_1_5
+  #   tags:
+  #    - level2
+  #    - rollback
+  #    - rule_1.6.1.5
+  #    - rhel9
+
+##### Rule 1.6.1.6
+##### Rule 1.6.1.7
+##### Rule 1.6.1.8
+
+##### Rule 1.7.1
+  - name: 1.7.1 | ROLLBACK | Ensure message of the day is configured properly
+    block:
+    - name: 1.7.1 | ROLLBACK | Ensure Message of the Day is Configured Properly - Check current banner
+      file:
+        path: /etc/motd
+        state: absent
+      ignore_errors: true
+      when: harden_results['1.7.1'].audits.msg is defined and harden_results['1.7.1'].audits.msg.find('file not found') != -1
+
+    - name: 1.7.1 | ROLLBACK | Rollback MOTD
+      block:
+      - name: 1.7.1 | ROLLBACK | Ensure Message of the Day is Configured Properly - Restore
+        set_fact:
+          data_1_7_1: "{{ harden_results['1.7.1'].audits.content | b64decode }}"
+        ignore_errors: true
+      - name: 1.7.1 | ROLLBACK | Ensure Message of the Day is Configured Properly - Restore
+        copy:
+          content: "{{ data_1_7_1 }}"
+          dest: /etc/motd
+        ignore_errors: true
+      when: harden_results['1.7.1'].audits.content is defined
+    when: rhel9_rule_1_7_1
+    tags:
+     - level1
+     - rollback
+     - rule_1.7.1
+     - rhel9
+
+##### Rule 1.7.1
+  - name: 1.7.2 | ROLLBACK | Ensure local login warning banner is configured properly
+    block:
+    - name: 1.7.2 | ROLLBACK | Ensure Local Login Warning Banner is Configured Properly - Current Banner
+      file:
+        path: /etc/issue
+        state: absent
+      ignore_errors: true
+      when: harden_results['1.7.2'].audits.msg is defined and harden_results['1.7.2'].audits.msg.find('file not found') != -1
+
+    - name: 1.7.2 | ROLLBACK | Rollback Local Login Banner (issue File)
+      block:
+      - name: 1.7.2 | ROLLBACK | Ensure Local Login Warning Banner is Configured Properly - Restore
+        set_fact:
+          data_1_7_2: "{{ harden_results['1.7.2'].audits.content | b64decode }}"
+        ignore_errors: true
+      - name: 1.7.2 | ROLLBACK | Ensure Local Login Warning Banner is Configured Properly - Restore
+        copy:
+          content: "{{ data_1_7_2 }}"
+          dest: /etc/issue
+        ignore_errors: true
+      when: harden_results['1.7.2'].audits.content is defined
+    when: rhel9_rule_1_7_2
+    tags:
+     - level1
+     - rollback
+     - rule_1.7.2
+     - rhel9
+
+##### Rule 1.7.3
+  - name: 1.7.3 | ROLLBACK | Ensure remote login warning banner is configured properly
+    block:
+    - name: 1.7.3 | ROLLBACK | Ensure Remote Login Warning Banner is Configured Properly - Current Banner
+      file:
+        path: /etc/issue.net
+        state: absent
+      ignore_errors: true
+      when: harden_results['1.7.3'].audits.msg is defined and harden_results['1.7.3'].audits.msg.find('file not found') != -1
+
+    - name: 1.7.3 | ROLLBACK | Rollback Rmote Login Banner (issue.net File)
+      block:
+      - name: 1.7.3 | ROLLBACK | Ensure Remote Login Warning Banner is Configured Properly - Restore
+        set_fact:
+          data_1_7_3: "{{ harden_results['1.7.3'].audits.content | b64decode }}"
+        ignore_errors: true
+      - name: 1.7.3 | ROLLBACK | Ensure Remote Login Warning Banner is Configured Properly - Restore
+        copy:
+          content: "{{ data_1_7_3 }}"
+          dest: /etc/issue.net
+        ignore_errors: true
+      when: harden_results['1.7.3'].audits.content is defined
+    when: rhel9_rule_1_7_3
+    tags:
+     - level1
+     - rollback
+     - rule_1.7.3
+     - rhel9
+
+##### Rule 1.7.4
+  - name: 1.7.4 | ROLLBACK | Ensure permissions on /etc/motd are configured
+    block:
+    - name: 1.7.4 | ROLLBACK | Ensure Permissions on /etc/motd are Configured
+      file:
+        path: /etc/motd
+        state: absent
+      ignore_errors: true
+      when: harden_results['1.7.4'].audits.stat.exists == false
+
+    - name: 1.7.4 | ROLLBACK | Start Rollback 
+      block:
+      - name: 1.7.4 | ROLLBACK | Ensure Permissions on /etc/motd are Configured - Restore
+        set_fact:
+          before_1_7_4_mode: "{{ harden_results['1.7.4'].audits.stat.mode }}"
+          before_1_7_4_user: "{{ harden_results['1.7.4'].audits.stat.pw_name }}"
+          before_1_7_4_group: "{{ harden_results['1.7.4'].audits.stat.gr_name }}"
+        ignore_errors: true
+
+      - name: 1.7.4 | ROLLBACK | Ensure Permissions on /etc/motd are Configured - Restore
+        file:
+          path: /etc/motd
+          owner: "{{ before_1_7_4_user }}"
+          group: "{{ before_1_7_4_group }}"
+          mode: "{{ before_1_7_4_mode }}"
+        diff: true
+        ignore_errors: true
+      when: harden_results['1.7.4'].audits.stat.exists == true
+    when: rhel9_rule_1_7_4
+    tags:
+     - level1
+     - rollback
+     - rule_1.7.4
+     - rhel9
+
+##### Rule 1.7.5
+  - name: " 1.7.5 | ROLLBACK |  Ensure permissions on /etc/issue are configured  "
+    block:
+    - name: " 1.7.5 | ROLLBACK |  Ensure permissions on /etc/issue are configured  "
+      file:
+        path: /etc/issue
+        state: absent
+      ignore_errors: true
+      when: harden_results['1.7.5'].audits.stat.exists == false
+    - block:
+      - name: " 1.7.5 | ROLLBACK |  Ensure permissions on /etc/issue are configured  "
+        set_fact:
+          before_mode: "{{ harden_results['1.7.5'].audits.stat.mode }}"
+          before_user: "{{ harden_results['1.7.5'].audits.stat.pw_name }}"
+          before_group: "{{ harden_results['1.7.5'].audits.stat.gr_name }}"
+        ignore_errors: true
+      - file:
+          path: /etc/issue
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: true
+        diff: true
+      when: harden_results['1.7.5'].audits.stat.exists == true
+    when: rhel9_rule_1_7_5
+    tags:
+     - level1
+     - rollback
+     - rule_1.7.5
+     - rhel9
+
+#####
+  - name: " 1.7.6 | ROLLBACK |  Ensure permissions on /etc/issue.net are configured  "
+    block:
+    - name: " 1.7.6 | ROLLBACK |  Ensure permissions on /etc/issue.net are configured  "
+      file:
+        path: /etc/issue.net
+        state: absent
+      ignore_errors: true
+      when: harden_results['1.7.6'].audits.stat.exists == false
+    - block:
+      - name: " 1.7.6 | ROLLBACK |  Ensure permissions on /etc/issue.net are configured  "
+        set_fact:
+          before_mode: "{{ harden_results['1.7.6'].audits.stat.mode }}"
+          before_user: "{{ harden_results['1.7.6'].audits.stat.pw_name }}"
+          before_group: "{{ harden_results['1.7.6'].audits.stat.gr_name }}"
+        ignore_errors: true
+      - file:
+          path: /etc/issue.net
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: true
+        diff: true
+      when: harden_results['1.7.6'].audits.stat.exists == true
+    when: rhel9_rule_1_7_6
+    tags:
+     - level1
+     - rollback
+     - rule_1.7.6
+     - rhel9
+
+##### Rule 1.9
+#  - name: " 1.9 | ROLLBACK |  Ensure updates, patches, and additional security software are installed  "
+# manually
+
+##### Rule 1.8.1
+  # - name: " 1.8.1 | ROLLBACK | Ensure GNOME Display Manager is removed (Automated)"
+  #   block:
+  #     - set_fact:
+  #         before_state: "present"
+  #       ignore_errors: true
+  #       when: harden_results['1.8.1'].audits[0].name is defined
+  #     - set_fact:
+  #         before_state: "absent"
+  #       ignore_errors: true
+  #       when: harden_results['1.8.1'].audits[0].name is not defined
+  #     - name: " 1.8.1 | ROLLBACK | Ensure GDM is removed  "
+  #       yum:
+  #         name: gdm
+  #         state: "{{ before_state }}"
+  #         conf_file: '/etc/yum.conf'
+  #       diff: true
+  #       register: result
+  #   when: rhel9_rule_1_8_1_gdm_required == false and rhel9_rule_1_8_1
+  #   tags:
+  #    - level1
+  #    - rollback
+  #    - rule_1.8.1
+  #    - rhel9
+
+##### Rule 1.8.2
+  - name: 1.8.2 | ROLLBACK | Ensure GDM login banner is configured
+    block:
+      - name: 1.8.2 | ROLLBACK | Check content of /etc/dconf/profile/gdm
+        file:
+          path: /etc/dconf/db/gdm.d/01-banner-message
+          state: absent
+        ignore_errors: true
+        when: harden_results['1.8.2'].audits[0].msg is defined and harden_results['1.8.2'].audits[0].msg.find('file not found') != -1
+
+      - name: 1.8.2 | ROLLBACK | Create or edit Content of banner-message
+        block:
+        - set_fact:
+            data: "{{ harden_results['1.8.2'].audits[0].content | b64decode }}"
+          ignore_errors: true
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/dconf/db/gdm.d/01-banner-message
+          ignore_errors: true
+        when: harden_results['1.8.2'].audits[0].content is defined
+    when: rhel9_rule_1_8_2
+    tags:
+     - level1
+     - rollback
+     - rule_1.8.2
+     - rhel9
+
+##### Rule 1.8.3
+##### Rule 1.8.4
+##### Rule 1.8.5
+##### Rule 1.8.6
+##### Rule 1.8.7
+##### Rule 1.8.8
+##### Rule 1.8.9
+##### Rule 1.8.10
+##### Rule 1.9
+##### Rule 1.10
+
+#********* END *********#

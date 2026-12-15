@@ -1,0 +1,74 @@
+---
+# Copyright 2024
+# Playbook type: Rollback
+# Description: Playbooks configuration rollback for Red Hat Enterprise Linux 9
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0, released on November 28, 2022
+
+- hosts: all
+  become: yes
+  any_errors_fatal: false
+  gather_facts: true
+  vars:
+    rollback_results: {}
+  tasks:
+
+### Preparing directories for storing rollback caches
+  - set_fact:
+      ign_var: "{{ group_names | to_nice_yaml | replace(' ','') | replace('-','')|replace('\n','') }}"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+  - set_fact:
+      os_vers: "{{ ansible_distribution|lower }}{{ ansible_distribution_major_version }}"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+  - set_fact:
+      rollback_dir: "/var/report/facts.d/rollback/{{ ign_var }}/{{ os_vers }}"
+    become: no
+    delegate_to: aapc
+    tags: always
+
+  - set_fact:
+      rollback_files: "{{ rollback_dir }}/{{ ansible_hostname }}.json"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+  # - name: Creating Directory on Controller Node for Rollback Caches
+  #   file:
+  #     path: "{{ rollback_dir }}"
+  #     recurse: yes
+  #     state: directory
+  #     mode: '0755'
+  #   ignore_errors: yes
+  #   become: no
+  #   delegate_to: localhost
+  #   tags: always
+
+### Preparing directories for restoring remediation caches for rollback
+  - name: RHEL 9 | Retriving JSON Data to Rollback
+    set_fact:
+      # audits_results: "{{ lookup('file', '/var/report/facts.d/audits/{{ ign_var }}/{{ os_vers }}/{{ ansible_hostname }}.json') | from_json }}"
+      harden_results: "{{ lookup('file', '/var/report/facts.d/hardening/{{ ign_var }}/{{ os_vers }}/{{ ansible_hostname }}.json') | from_json }}"
+    delegate_to: localhost
+    tags: always
+
+  - debug:
+      var: harden_results
+    tags: always
+
+  - name: RHEL 9 | Execute CIS Benchmark Rollback
+    include_role:
+      name: rhel-9-rollback
+    tags: always
+      
+  # - debug:
+  #     var: rollback_results
+  #   tags: always
+
+  # - name: MySQL DB Security Dashboard
+  #   import_tasks: dash-dbquery-rollback-job.yml
+  #   tags: always

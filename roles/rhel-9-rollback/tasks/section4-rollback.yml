@@ -1,0 +1,800 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to securtiy hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Rollback
+
+### Section 4 - Logging and Auditing
+
+### Gathering system architecture
+  # Related rules: 4.1.3, 4.1.5, 4.1.13
+  - name: Section 4 | Identify the System Architecture
+    block:
+    - name: Section 4 | System Architecture 64-bit
+      set_fact:
+        system_arch: 64
+      when: ansible_architecture == "x86_64"
+
+    - name: Section 4 | System Architecture 32-bit
+      set_fact:
+        system_arch: 32
+      when: ansible_architecture == "i686" or ansible_architecture == "i386"
+    tags:
+      - rule_4.1.3.5
+      - events
+      - level2
+      - rollback
+
+### Gathering service facts
+  # related rules: 4.1.1.4, 4.2.1.2
+  - name: Section 4 | Ansible Service Facts
+    block:
+    - name: Section 4 | Gathering All Services Data
+      service_facts:
+      ignore_errors: yes
+    - set_fact:
+        all_services: "{{ ansible_facts.services }}"
+      ignore_errors: yes
+    tags:
+      - rule_4.1.1.4
+      - rule_4.2.1.2
+      - auditd
+      - rsyslog
+      - level1
+      - level2
+      - rollback
+
+##### Rule 4.1.1.1
+
+##### Rule 4.1.1.2
+  - name: 4.1.1.2 | ROLLBACK | Ensure auditing for processes that start prior to auditd is enabled (Automated)
+    block:
+    - name: 4.1.1.2 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.1.1.2 | ROLLBACK | Configuration File Value - Before
+        shell: grubby --info=ALL | grep -Po '\baudit=.\b' | head -1
+        register: kernel_args_4_1_1_2
+        ignore_errors: yes
+
+    - name: 4.1.1.2 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.1.1.2 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          grub_file_4_1_1_2: "{{ harden_results['4.1.1.2'].audits[0].content | b64decode }}" 
+          audit_args_4_1_1_2: "{{ harden_results['4.1.1.2'].audits[1].stdout }}"
+          harden_changed_4_1_1_2: "{{ harden_results['4.1.1.2'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 4.1.1.2 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 4.1.1.2 | ROLLBACK |A| Ensure Auditing for Processes that Start Prior to auditd is Enabled - Modify
+        shell: grubby --update-kernel ALL --args '{{ audit_args_4_1_1_2 }}'
+        register: harden_4_1_1_2_a
+        ignore_errors: yes
+        when: (kernel_args_4_1_1_2.stdout != audit_args_4_1_1_2) and audit_args_4_1_1_2 != "" and harden_changed_4_1_1_2 == true
+
+      - name: 4.1.1.2 | ROLLBACK |B| Ensure Auditing for Processes that Start Prior to auditd is Enabled - Modify
+        shell: grubby --update-kernel ALL --remove-args 'audit'
+        register: harden_4_1_1_2_b
+        ignore_errors: yes
+        when: (kernel_args_4_1_1_2.stdout != audit_args_4_1_1_2) and audit_args_4_1_1_2 == "" and harden_changed_4_1_1_2 == true
+    when: rhel9_rule_4_1_1_2
+    tags:
+      - rule_4.1.1.2
+      - audit
+      - level2
+      - rollback
+
+##### Rule 4.1.1.3
+  - name: 4.1.1.3 | ROLLBACK | Ensure audit_backlog_limit is sufficient (Automated)
+    block:
+    - name: 4.1.1.3 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.1.1.3 | ROLLBACK | Configuration File Value - Before
+        shell: grubby --info=ALL | grep -Po '\baudit_backlog_limit=\d+\b' | head -1 | cut -d '=' -f2
+        register: kernel_args_4_1_1_3
+        ignore_errors: yes
+
+    - name: 4.1.1.3 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.1.1.3 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          grub_file_4_1_1_3: "{{ harden_results['4.1.1.3'].audits[0].content | b64decode }}" 
+          audit_args_4_1_1_3: "{{ harden_results['4.1.1.3'].audits[1].stdout }}"
+          harden_changed_4_1_1_3: "{{ harden_results['4.1.1.3'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 4.1.1.3 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 4.1.1.3 | ROLLBACK |A| Ensure audit_backlog_limit is Sufficient - Modify
+        shell: grubby --update-kernel ALL --args 'audit_backlog_limit={{ audit_args_4_1_1_3 }}'
+        register: harden_4_1_1_3_a
+        ignore_errors: yes
+        when: (kernel_args_4_1_1_3.stdout != audit_args_4_1_1_3) and audit_args_4_1_1_3 != "" and harden_changed_4_1_1_3 == true
+
+      - name: 4.1.1.3 | ROLLBACK |B| Ensure audit_backlog_limit is Sufficient - Modify
+        shell: grubby --update-kernel ALL --remove-args 'audit_backlog_limit'
+        register: harden_4_1_1_3_b
+        ignore_errors: yes
+        when: (kernel_args_4_1_1_3.stdout != audit_args_4_1_1_3) and audit_args_4_1_1_3 == "" and harden_changed_4_1_1_3 == true
+    when: rhel9_rule_4_1_1_3
+    tags:
+      - rule_4.1.1.3
+      - audit
+      - level2
+      - rollback
+
+##### Rule 4.1.1.4
+  - name: 4.1.1.4 | ROLLBACK | Ensure auditd service is enabled (Automated)
+    block:
+    - name: 4.1.1.4 | ROLLBACK | Current auditd Service
+      set_fact:
+        current_auditd: "{{ all_services['auditd.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 4.1.1.4 | ROLLBACK | Retrieving JSON Data for Rollback
+      set_fact:
+        before_4_1_1_4_state: "{{ 'started' if harden_results['4.1.1.4'].audits.state == 'running' else 'stopped' }}"
+        before_4_1_1_4_status: "{{ 'true' if harden_results['4.1.1.4'].audits.status == 'enabled' else 'false' }}"
+        harden_auditd_changed: "{{ harden_results['4.1.1.4'].result[0].changed }}"
+      ignore_errors: yes
+
+    - name: 4.1.1.4 | ROLLBACK | Ensure auditd Service is Enabled - Apply
+      service:
+        name: auditd
+        state: "{{ before_4_1_1_4_state }}"
+        enabled: "{{ before_4_1_1_4_status }}"
+      ignore_errors: yes
+      when: harden_auditd_changed == true and current_auditd.name != "none"
+    when: rhel9_rule_4_1_1_4
+    tags:
+      - rule_4.1.1.4
+      - auditd
+      - level2
+      - rollback
+
+##### Rule 4.1.2.1
+  # The size (MB) is according to customers's policy
+  - name: 4.1.2.1 | ROLLBACK | Ensure audit log storage size is configured
+    block:
+    - name: 4.1.2.1 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.1.2.1 | ROLLBACK | Max Log File Configuration Value - Before
+        shell: grep -w '^\s*max_log_file' /etc/audit/auditd.conf | awk '{print $3}'
+        register: config_value_4_1_2_1
+        ignore_errors: yes
+
+    - name: 4.1.2.1 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.1.2.1 | ROLLBACK | Retrieving the JSON Data
+        set_fact:
+          auditd_file_4_1_2_1: "{{ harden_results['4.1.2.1'].audits[0].content|default('null')  }}"
+          maxlog_4_1_2_1_val: "{{ harden_results['4.1.2.1'].audits[1] }}"
+          harden_changed: "{{ harden_results['4.1.2.1'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 4.1.2.1 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 4.1.2.1 | ROLLBACK | Ensure audit Log Storage Size is Configured - Modify
+        ini_file:
+          path: /etc/audit/auditd.conf
+          section: null
+          option: max_log_file
+          value: '{{ maxlog_4_1_2_1_val }}'
+        diff: yes
+        register: rollback_4_1_2_1
+        ignore_errors: yes
+        when: (config_value_4_1_2_1.stdout|int != maxlog_4_1_2_1_val|int) and auditd_file_4_1_2_1 != "null" and harden_changed == true
+    when: rhel9_rule_4_1_2_1
+    tags:
+      - rule_4.1.2.1
+      - audit
+      - level2
+      - rollback
+
+##### Rule 4.1.2.2
+  - name: 4.1.2.2 | ROLLBACK | Ensure audit logs are not automatically deleted
+    block:
+    - name: 4.1.2.2 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.1.2.2 | ROLLBACK | Max Log File Action Configuration Value - Before
+        shell: grep -w '^\s*max_log_file_action' /etc/audit/auditd.conf | awk '{print $3}'
+        register: config_value_4_1_2_2
+        ignore_errors: yes
+
+    - name: 4.1.2.2 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.1.2.2 | ROLLBACK | Retrieving the JSON Data
+        set_fact:
+          auditd_file_4_1_2_2: "{{ harden_results['4.1.2.2'].audits[0].content|default('null')  }}"
+          maxlog_4_1_2_2_val: "{{ harden_results['4.1.2.2'].audits[1] }}"
+          harden_changed: "{{ harden_results['4.1.2.2'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 4.1.2.2 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 4.1.2.2 | ROLLBACK | Ensure audit Logs are Not Automatically Deleted - Modify
+        ini_file:
+          path: /etc/audit/auditd.conf
+          section: null
+          option: max_log_file_action
+          value: '{{ maxlog_4_1_2_2_val }}'
+        diff: yes
+        register: rollback_4_1_2_2
+        ignore_errors: yes
+        when: (config_value_4_1_2_2.stdout != maxlog_4_1_2_2_val) and auditd_file_4_1_2_2 != "null" and harden_changed == true
+    when: rhel9_rule_4_1_2_2
+    tags:
+      - rule_4.1.2.2
+      - audit
+      - level2
+      - rollback
+
+##### Rule 4.1.3.1
+  - name: 4.1.3.1 | ROLLBACK | Ensure changes to system administration scope (sudoers) is collected
+    block:
+    - name: 4.1.3.1 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.1.3.1 | ROLLBACK | Scope Rules Lines - Before
+        shell: grep -ih 'scope' /etc/audit/rules.d/*.rules | grep -i '\-w /etc/sudoers'
+        register: scope_lines_4_1_3_1
+        ignore_errors: yes
+
+      - name: 4.1.3.1 | ROLLBACK | Scope Rules Active - Before
+        shell: auditctl -l | grep 'scope' | grep -i '\-w /etc/sudoers'
+        register: scope_active_4_1_3_1
+        ignore_errors: yes
+
+    - name: 4.1.3.1 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.1.3.1 | ROLLBACK | Retrieving the JSON Data
+        set_fact:
+          scope_4_1_3_1_file: "{{ harden_results['4.1.3.1'].audits[0] }}"
+          scope_4_1_3_1_rules: "{{ harden_results['4.1.3.1'].audits[2].stdout_lines }}"
+          harden_changed_4_1_3_1: "{{ harden_results['4.1.3.1'].result[0].changed|default(false) }}"
+        ignore_errors: yes
+
+    - name: 4.1.3.1 | ROLLBACK | Start Rollback Process
+      block:
+      - name: 4.1.3.1 | ROLLBACK |A| Ensure Changes to System Administration Scope (sudoers) is Collected - Modify
+        file:
+          path: /etc/audit/rules.d/50-scope.rules
+          state: absent
+        diff: yes
+        register: rollback_4_1_3_1_a
+        ignore_errors: yes
+        when: scope_4_1_3_1_file.failed == true and harden_changed_4_1_3_1 == true
+
+      - name: 4.1.3.1 | ROLLBACK |B| Ensure Changes to System Administration Scope (sudoers) is Collected - Modify
+        shell: augenrules --load
+        register: rollback_4_1_3_1_b
+        ignore_errors: yes
+        when: scope_active_4_1_3_1.rc == 0 or rollback_4_1_3_1_a.changed == true
+    when: rhel9_rule_4_1_3_1
+    tags:
+      - rule_4.1.3.1
+      - events
+      - level2
+      - rollback
+
+##### Rule 4.1.3.2
+##### Rule 4.1.3.3
+##### Rule 4.1.3.4
+
+##### Rule 4.1.3.5
+  - name: 4.1.3.5 | ROLLBACK | Ensure events that modify the system's network environment are collected
+    block:
+    - name: 4.1.3.5 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.1.3.5 | ROLLBACK | System Local Environment Rules Lines - Before
+        shell: grep -ih 'system-locale' /etc/audit/rules.d/*.rules
+        register: locale_lines_4_1_3_5
+        ignore_errors: yes
+
+      - name: 4.1.3.5 | ROLLBACK | System Local Environment Rules Active - Before
+        shell: auditctl -l | grep 'system-locale'
+        register: locale_active_4_1_3_5
+        ignore_errors: yes
+
+    - name: 4.1.3.5 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.1.3.5 | ROLLBACK | Retrieving the JSON Data
+        set_fact:
+          locale_4_1_3_5_file: "{{ harden_results['4.1.3.5'].audits[0] }}"
+          locale_4_1_3_5_rules: "{{ harden_results['4.1.3.5'].audits[2].stdout_lines }}"
+          harden_changed_4_1_3_5_x64: "{{ harden_results['4.1.3.5'].result[0].changed|default(false) }}"
+          harden_changed_4_1_3_5_x86: "{{ harden_results['4.1.3.5'].result[1].changed|default(false) }}"
+        ignore_errors: yes
+
+    - name: 4.1.3.5 | ROLLBACK | Start Rollback Process
+      block:
+      - name: 4.1.3.5 | ROLLBACK |A| Ensure Events that Modify the System's Network Environment are Collected - Modify
+        file:
+          path: /etc/audit/rules.d/50-system_local.rules
+          state: absent
+        diff: yes
+        register: rollback_4_1_3_5_a
+        ignore_errors: yes
+        when: locale_4_1_3_5_file.failed == true and (harden_changed_4_1_3_5_x64 == true or harden_changed_4_1_3_5_x86 == true)
+
+      - name: 4.1.3.5 | ROLLBACK |B| Ensure Events that Modify the System's Network Environment are Collected - Modify
+        shell: augenrules --load
+        register: rollback_4_1_3_5_b
+        ignore_errors: yes
+        when: locale_active_4_1_3_5.rc == 0 or rollback_4_1_3_5_a.changed == true
+    when: rhel9_rule_4_1_3_5
+    tags:
+      - rule_4.1.3.5
+      - events
+      - level2
+      - rollback
+
+##### Rule 4.1.3.6
+##### Rule 4.1.3.7
+
+##### Rule 4.1.3.8
+  - name: 4.1.3.8 | ROLLBACK | Ensure events that modify user/group information are collected
+    block:
+    - name: 4.1.3.8 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.1.3.8 | ROLLBACK | User/Group Identity Rules Lines - Before
+        shell: grep -ih 'identity' /etc/audit/rules.d/*.rules
+        register: identity_lines_4_1_3_8
+        ignore_errors: yes
+
+      - name: 4.1.3.8 | ROLLBACK | User/Group Identity Rules Active - Before
+        shell: auditctl -l | grep 'identity'
+        register: identity_active_4_1_3_8
+        ignore_errors: yes
+
+    - name: 4.1.3.8 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.1.3.8 | ROLLBACK | Retrieving the JSON Data
+        set_fact:
+          identity_4_1_3_8_file: "{{ harden_results['4.1.3.8'].audits[0] }}"
+          identity_4_1_3_8_rules: "{{ harden_results['4.1.3.8'].audits[2].stdout_lines }}"
+          harden_changed_4_1_3_8: "{{ harden_results['4.1.3.8'].result[0].changed|default(false) }}"
+        ignore_errors: yes
+
+    - name: 4.1.3.8 | ROLLBACK | Start Rollback Process
+      block:
+      - name: 4.1.3.8 | ROLLBACK |A| Ensure Events that Modify user/group Information are Collected - Modify
+        file:
+          path: /etc/audit/rules.d/50-identity.rules
+          state: absent
+        diff: yes
+        register: rollback_4_1_3_8_a
+        ignore_errors: yes
+        when: identity_4_1_3_8_file.failed == true and harden_changed_4_1_3_8 == true
+
+      - name: 4.1.3.8 | ROLLBACK |B| Ensure Events that Modify user/group Information are Collected - Modify
+        shell: augenrules --load
+        register: rollback_4_1_3_8_b
+        ignore_errors: yes
+        when: identity_active_4_1_3_8.rc == 0 or rollback_4_1_3_8_a.changed == true
+    when: rhel9_rule_4_1_3_8
+    tags:
+      - rule_4.1.3.8
+      - events
+      - level2
+      - rollback
+
+##### Rule 4.1.3.9
+##### Rule 4.1.3.10
+
+##### Rule 4.1.3.11
+  - name: 4.1.3.11 | ROLLBACK | Ensure session initiation information is collected
+    block:
+    - name: 4.1.3.11 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.1.3.11 | ROLLBACK | Session Initiation Rules Lines - Before
+        shell: grep -ih 'session' /etc/audit/rules.d/*.rules
+        register: session_lines_4_1_3_11
+        ignore_errors: yes
+
+      - name: 4.1.3.11 | ROLLBACK | Session Initiation Rules Active - Before
+        shell: auditctl -l | grep 'session'
+        register: session_active_4_1_3_11
+        ignore_errors: yes
+
+    - name: 4.1.3.11 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.1.3.11 | ROLLBACK | Retrieving the JSON Data
+        set_fact:
+          session_4_1_3_11_file: "{{ harden_results['4.1.3.11'].audits[0] }}"
+          session_4_1_3_11_rules: "{{ harden_results['4.1.3.11'].audits[2].stdout_lines }}"
+          harden_changed_4_1_3_11: "{{ harden_results['4.1.3.11'].result[0].changed|default(false) }}"
+        ignore_errors: yes
+
+    - name: 4.1.3.11 | ROLLBACK | Start Rollback Process
+      block:
+      - name: 4.1.3.11 | ROLLBACK |A| Ensure Session Initiation Information is Collected - Modify
+        file:
+          path: /etc/audit/rules.d/50-session.rules
+          state: absent
+        diff: yes
+        register: rollback_4_1_3_11_a
+        ignore_errors: yes
+        when: session_4_1_3_11_file.failed == true and harden_changed_4_1_3_11 == true
+
+      - name: 4.1.3.11 | ROLLBACK |B| Ensure Session Initiation Information is Collected - Modify
+        shell: augenrules --load
+        register: rollback_4_1_3_11_b
+        ignore_errors: yes
+        when: session_active_4_1_3_11.rc == 0 or rollback_4_1_3_11_a.changed == true
+    when: rhel9_rule_4_1_3_11
+    tags:
+      - rule_4.1.3.11
+      - events
+      - level2
+      - rollback
+
+##### Rule 4.1.3.12
+  - name: 4.1.3.12 | ROLLBACK | Ensure login and logout events are collected
+    block:
+    - name: 4.1.3.12 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.1.3.12 | ROLLBACK | Login and Logout Rules Lines - Before
+        shell: grep -ih 'logins' /etc/audit/rules.d/*.rules
+        register: logins_lines_4_1_3_12
+        ignore_errors: yes
+
+      - name: 4.1.3.12 | ROLLBACK | Login and Logout Rules Active - Before
+        shell: auditctl -l | grep 'logins'
+        register: logins_active_4_1_3_12
+        ignore_errors: yes
+
+    - name: 4.1.3.12 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.1.3.12 | ROLLBACK | Retrieving the JSON Data
+        set_fact:
+          logins_4_1_3_12_file: "{{ harden_results['4.1.3.12'].audits[0] }}"
+          logins_4_1_3_12_rules: "{{ harden_results['4.1.3.12'].audits[2].stdout_lines }}"
+          harden_changed_4_1_3_12: "{{ harden_results['4.1.3.12'].result[0].changed|default(false) }}"
+        ignore_errors: yes
+
+    - name: 4.1.3.12 | ROLLBACK | Start Rollback Process
+      block:
+      - name: 4.1.3.12 | ROLLBACK |A| Ensure Login and Logout Events are Collected - Modify
+        file:
+          path: /etc/audit/rules.d/50-login.rules
+          state: absent
+        diff: yes
+        register: rollback_4_1_3_12_a
+        ignore_errors: yes
+        when: logins_4_1_3_12_file.failed == true and harden_changed_4_1_3_12 == true
+
+      - name: 4.1.3.12 | ROLLBACK |B| Ensure Login and Logout Events are Collected - Modify
+        shell: augenrules --load
+        register: rollback_4_1_3_12_b
+        ignore_errors: yes
+        when: logins_active_4_1_3_12.rc == 0 or rollback_4_1_3_12_a.changed == true
+    when: rhel9_rule_4_1_3_12
+    tags:
+      - rule_4.1.3.12
+      - events
+      - level2
+      - rollback
+
+##### Rule 4.1.3.13
+##### Rule 4.1.3.11
+##### Rule 4.1.3.15
+##### Rule 4.1.3.16
+##### Rule 4.1.3.17
+##### Rule 4.1.3.18
+##### Rule 4.1.3.19
+##### Rule 4.1.3.20
+##### Rule 4.1.3.21
+##### Rule 4.1.4.1
+##### Rule 4.1.4.2
+##### Rule 4.1.4.3
+##### Rule 4.1.4.4
+##### Rule 4.1.4.5
+##### Rule 4.1.4.6
+##### Rule 4.1.4.7
+##### Rule 4.1.4.8
+##### Rule 4.1.4.9
+##### Rule 4.1.4.10
+
+##### Rule 4.2.1.1 TBD
+
+##### Rule 4.2.1.2
+  - name: 4.2.1.2 | ROLLBACK | Ensure rsyslog service is enabled (Automated)
+    block:
+    - name: 4.2.1.2 | ROLLBACK | Current rsyslog Service
+      set_fact:
+        current_rsyslog: "{{ all_services['rsyslog.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 4.2.1.2 | ROLLBACK | Retrieving JSON Data for Rollback
+      set_fact:
+        before_4_2_1_2_state: "{{ 'started' if harden_results['4.2.1.2'].audits.state == 'running' else 'stopped' }}"
+        before_4_2_1_2_status: "{{ 'true' if harden_results['4.2.1.2'].audits.status == 'enabled' else 'false' }}"
+        harden_rsyslog_changed: "{{ harden_results['4.2.1.2'].result[0].changed }}"
+      ignore_errors: yes
+
+    - name: 4.2.1.2 | ROLLBACK | Ensure rsyslog Service is Enabled - Apply
+      service:
+        name: rsyslog
+        state: "{{ before_4_2_1_2_state }}"
+        enabled: "{{ before_4_2_1_2_status }}"
+      ignore_errors: yes
+      when: harden_rsyslog_changed == true and current_rsyslog.name != "none"
+
+    when: rhel9_rule_4_2_1_2
+    tags:
+      - rule_4.2.1.2
+      - rsyslog
+      - level1
+      - rollback
+
+##### Rule 4.2.1.3
+  - name: 4.2.1.3 | ROLLBACK | Ensure journald is configured to send logs to rsyslog
+    block:
+    - name: 4.2.1.3 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.2.1.3 | HARDEN | Journald Config Value - Before
+        shell: grep '^\s*ForwardToSyslog' /etc/systemd/journald.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_val_4_2_1_3
+        ignore_errors: yes
+
+      - name: 4.2.1.3 | HARDEN | Journald Config Line - Before
+        shell: grep '^\s*ForwardToSyslog' /etc/systemd/journald.conf
+        register: config_line_4_2_1_3
+        ignore_errors: yes
+      
+    - name: 4.2.1.3 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.2.1.3 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          journald_file_4_2_1_3: "{{ harden_results['4.2.1.3'].audits[0].content | b64decode }}"
+          journald_val_4_2_1_3: "{{ harden_results['4.2.1.3'].audits[1].stdout }}"
+          journald_line_4_2_1_3: "{{ harden_results['4.2.1.3'].audits[2].stdout }}"
+          journald_line_4_2_1_3_hash: "{{ harden_results['4.2.1.3'].audits[3].stdout }}"
+          harden_changed_4_2_1_3: "{{ harden_results['4.2.1.3'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 4.2.1.3 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 4.2.1.3 | ROLLBACK |A| Ensure journald is Configured to Send Logs to Rsyslog - Modify
+        lineinfile:
+          path: /etc/systemd/journald.conf
+          regexp: '^\s*ForwardToSyslog'
+          line: '{{ journald_line_4_2_1_3 }}'
+        diff: yes
+        register: rollback_4_2_1_3_a
+        ignore_errors: yes
+        when: (config_val_4_2_1_3.stdout != journald_val_4_2_1_3) and harden_changed_4_2_1_3 == true and journald_line_4_2_1_3 != "" and journald_line_4_2_1_3_hash == ""
+        notify: restart rsyslog
+
+      - name: 4.2.1.3 | ROLLBACK |B| Ensure journald is Configured to Send Logs to Rsyslog - Modify if Hashed
+        lineinfile:
+          path: /etc/systemd/journald.conf
+          regexp: '^\s*ForwardToSyslog'
+          line: '{{ journald_line_4_2_1_3_hash }}'
+        diff: yes
+        register: rollback_4_2_1_3_b
+        ignore_errors: yes
+        when: (config_val_4_2_1_3.stdout != journald_val_4_2_1_3) and harden_changed_4_2_1_3 == true and journald_line_4_2_1_3 == "" and journald_line_4_2_1_3_hash != ""
+        notify: restart rsyslog
+
+      - name: 4.2.1.3 | ROLLBACK |C| Ensure journald is Configured to Send Logs to Rsyslog - Modify if Not Exist
+        ini_file:
+          path: /etc/systemd/journald.conf
+          section: Journal
+          option: ForwardToSyslog
+          state: absent
+        diff: yes
+        register: rollback_4_2_1_3_c
+        ignore_errors: yes
+        when: (config_val_4_2_1_3.stdout != journald_val_4_2_1_3) and harden_changed_4_2_1_3 == true and journald_line_4_2_1_3 == "" and journald_line_4_2_1_3_hash == ""
+        notify: restart rsyslog
+    when: rhel9_rule_4_2_1_3
+    tags:
+      - rule_4.2.1.3
+      - journald
+      - level1
+      - rollback
+
+##### Rule 4.2.1.4
+  - name: 4.2.1.4 | ROLLBACK | Ensure rsyslog default file permissions are configured
+    block:
+    - name: 4.2.1.4 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.2.1.4 | HARDEN | Rsyslog Config Value - Before
+        shell: grep -Ps -h '^\h*\$FileCreateMode' /etc/rsyslog.conf | awk '{print $2}'
+        register: config_val_4_2_1_4
+        ignore_errors: yes
+
+      - name: 4.2.1.4 | HARDEN | Rsyslog Config Line - Before
+        shell: grep -Ps -h '^\h*\$FileCreateMode' /etc/rsyslog.conf
+        register: config_line_4_2_1_4
+        ignore_errors: yes
+      
+    - name: 4.2.1.4 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.2.1.4 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          rsyslog_file_4_2_1_4: "{{ harden_results['4.2.1.4'].audits[0].content | b64decode }}"
+          rsyslog_val_4_2_1_4: "{{ harden_results['4.2.1.4'].audits[1].stdout }}"
+          rsyslog_line_4_2_1_4: "{{ harden_results['4.2.1.4'].audits[2].stdout }}"
+          rsyslog_line_4_2_1_4_hash: "{{ harden_results['4.2.1.4'].audits[3].stdout }}"
+          harden_changed_4_2_1_4: "{{ harden_results['4.2.1.4'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 4.2.1.4 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 4.2.1.4 | ROLLBACK |A| Ensure rsyslog Default File Permissions are Configured - Modify
+        lineinfile:
+          path: /etc/rsyslog.conf
+          regexp: '^\$FileCreateMode'
+          line: '{{ rsyslog_line_4_2_1_4 }}'
+        diff: yes
+        register: rollback_4_2_1_4_a
+        ignore_errors: yes
+        when: (config_val_4_2_1_4.stdout != rsyslog_val_4_2_1_4) and harden_changed_4_2_1_4 == true and rsyslog_line_4_2_1_4 != ""
+        notify: restart rsyslog
+
+      - name: 4.2.1.4 | ROLLBACK |B| Ensure rsyslog Default File Permissions are Configured - Modify if Not Exist
+        lineinfile:
+          path: /etc/rsyslog.conf
+          regexp: '^\$FileCreateMode'
+          state: absent
+        diff: yes
+        register: rollback_4_2_1_4_b
+        ignore_errors: yes
+        when: (config_val_4_2_1_4.stdout != rsyslog_val_4_2_1_4) and harden_changed_4_2_1_4 == true and rsyslog_line_4_2_1_4 == ""
+        notify: restart rsyslog
+    when: rhel9_rule_4_2_1_4
+    tags:
+      - rule_4.2.1.4
+      - rsyslog
+      - level1
+      - rollback
+
+##### Rule 4.2.1.5
+##### Rule 4.2.1.6
+##### Rule 4.2.1.7
+##### Rule 4.2.2.1.1
+##### Rule 4.2.2.1.2
+##### Rule 4.2.2.1.3
+##### Rule 4.2.2.1.4
+##### Rule 4.2.2.2
+
+##### Rule 4.2.2.3
+  - name: 4.2.2.3 | ROLLBACK | Ensure journald is configured to compress large log files
+    block:
+    - name: 4.2.2.3 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.2.2.3 | HARDEN | Journald Config Value - Before
+        shell: grep '^\s*Compress' /etc/systemd/journald.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_val_4_2_2_3
+        ignore_errors: yes
+
+      - name: 4.2.2.3 | HARDEN | Journald Config Line - Before
+        shell: grep '^\s*Compress' /etc/systemd/journald.conf
+        register: config_line_4_2_2_3
+        ignore_errors: yes
+      
+    - name: 4.2.2.3 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.2.2.3 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          journald_file_4_2_2_3: "{{ harden_results['4.2.2.3'].audits[0].content | b64decode }}"
+          journald_val_4_2_2_3: "{{ harden_results['4.2.2.3'].audits[1].stdout }}"
+          journald_line_4_2_2_3: "{{ harden_results['4.2.2.3'].audits[2].stdout }}"
+          journald_line_4_2_2_3_hash: "{{ harden_results['4.2.2.3'].audits[3].stdout }}"
+          harden_changed_4_2_2_3: "{{ harden_results['4.2.2.3'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 4.2.2.3 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 4.2.2.3 | ROLLBACK |A| Ensure journald is Configured to Compress Large Log Files - Modify
+        lineinfile:
+          path: /etc/systemd/journald.conf
+          regexp: '^\s*Compress'
+          line: '{{ journald_line_4_2_2_3 }}'
+        diff: yes
+        register: rollback_4_2_2_3_a
+        ignore_errors: yes
+        when: (config_val_4_2_2_3.stdout != journald_val_4_2_2_3) and harden_changed_4_2_2_3 == true and journald_line_4_2_2_3 != "" and journald_line_4_2_2_3_hash == ""
+        notify: restart systemd-journald
+
+      - name: 4.2.2.3 | ROLLBACK |B| Ensure journald is Configured to Compress Large Log Files - Modify if Hashed
+        lineinfile:
+          path: /etc/systemd/journald.conf
+          regexp: '^\s*Compress'
+          line: '{{ journald_line_4_2_2_3_hash }}'
+        diff: yes
+        register: rollback_4_2_2_3_b
+        ignore_errors: yes
+        when: (config_val_4_2_2_3.stdout != journald_val_4_2_2_3) and harden_changed_4_2_2_3 == true and journald_line_4_2_2_3 == "" and journald_line_4_2_2_3_hash != ""
+        notify: restart systemd-journald
+
+      - name: 4.2.2.3 | ROLLBACK |C| Ensure journald is Configured to Compress Large Log Files - Modify if Not Exist
+        ini_file:
+          path: /etc/systemd/journald.conf
+          section: Journal
+          option: Compress
+          state: absent
+        diff: yes
+        register: rollback_4_2_2_3_c
+        ignore_errors: yes
+        when: (config_val_4_2_2_3.stdout != journald_val_4_2_2_3) and harden_changed_4_2_2_3 == true and journald_line_4_2_2_3 == "" and journald_line_4_2_2_3_hash == ""
+        notify: restart systemd-journald
+    when: rhel9_rule_4_2_2_3
+    tags:
+      - rule_4.2.2.3
+      - journald
+      - level1
+      - rollback
+
+##### Rule 4.2.2.4
+  - name: 4.2.2.4 | ROLLBACK | Ensure journald is configured to write logfiles to persistent disk
+    block:
+    - name: 4.2.2.4 | ROLLBACK | Before Rollback
+      block:
+      - name: 4.2.2.4 | HARDEN | Journald Config Value - Before
+        shell: grep '^\s*Storage' /etc/systemd/journald.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_val_4_2_2_4
+        ignore_errors: yes
+
+      - name: 4.2.2.4 | HARDEN | Journald Config Line - Before
+        shell: grep '^\s*Storage' /etc/systemd/journald.conf
+        register: config_line_4_2_2_4
+        ignore_errors: yes
+      
+    - name: 4.2.2.4 | ROLLBACK | Setup Value for Rollback
+      block:
+      - name: 4.2.2.4 | ROLLBACK | Retrieving Data from Hardening JSON
+        set_fact:
+          journald_file_4_2_2_4: "{{ harden_results['4.2.2.4'].audits[0].content | b64decode }}"
+          journald_val_4_2_2_4: "{{ harden_results['4.2.2.4'].audits[1].stdout }}"
+          journald_line_4_2_2_4: "{{ harden_results['4.2.2.4'].audits[2].stdout }}"
+          journald_line_4_2_2_4_hash: "{{ harden_results['4.2.2.4'].audits[3].stdout }}"
+          harden_changed_4_2_2_4: "{{ harden_results['4.2.2.4'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 4.2.2.4 | ROLLBACK | Start Rollback Proccess
+      block:
+      - name: 4.2.2.4 | ROLLBACK |A| Ensure journald is Configured to Write Logfiles to Persistent Disk - Modify
+        lineinfile:
+          path: /etc/systemd/journald.conf
+          regexp: '^\s*Storage'
+          line: '{{ journald_line_4_2_2_4 }}'
+        diff: yes
+        register: rollback_4_2_2_4_a
+        ignore_errors: yes
+        when: (config_val_4_2_2_4.stdout != journald_val_4_2_2_4) and harden_changed_4_2_2_4 == true and journald_line_4_2_2_4 != "" and journald_line_4_2_2_4_hash == ""
+        notify: restart systemd-journald
+
+      - name: 4.2.2.4 | ROLLBACK |B| Ensure journald is Configured to Write Logfiles to Persistent Disk - Modify if Hashed
+        lineinfile:
+          path: /etc/systemd/journald.conf
+          regexp: '^\s*Storage'
+          line: '{{ journald_line_4_2_2_4_hash }}'
+        diff: yes
+        register: rollback_4_2_2_4_b
+        ignore_errors: yes
+        when: (config_val_4_2_2_4.stdout != journald_val_4_2_2_4) and harden_changed_4_2_2_4 == true and journald_line_4_2_2_4 == "" and journald_line_4_2_2_4_hash != ""
+        notify: restart systemd-journald
+
+      - name: 4.2.2.4 | ROLLBACK |C| Ensure journald is Configured to Write Logfiles to Persistent Disk - Modify if Not Exist
+        ini_file:
+          path: /etc/systemd/journald.conf
+          section: Journal
+          option: Storage
+          state: absent
+        diff: yes
+        register: rollback_4_2_2_4_c
+        ignore_errors: yes
+        when: (config_val_4_2_2_4.stdout != journald_val_4_2_2_4) and harden_changed_4_2_2_4 == true and journald_line_4_2_2_4 == "" and journald_line_4_2_2_4_hash == ""
+        notify: restart systemd-journald
+    when: rhel9_rule_4_2_2_4
+    tags:
+      - rule_4.2.2.4
+      - journald
+      - level1
+      - rollback
+
+#********* END *********#

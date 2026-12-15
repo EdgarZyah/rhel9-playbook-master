@@ -1,0 +1,44 @@
+---
+# Copyright 2023
+# Description: This playbook is dedicated for Telkomsel Indonesia in order to hardening purpose for Red Hat Enterprise Linux 9 OS server based
+
+# This section is contains pre-requisite tasks before hardening.
+# This section is aims to:
+    # 1. Backup any critical configuration files which directly affected by the remediation tasks
+    # 2. Collecting initial condition for each rules (in JSON format), which will later be used for the rollback process
+
+### Audits 06 - 
+
+##### Audits 6.1.1
+##### Audits 6.1.2
+##### Audits 6.1.3
+##### Audits 6.1.4
+##### Audits 6.1.5
+##### Audits 6.1.6
+##### Audits 6.1.7
+##### Audits 6.1.8
+##### Audits 6.1.9
+##### Audits 6.1.10
+##### Audits 6.1.11
+##### Audits 6.1.12
+##### Audits 6.1.13
+##### Audits 6.1.14
+##### Audits 6.1.15
+##### Audits 6.2.1
+##### Audits 6.2.2
+##### Audits 6.2.3
+##### Audits 6.2.4
+##### Audits 6.2.5
+##### Audits 6.2.6
+##### Audits 6.2.7
+##### Audits 6.2.8
+##### Audits 6.2.9
+##### Audits 6.2.10
+##### Audits 6.2.11
+##### Audits 6.2.12
+##### Audits 6.2.13
+##### Audits 6.2.14
+##### Audits 6.2.15
+##### Audits 6.2.16
+
+#********* END *********#

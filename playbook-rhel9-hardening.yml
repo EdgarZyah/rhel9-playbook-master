@@ -1,0 +1,145 @@
+---
+# Copyright 2024
+# Playbook type: Hardening
+# Description: Playbooks remediation for Red Hat Enterprise Linux 9
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0, released on November 28, 2022
+
+- hosts: all
+  become: yes
+  any_errors_fatal: false
+  gather_facts: true
+  vars:
+    audits_results: {}
+    harden_results: {}
+  tasks:
+
+  - name: Started Time
+    block:
+    - name: Get Start Time
+      setup:
+        filter: ansible_date_time
+      register: result
+    - set_fact:
+        start_time: "{{ lookup('pipe','date \"+%T %Z %F\"') }}"
+    delegate_to: localhost
+    become: no
+    tags: always
+
+### Preparing directories for storing remediation caches
+  - set_fact:
+      ign_var: "{{ group_names | to_nice_yaml | replace(' ','') | replace('-','')|replace('\n','') }}"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+  - set_fact:
+      os_vers: "{{ ansible_distribution|lower }}{{ ansible_distribution_major_version }}"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+  - set_fact:
+      audits_dir: "/var/report/facts.d/audits/{{ ign_var }}/{{ os_vers }}"
+      harden_dir: "/var/report/facts.d/hardening/{{ ign_var }}/{{ os_vers }}"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+  - set_fact:
+      audits_files: "{{ audits_dir }}/{{ ansible_hostname }}.json"
+      harden_files: "{{ harden_dir }}/{{ ansible_hostname }}.json"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+  - name: RHEL 9 | Creating Directory on Controller Node for Remediation and Audit Caches
+    file:
+      path: "{{ item }}"
+      recurse: yes
+      state: directory
+      mode: '0755'
+    with_items:
+      # - "{{ audits_dir }}"
+      - "{{ harden_dir }}"
+    ignore_errors: yes
+    become: no
+    delegate_to: localhost
+    tags: always
+
+### retrieving JSON data
+  # - name: RHEL 9 | Retrieving JSON Data from Audits Cache (Based on Initial Condition)
+  #   set_fact:
+  #     audits_results: "{{ lookup('file', '{{ audits_files }}')| from_json}}"
+  #   ignore_errors: yes
+  #   tags: always
+
+  - name: RHEL 9 | Retrieving JSON Data from Remediation Cache (After Remediation Process)
+    set_fact:
+      harden_results: "{{ lookup('file', '{{ harden_files }}' )| from_json}}"
+    ignore_errors: yes
+    tags: always
+
+### importing audits roles
+  # - name: RHEL 9 | Importing Audit Roles
+  #   block:
+  #   - name: Executing Audits Roles
+  #     include_role:
+  #       name: rhel-9-audits
+  #   tags: always
+
+### importing hardening roles
+  - name: RHEL 9 | Executing Hardening Roles
+    block:
+    - name: Executing Hardening Roles
+      include_role:
+        name: rhel-9-hardening
+      tags: always
+
+### caching remediation results by storing data in JSON format
+    always:
+    - name: Cache Remediation and Audit Results
+      block:
+      - name: RHEL 9 | Generating Cache Remediation Results
+        copy:
+          content: "{{ harden_results }}"
+          dest: "{{ harden_files }}"
+        become: no
+        ignore_errors: yes
+        delegate_to: localhost
+        tags: always
+
+### transfering JSON file remediation results into each target
+  - name: Transfering JSON File Remediation Caches into Each Target
+    block:
+    - name: RHEL 9 | Creating Directory for Storing Remediation Caches on the Target
+      file:
+        path: /home/ansible/hardening-cache
+        recurse: yes
+        state: directory
+        mode: '0777'
+      ignore_errors: yes
+      tags: always
+
+    - name: RHEL 9 | Copying Remediation Caches JSON Files into Target
+      copy:
+        content: "{{ harden_files }}"
+        dest: /home/ansible/hardening-cache/{{ ansible_hostname }}.json
+      ignore_errors: yes
+      tags: always
+
+  - name: Ended Time
+    block:
+    - name: Get End Time  
+      setup:
+        filter: ansible_date_time           
+      register: result
+    - set_fact:
+        end_time: "{{ lookup('pipe','date \"+%T %Z %F\"') }}"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+### Creating data on Dashboard
+  # - name: MySQL DB Security Dashboard
+  #   import_tasks: dash-dbquery-remediation-job.yml
+  #   tags: always

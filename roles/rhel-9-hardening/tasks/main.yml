@@ -1,0 +1,35 @@
+---
+# Copyright 2023
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0
+# Playbooks contains below 6 Sections
+
+#  Section 1: Initial Setup
+#  Section 2: Services
+#  Section 3: Network Configuration
+#  Section 4: Logging and Auditing
+#  Section 5: System Access, Authentication, and Authoriazation
+#  Section 6: System Maintenance
+
+  - import_tasks: section1-harden.yml
+    when: section01 | bool
+    tags: section01
+
+  - import_tasks: section2-harden.yml
+    when: section02 | bool
+    tags: section02
+
+  - import_tasks: section3-harden.yml
+    when: section03 | bool
+    tags: section03
+  
+  - import_tasks: section4-harden.yml
+    when: section04 | bool
+    tags: section04
+  
+  - import_tasks: section5-harden.yml
+    when: section05 | bool
+    tags: section05
+  
+  - import_tasks: section6-harden.yml
+    when: section06 | bool
+    tags: section06

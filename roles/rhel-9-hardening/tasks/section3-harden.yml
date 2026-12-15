@@ -1,0 +1,1044 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to scanning purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Hardening
+
+### Section 3 - Network Configuration
+
+### Pre-harden section 3
+## Checking IPv6 Status
+##### Rule 3.1.1
+  - name: 3.1.1 | HARDEN | Ensure IPv6 status is identified (Manual)
+    block:
+    - name: 3.1.1 | HARDEN | Ensure IPv6 Status is Identified
+      shell: grep -Pqs '^\h*0\b' /sys/module/ipv6/parameters/disable_ipv6 && echo -e "enabled" || echo -e "disabled"
+      register: ipv6_status
+      ignore_errors: yes
+    tags:
+      - rule_3.1.1
+      - rule_3.2.1
+      - rule_3.3.1
+      - rule_3.3.2
+      - rule_3.3.9
+      - ipv6
+      - level1
+      - harden
+
+##### Rule 3.1.2
+##### Rule 3.1.3
+
+##### Rule 3.2.1 IPv4 block
+  - name: 3.2.1 | HARDEN | Ensure IP forwarding is disabled
+    block:
+    - name: 3.2.1 | HARDEN | Before Harden
+      block:
+      - name: 3.2.1 | HARDEN | Ensure IP Forwarding is Disabled - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: ip4_sysctl_file_3_2_1
+
+      - name: 3.2.1 | HARDEN | IPv4 | On the Fly Config Value - Before
+        shell: sysctl net.ipv4.ip_forward | awk '{print $3}'
+        register: ip4_config_value_3_2_1
+        ignore_errors: yes
+
+      - name: 3.2.1 | HARDEN | IPv4 | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.ip_forward' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_2_1
+        ignore_errors: yes
+
+      - name: 3.2.1 | HARDEN | Storing Initial Value
+        set_fact:
+          before_3_2_1: "{{ before_3_2_1|default([]) + [item] }}"
+        loop:
+          - "{{ ip4_sysctl_file_3_2_1 }}"
+          - "{{ ip4_config_value_3_2_1.stdout }}"
+          - "{{ ip4_config_file_3_2_1.stdout }}"
+
+    - name: 3.2.1 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.2.1 | HARDEN | Ensure IP Forwarding is Disabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.ip_forward, value: 0 }
+        ignore_errors: yes
+        register: ip4_result_3_2_1_sysctl
+        diff: yes
+        when: ip4_config_file_3_2_1.stdout != "0"
+
+      - name: 3.2.1 | HARDEN | Ensure IP Forwarding is Disabled - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: ip4_result_3_2_1_flush
+        ignore_errors: yes
+        when: ip4_result_3_2_1_sysctl.changed == true
+
+    - name: 3.2.1 - Setup Result Variable
+      set_fact:
+        result_3_2_1: "{{ result_3_2_1|default([]) + [item] }}"
+      loop:
+        - "{{ ip4_result_3_2_1_sysctl }}"
+        - "{{ ip4_result_3_2_1_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.2.1':{'result':result_3_2_1|default({}),'audits':before_3_2_1|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_2_1
+    tags:
+      - rule_3.2.1
+      - ip-forwarding
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.2.1 IPv6 block
+  - name: 3.2.1 | HARDEN | IPv6 | Ensure IP forwarding is disabled
+    block:
+    - name: 3.2.1 | HARDEN | Before Harden
+      block:
+      - name: 3.2.1 | HARDEN | IPv6 | Ensure IP Forwarding is Disabled - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: ip6_sysctl_file_3_2_1
+
+      - name: 3.2.1 | HARDEN | IPv6 | On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.all.forwarding | awk '{print $3}'
+        register: ip6_config_value_3_2_1
+        ignore_errors: yes
+
+      - name: 3.2.1 | HARDEN | IPv4 | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.all\.forwarding' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_2_1
+        ignore_errors: yes
+
+      - name: 3.2.1 | HARDEN | Storing Initial Value
+        set_fact:
+          ip6_before_3_2_1: "{{ ip6_before_3_2_1|default([]) + [item] }}"
+        loop:
+          - "{{ ip6_sysctl_file_3_2_1 }}"
+          - "{{ ip6_config_value_3_2_1.stdout }}"
+          - "{{ ip6_config_file_3_2_1.stdout }}"
+
+    - name: 3.2.1 | HARDEN | IPv6 | Start Hardening Proccess
+      block:
+      - name: 3.2.1 | HARDEN | IPv6 | Ensure IP Forwarding is Disabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv6.conf.all.forwarding, value: 0 }
+        ignore_errors: yes
+        register: ip6_result_3_2_1_sysctl
+        diff: yes
+        when: ip6_config_file_3_2_1.stdout != "0"
+
+      - name: 3.2.1 | HARDEN | Ensure IP Forwarding is Disabled - Modify
+        shell: sysctl -w net.ipv6.route.flush=1
+        register: ip6_result_3_2_1_flush
+        ignore_errors: yes
+        when: ip6_result_3_2_1_sysctl.changed == true
+
+    - name: 3.2.1 - Setup Result Variable
+      set_fact:
+        ip6_result_3_2_1: "{{ ip6_result_3_2_1|default([]) + [item] }}"
+      loop:
+        - "{{ ip6_result_3_2_1_sysctl }}"
+        - "{{ ip6_result_3_2_1_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.2.1_ipv6':{'result':ip6_result_3_2_1|default({}),'audits':ip6_before_3_2_1|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_2_1
+    tags:
+      - rule_3.2.1
+      - ip-forwarding
+      - ipv6
+      - level1
+      - harden
+
+##### Rule 3.2.2
+  - name: 3.2.2 | HARDEN | Ensure packet redirect sending is disabled (Automated)
+    block:
+    - name: 3.2.2 | HARDEN | Before Harden
+      block:
+      - name: 3.2.2 | HARDEN | Ensure Packet Redirect Sending is Disabled - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: sysctl_file_3_2_2
+
+      - name: 3.2.2 | HARDEN |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.send_redirects | awk '{print $3}'
+        register: config_value_3_2_2_a
+        ignore_errors: yes
+
+      - name: 3.2.2 | HARDEN |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.send_redirects | awk '{print $3}'
+        register: config_value_3_2_2_b
+        ignore_errors: yes
+
+      - name: 3.2.2 | HARDEN |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.all\.send_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_2_2_a
+        ignore_errors: yes
+
+      - name: 3.2.2 | HARDEN |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.default\.send_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_2_2_b
+        ignore_errors: yes
+
+      - name: 3.2.2 | HARDEN | Storing Initial Value
+        set_fact:
+          before_3_2_2: "{{ before_3_2_2|default([]) + [item] }}"
+        loop:
+          - "{{ sysctl_file_3_2_2 }}"
+          - "{{ config_value_3_2_2_a.stdout }}"
+          - "{{ config_value_3_2_2_b.stdout }}"
+          - "{{ config_file_3_2_2_a.stdout }}"
+          - "{{ config_file_3_2_2_b.stdout }}"
+
+    - name: 3.2.2 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.2.2 | HARDEN | Ensure Packet Redirect Sending is Disabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.send_redirects, value: 0 }
+          - { name: net.ipv4.conf.default.send_redirects, value: 0 }
+        ignore_errors: yes
+        register: result_3_2_2_sysctl
+        diff: yes
+        when: config_file_3_2_2_a.stdout != "0" or config_file_3_2_2_b.stdout != "0"
+
+      - name: 3.2.2 | HARDEN | Ensure Packet Redirect Sending is Disabled - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: result_3_2_2_flush
+        ignore_errors: yes
+        when: result_3_2_2_sysctl.changed == true
+
+    - name: 3.2.2 - Setup Result Variable
+      set_fact:
+        result_3_2_2: "{{ result_3_2_2|default([]) + [item] }}"
+      loop:
+        - "{{ result_3_2_2_sysctl }}"
+        - "{{ result_3_2_2_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.2.2':{'result':result_3_2_2|default({}),'audits':before_3_2_2|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_2_2
+    tags:
+      - rule_3.2.2
+      - icmp
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.3.1, IPv4 block
+  - name: 3.3.1 | HARDEN | Ensure source routed packets are not accepted (Automated)
+    block:
+    - name: 3.3.1 | HARDEN | Before Harden
+      block:
+      - name: 3.3.1 | HARDEN | Ensure Source Routed Packets are Not accepted - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: ip4_sysctl_file_3_3_1
+
+      - name: 3.3.1 | HARDEN |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.accept_source_route | awk '{print $3}'
+        register: ip4_config_value_3_3_1_a
+        ignore_errors: yes
+
+      - name: 3.3.1 | HARDEN |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.accept_source_route | awk '{print $3}'
+        register: ip4_config_value_3_3_1_b
+        ignore_errors: yes
+
+      - name: 3.3.1 | HARDEN |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.all\.accept_source_route' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_3_1_a
+        ignore_errors: yes
+
+      - name: 3.3.1 | HARDEN |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.default\.accept_source_route' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_3_1_b
+        ignore_errors: yes
+
+      - name: 3.3.1 | HARDEN | Storing Initial Value
+        set_fact:
+          ip4_before_3_3_1: "{{ ip4_before_3_3_1|default([]) + [item] }}"
+        loop:
+          - "{{ ip4_sysctl_file_3_3_1 }}"
+          - "{{ ip4_config_value_3_3_1_a.stdout }}"
+          - "{{ ip4_config_value_3_3_1_b.stdout }}"
+          - "{{ ip4_config_file_3_3_1_a.stdout }}"
+          - "{{ ip4_config_file_3_3_1_b.stdout }}"
+
+    - name: 3.3.1 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.1 | HARDEN | Ensure Source Routed Packets are Not accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.accept_source_route, value: 0 }
+          - { name: net.ipv4.conf.default.accept_source_route, value: 0 }
+        ignore_errors: yes
+        register: ip4_result_3_3_1_sysctl
+        diff: yes
+        when: ip4_config_file_3_3_1_a.stdout != "0" or ip4_config_file_3_3_1_b.stdout != "0"
+
+      - name: 3.3.1 | HARDEN | Ensure Source Routed Packets are Not accepted - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: ip4_result_3_3_1_flush
+        ignore_errors: yes
+        when: ip4_result_3_3_1_sysctl.changed == true
+
+    - name: 3.3.1 - Setup Result Variable
+      set_fact:
+        ip4_result_3_3_1: "{{ ip4_result_3_3_1|default([]) + [item] }}"
+      loop:
+        - "{{ ip4_result_3_3_1_sysctl }}"
+        - "{{ ip4_result_3_3_1_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.1':{'result':ip4_result_3_3_1|default({}),'audits':ip4_before_3_3_1|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_1
+    tags:
+      - rule_3.3.1
+      - route
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.3.1, IPv6 block
+  - name: 3.3.1 | HARDEN | IPv6 | Ensure source routed packets are not accepted (Automated)
+    block:
+    - name: 3.3.1 | HARDEN | Before Harden
+      block:
+      - name: 3.3.1 | HARDEN | IPv6 | Ensure Source Routed Packets are Not accepted - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: ip6_sysctl_file_3_3_1
+
+      - name: 3.3.1 | HARDEN | IPv6 |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.all.accept_source_route | awk '{print $3}'
+        register: ip6_config_value_3_3_1_a
+        ignore_errors: yes
+
+      - name: 3.3.1 | HARDEN | IPv6 |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.default.accept_source_route | awk '{print $3}'
+        register: ip6_config_value_3_3_1_b
+        ignore_errors: yes
+
+      - name: 3.3.1 | HARDEN | IPv6 |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.all\.accept_source_route' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_3_1_a
+        ignore_errors: yes
+
+      - name: 3.3.1 | HARDEN | IPv6 |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.default\.accept_source_route' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_3_1_b
+        ignore_errors: yes
+
+      - name: 3.3.1 | HARDEN | IPv6 | Storing Initial Value
+        set_fact:
+          ip6_before_3_3_1: "{{ ip6_before_3_3_1|default([]) + [item] }}"
+        loop:
+          - "{{ ip6_sysctl_file_3_3_1 }}"
+          - "{{ ip6_config_value_3_3_1_a.stdout }}"
+          - "{{ ip6_config_value_3_3_1_b.stdout }}"
+          - "{{ ip6_config_file_3_3_1_a.stdout }}"
+          - "{{ ip6_config_file_3_3_1_b.stdout }}"
+
+    - name: 3.3.1 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.1 | HARDEN | IPv6 |A| Ensure Source Routed Packets are Not accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv6.conf.all.accept_source_route, value: 0 }
+          - { name: net.ipv6.conf.default.accept_source_route, value: 0 }
+        ignore_errors: yes
+        register: ip6_result_3_3_1_sysctl
+        diff: yes
+        when: ip6_config_file_3_3_1_a.stdout != "0" or ip6_config_file_3_3_1_b.stdout != "0"
+
+      - name: 3.3.1 | HARDEN | IPv6 |B| Ensure Source Routed Packets are Not accepted - Modify
+        shell: sysctl -w net.ipv6.route.flush=1
+        register: ip6_result_3_3_1_flush
+        ignore_errors: yes
+        when: ip6_result_3_3_1_sysctl.changed == true
+
+    - name: 3.3.1 | IPv6 | Setup Result Variable
+      set_fact:
+        ip6_result_3_3_1: "{{ ip6_result_3_3_1|default([]) + [item] }}"
+      loop:
+        - "{{ ip6_result_3_3_1_sysctl }}"
+        - "{{ ip6_result_3_3_1_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.1_ipv6':{'result':ip6_result_3_3_1|default({}),'audits':ip6_before_3_3_1|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_1
+    tags:
+      - rule_3.3.1
+      - route
+      - ipv6
+      - level1
+      - harden
+
+##### Rule 3.3.2, IPv4 block
+  - name: 3.3.2 | HARDEN | Ensure ICMP redirects are not accepted (Automated)
+    block:
+    - name: 3.3.2 | HARDEN | Before Harden
+      block:
+      - name: 3.3.2 | HARDEN | Ensure ICMP Redirects are Not Accepted - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: ip4_sysctl_file_3_3_2
+
+      - name: 3.3.2 | HARDEN |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.accept_redirects | awk '{print $3}'
+        register: ip4_config_value_3_3_2_a
+        ignore_errors: yes
+
+      - name: 3.3.2 | HARDEN |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.accept_redirects | awk '{print $3}'
+        register: ip4_config_value_3_3_2_b
+        ignore_errors: yes
+
+      - name: 3.3.2 | HARDEN |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.all\.accept_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_3_2_a
+        ignore_errors: yes
+
+      - name: 3.3.2 | HARDEN |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.default\.accept_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip4_config_file_3_3_2_b
+        ignore_errors: yes
+
+      - name: 3.3.2 | HARDEN | Storing Initial Value
+        set_fact:
+          ip4_before_3_3_2: "{{ ip4_before_3_3_2|default([]) + [item] }}"
+        loop:
+          - "{{ ip4_sysctl_file_3_3_2 }}"
+          - "{{ ip4_config_value_3_3_2_a.stdout }}"
+          - "{{ ip4_config_value_3_3_2_b.stdout }}"
+          - "{{ ip4_config_file_3_3_2_a.stdout }}"
+          - "{{ ip4_config_file_3_3_2_b.stdout }}"
+
+    - name: 3.3.2 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.2 | HARDEN | Ensure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.accept_redirects, value: 0 }
+          - { name: net.ipv4.conf.default.accept_redirects, value: 0 }
+        ignore_errors: yes
+        register: ip4_result_3_3_2_sysctl
+        diff: yes
+        when: ip4_config_file_3_3_2_a.stdout != "0" or ip4_config_file_3_3_2_b.stdout != "0"
+
+      - name: 3.3.2 | HARDEN | Ensure ICMP Redirects are Not Accepted - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: ip4_result_3_3_2_flush
+        ignore_errors: yes
+        when: ip4_result_3_3_2_sysctl.changed == true
+
+    - name: 3.3.2 - Setup Result Variable
+      set_fact:
+        ip4_result_3_3_2: "{{ ip4_result_3_3_2|default([]) + [item] }}"
+      loop:
+        - "{{ ip4_result_3_3_2_sysctl }}"
+        - "{{ ip4_result_3_3_2_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.2':{'result':ip4_result_3_3_2|default({}),'audits':ip4_before_3_3_2|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_2
+    tags:
+      - rule_3.3.2
+      - icmp
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.3.2, IPv6 block
+  - name: 3.3.2 | HARDEN | IPv6 | Ensure ICMP redirects are not accepted (Automated)
+    block:
+    - name: 3.3.2 | HARDEN | Before Harden
+      block:
+      - name: 3.3.2 | HARDEN | IPv6 | Ensure ICMP Redirects are Not Accepted - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: ip6_sysctl_file_3_3_2
+
+      - name: 3.3.2 | HARDEN | IPv6 |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.all.accept_redirects | awk '{print $3}'
+        register: ip6_config_value_3_3_2_a
+        ignore_errors: yes
+
+      - name: 3.3.2 | HARDEN | IPv6 |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.default.accept_redirects | awk '{print $3}'
+        register: ip6_config_value_3_3_2_b
+        ignore_errors: yes
+
+      - name: 3.3.2 | HARDEN | IPv6 |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.all\.accept_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_3_2_a
+        ignore_errors: yes
+
+      - name: 3.3.2 | HARDEN | IPv6 |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6\.conf\.default\.accept_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: ip6_config_file_3_3_2_b
+        ignore_errors: yes
+
+      - name: 3.3.2 | HARDEN | Storing Initial Value
+        set_fact:
+          ip6_before_3_3_2: "{{ ip6_before_3_3_2|default([]) + [item] }}"
+        loop:
+          - "{{ ip6_sysctl_file_3_3_2 }}"
+          - "{{ ip6_config_value_3_3_2_a.stdout }}"
+          - "{{ ip6_config_value_3_3_2_b.stdout }}"
+          - "{{ ip6_config_file_3_3_2_a.stdout }}"
+          - "{{ ip6_config_file_3_3_2_b.stdout }}"
+
+    - name: 3.3.2 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.2 | HARDEN | IPv6 | Ensure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv6.conf.all.accept_redirects, value: 0 }
+          - { name: net.ipv6.conf.default.accept_redirects, value: 0 }
+        ignore_errors: yes
+        register: ip6_result_3_3_2_sysctl
+        diff: yes
+        when: ip6_config_file_3_3_2_a.stdout != "0" or ip6_config_file_3_3_2_b.stdout != "0"
+
+      - name: 3.3.2 | HARDEN | IPv6 | Ensure ICMP Redirects are Not Accepted - Modify
+        shell: sysctl -w net.ipv6.route.flush=1
+        register: ip6_result_3_3_2_flush
+        ignore_errors: yes
+        when: ip6_result_3_3_2_sysctl.changed == true
+
+    - name: 3.3.2 - Setup Result Variable
+      set_fact:
+        ip6_result_3_3_2: "{{ ip6_result_3_3_2|default([]) + [item] }}"
+      loop:
+        - "{{ ip6_result_3_3_2_sysctl }}"
+        - "{{ ip6_result_3_3_2_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.2_ipv6':{'result':ip6_result_3_3_2|default({}),'audits':ip6_before_3_3_2|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_2
+    tags:
+      - rule_3.3.2
+      - icmp
+      - ipv6
+      - level1
+      - harden
+
+##### Rule 3.3.3
+  - name: 3.3.3 | HARDEN | Ensure secure ICMP redirects are not accepted (Automated)
+    block:
+    - name: 3.3.3 | HARDEN | Before Harden
+      block:
+      - name: 3.3.3 | HARDEN | Ensure Secure ICMP Redirects are Not Accepted - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: sysctl_file_3_3_3
+
+      - name: 3.3.3 | HARDEN |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.secure_redirects | awk '{print $3}'
+        register: config_value_3_3_3_a
+        ignore_errors: yes
+
+      - name: 3.3.3 | HARDEN |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.secure_redirects | awk '{print $3}'
+        register: config_value_3_3_3_b
+        ignore_errors: yes
+
+      - name: 3.3.3 | HARDEN |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.all\.secure_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_3_a
+        ignore_errors: yes
+
+      - name: 3.3.3 | HARDEN |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.default\.secure_redirects' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_3_b
+        ignore_errors: yes
+
+      - name: 3.3.3 | HARDEN | Storing Initial Value
+        set_fact:
+          before_3_3_3: "{{ before_3_3_3|default([]) + [item] }}"
+        loop:
+          - "{{ sysctl_file_3_3_3 }}"
+          - "{{ config_value_3_3_3_a.stdout }}"
+          - "{{ config_value_3_3_3_b.stdout }}"
+          - "{{ config_file_3_3_3_a.stdout }}"
+          - "{{ config_file_3_3_3_b.stdout }}"
+
+    - name: 3.3.3 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.3 | HARDEN | Ensure Secure ICMP Redirects are Not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.secure_redirects, value: 0 }
+          - { name: net.ipv4.conf.default.secure_redirects, value: 0 }
+        ignore_errors: yes
+        register: result_3_3_3_sysctl
+        diff: yes
+        when: config_file_3_3_3_a.stdout != "0" or config_file_3_3_3_b.stdout != "0"
+
+      - name: 3.3.3 | HARDEN | Ensure Secure ICMP Redirects are Not Accepted - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: result_3_3_3_flush
+        ignore_errors: yes
+        when: result_3_3_3_sysctl.changed == true
+
+    - name: 3.3.3 - Setup Result Variable
+      set_fact:
+        result_3_3_3: "{{ result_3_3_3|default([]) + [item] }}"
+      loop:
+        - "{{ result_3_3_3_sysctl }}"
+        - "{{ result_3_3_3_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.3':{'result':result_3_3_3|default({}),'audits':before_3_3_3|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_3
+    tags:
+      - rule_3.3.3
+      - icmp
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.3.4
+  - name: 3.3.4 | HARDEN | Ensure suspicious packets are logged (Automated)
+    block:
+    - name: 3.3.4 | HARDEN | Before Harden
+      block:
+      - name: 3.3.4 | HARDEN | Ensure Suspicious Packets are Logged - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: sysctl_file_3_3_4
+
+      - name: 3.3.4 | HARDEN |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.all.log_martians | awk '{print $3}'
+        register: config_value_3_3_4_a
+        ignore_errors: yes
+
+      - name: 3.3.4 | HARDEN |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv4.conf.default.log_martians | awk '{print $3}'
+        register: config_value_3_3_4_b
+        ignore_errors: yes
+
+      - name: 3.3.4 | HARDEN |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.all\.log_martians' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_4_a
+        ignore_errors: yes
+
+      - name: 3.3.4 | HARDEN |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.conf\.default\.log_martians' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_4_b
+        ignore_errors: yes
+
+      - name: 3.3.4 | HARDEN | Storing Initial Value
+        set_fact:
+          before_3_3_4: "{{ before_3_3_4|default([]) + [item] }}"
+        loop:
+          - "{{ sysctl_file_3_3_4 }}"
+          - "{{ config_value_3_3_4_a.stdout }}"
+          - "{{ config_value_3_3_4_b.stdout }}"
+          - "{{ config_file_3_3_4_a.stdout }}"
+          - "{{ config_file_3_3_4_b.stdout }}"
+
+    - name: 3.3.4 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.4 | HARDEN | Ensure Suspicious Packets are Logged - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.conf.all.log_martians, value: 1 }
+          - { name: net.ipv4.conf.default.log_martians, value: 1 }
+        ignore_errors: yes
+        register: result_3_3_4_sysctl
+        diff: yes
+        when: config_file_3_3_4_a.stdout != "1" or config_file_3_3_4_b.stdout != "1"
+
+      - name: 3.3.4 | HARDEN | Ensure Suspicious Packets are Logged - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: result_3_3_4_flush
+        ignore_errors: yes
+        when: result_3_3_4_sysctl.changed == true
+
+    - name: 3.3.4 - Setup Result Variable
+      set_fact:
+        result_3_3_4: "{{ result_3_3_4|default([]) + [item] }}"
+      loop:
+        - "{{ result_3_3_4_sysctl }}"
+        - "{{ result_3_3_4_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.4':{'result':result_3_3_4|default({}),'audits':before_3_3_4|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_4
+    tags:
+      - rule_3.3.4
+      - martians
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.3.5
+  - name: 3.3.5 | HARDEN | Ensure broadcast ICMP requests are ignored (Automated)
+    block:
+    - name: 3.3.5 | HARDEN | Before Harden
+      block:
+      - name: 3.3.5 | HARDEN | Ensure Broadcast ICMP Requests are Ignored - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: sysctl_file_3_3_5
+
+      - name: 3.3.5 | HARDEN | On the Fly Config Value - Before
+        shell: sysctl net.ipv4.icmp_echo_ignore_broadcasts | awk '{print $3}'
+        register: config_value_3_3_5
+        ignore_errors: yes
+
+      - name: 3.3.5 | HARDEN | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.icmp_echo_ignore_broadcasts' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_5
+        ignore_errors: yes
+
+      - name: 3.3.5 | HARDEN | Storing Initial Value
+        set_fact:
+          before_3_3_5: "{{ before_3_3_5|default([]) + [item] }}"
+        loop:
+          - "{{ sysctl_file_3_3_5 }}"
+          - "{{ config_value_3_3_5.stdout }}"
+          - "{{ config_file_3_3_5.stdout }}"
+
+    - name: 3.3.5 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.5 | HARDEN | Ensure Broadcast ICMP Requests are Ignored - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.icmp_echo_ignore_broadcasts, value: 1 }
+        ignore_errors: yes
+        register: result_3_3_5_sysctl
+        diff: yes
+        when: config_value_3_3_5.stdout|int != 1 or config_file_3_3_5.stdout != "1"
+
+      - name: 3.3.5 | HARDEN | Ensure Broadcast ICMP Requests are Ignored - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: result_3_3_5_flush
+        ignore_errors: yes
+        when: result_3_3_5_sysctl.changed == true
+
+    - name: 3.3.5 - Setup Result Variable
+      set_fact:
+        result_3_3_5: "{{ result_3_3_5|default([]) + [item] }}"
+      loop:
+        - "{{ result_3_3_5_sysctl }}"
+        - "{{ result_3_3_5_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.5':{'result':result_3_3_5|default({}),'audits':before_3_3_5|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_5
+    tags:
+      - rule_3.3.5
+      - icmp
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.3.6
+  - name: 3.3.6 | HARDEN | Ensure bogus ICMP responses are ignored (Automated)
+    block:
+    - name: 3.3.6 | HARDEN | Before Harden
+      block:
+      - name: 3.3.6 | HARDEN | Ensure Bogus ICMP Responses are Ignored - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: sysctl_file_3_3_6
+
+      - name: 3.3.6 | HARDEN | On the Fly Config Value - Before
+        shell: sysctl net.ipv4.icmp_ignore_bogus_error_responses | awk '{print $3}'
+        register: config_value_3_3_6
+        ignore_errors: yes
+
+      - name: 3.3.6 | HARDEN | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.icmp_ignore_bogus_error_responses' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_6
+        ignore_errors: yes
+
+      - name: 3.3.6 | HARDEN | Storing Initial Value
+        set_fact:
+          before_3_3_6: "{{ before_3_3_6|default([]) + [item] }}"
+        loop:
+          - "{{ sysctl_file_3_3_6 }}"
+          - "{{ config_value_3_3_6.stdout }}"
+          - "{{ config_file_3_3_6.stdout }}"
+
+    - name: 3.3.6 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.6 | HARDEN | Ensure Bogus ICMP Responses are Ignored - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.icmp_ignore_bogus_error_responses, value: 1 }
+        ignore_errors: yes
+        register: result_3_3_6_sysctl
+        diff: yes
+        when: config_value_3_3_6.stdout|int != 1 or config_file_3_3_6.stdout != "1"
+
+      - name: 3.3.6 | HARDEN | Ensure Bogus ICMP Responses are Ignored - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: result_3_3_6_flush
+        ignore_errors: yes
+        when: result_3_3_6_sysctl.changed == true
+
+    - name: 3.3.6 - Setup Result Variable
+      set_fact:
+        result_3_3_6: "{{ result_3_3_6|default([]) + [item] }}"
+      loop:
+        - "{{ result_3_3_6_sysctl }}"
+        - "{{ result_3_3_6_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.6':{'result':result_3_3_6|default({}),'audits':before_3_3_6|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_6
+    tags:
+      - rule_3.3.6
+      - icmp
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.3.7
+
+##### Rule 3.3.8
+  - name: 3.3.8 | HARDEN | Ensure TCP SYN Cookies is enabled (Automated)
+    block:
+    - name: 3.3.8 | HARDEN | Before Harden
+      block:
+      - name: 3.3.8 | HARDEN | Ensure TCP SYN Cookies is Enabled - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: sysctl_file_3_3_8
+
+      - name: 3.3.8 | HARDEN | On the Fly Config Value - Before
+        shell: sysctl net.ipv4.tcp_syncookies | awk '{print $3}'
+        register: config_value_3_3_8
+        ignore_errors: yes
+
+      - name: 3.3.8 | HARDEN | Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv4\.tcp_syncookies' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_8
+        ignore_errors: yes
+
+      - name: 3.3.8 | HARDEN | Storing Initial Value
+        set_fact:
+          before_3_3_8: "{{ before_3_3_8|default([]) + [item] }}"
+        loop:
+          - "{{ sysctl_file_3_3_8 }}"
+          - "{{ config_value_3_3_8.stdout }}"
+          - "{{ config_file_3_3_8.stdout }}"
+
+    - name: 3.3.8 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.8 | HARDEN | Ensure TCP SYN Cookies is Enabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv4.tcp_syncookies, value: 1 }
+        ignore_errors: yes
+        register: result_3_3_8_sysctl
+        diff: yes
+        when: config_value_3_3_8.stdout|int != 1 or config_file_3_3_8.stdout != "1"
+
+      - name: 3.3.8 | HARDEN | Ensure TCP SYN Cookies is Enabled - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: result_3_3_8_flush
+        ignore_errors: yes
+        when: result_3_3_8_sysctl.changed == true
+
+    - name: 3.3.8 - Setup Result Variable
+      set_fact:
+        result_3_3_8: "{{ result_3_3_8|default([]) + [item] }}"
+      loop:
+        - "{{ result_3_3_8_sysctl }}"
+        - "{{ result_3_3_8_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.8':{'result':result_3_3_8|default({}),'audits':before_3_3_8|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_8
+    tags:
+      - rule_3.3.8
+      - syn-cookies
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.3.9 rule IPv6
+  - name: 3.3.9 | HARDEN | Ensure IPv6 router advertisements are not accepted (Automated)
+    block:
+    - name: 3.3.9 | HARDEN | Before Harden
+      block:
+      - name: 3.3.9 | HARDEN | Ensure IPv6 Router Advertisements are Not Accepted - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: sysctl_file_3_3_9
+
+      - name: 3.3.9 | HARDEN |A| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.all.accept_ra | awk '{print $3}'
+        register: config_value_3_3_9_a
+        ignore_errors: yes
+
+      - name: 3.3.9 | HARDEN |B| On the Fly Config Value - Before
+        shell: sysctl net.ipv6.conf.default.accept_ra | awk '{print $3}'
+        register: config_value_3_3_9_b
+        ignore_errors: yes
+
+      - name: 3.3.9 | HARDEN |A| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6.conf\.all\.accept_ra' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_9_a
+        ignore_errors: yes
+
+      - name: 3.3.9 | HARDEN |B| Configuration File Value - Before
+        shell: grep -E -s '^\s*net\.ipv6.conf\.default\.accept_ra' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_file_3_3_9_b
+        ignore_errors: yes
+
+      - name: 3.3.9 | HARDEN | Storing Initial Value
+        set_fact:
+          before_3_3_9: "{{ before_3_3_9|default([]) + [item] }}"
+        loop:
+          - "{{ sysctl_file_3_3_9 }}"
+          - "{{ config_value_3_3_9_a.stdout }}"
+          - "{{ config_value_3_3_9_b.stdout }}"
+          - "{{ config_file_3_3_9_a.stdout }}"
+          - "{{ config_file_3_3_9_b.stdout }}"
+
+    - name: 3.3.9 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 3.3.9 | HARDEN | Ensure IPv6 Router Advertisements are Not Accepted - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: net.ipv6.conf.all.accept_ra, value: 0 }
+          - { name: net.ipv6.conf.default.accept_ra, value: 0 }
+        ignore_errors: yes
+        register: result_3_3_9_sysctl
+        diff: yes
+        when: (config_value_3_3_9_a.stdout|int != 0 or config_value_3_3_9_b.stdout|int != 0) or (config_file_3_3_9_a.stdout != "0" or config_file_3_3_9_b.stdout != "0")
+
+      - name: 3.3.9 | HARDEN | Ensure IPv6 Router Advertisements are Not Accepted - Modify
+        shell: sysctl -w net.ipv6.route.flush=1
+        register: result_3_3_9_flush
+        ignore_errors: yes
+        when: result_3_3_9_sysctl.changed == true
+
+    - name: 3.3.9 - Setup Result Variable
+      set_fact:
+        result_3_3_9: "{{ result_3_3_9|default([]) + [item] }}"
+      loop:
+        - "{{ result_3_3_9_sysctl }}"
+        - "{{ result_3_3_9_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'3.3.9':{'result':result_3_3_9|default({}),'audits':before_3_3_9|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_3_3_9
+    tags:
+      - rule_3.3.9
+      - router-ra
+      - ipv4
+      - level1
+      - harden
+
+##### Rule 3.4.1.1
+##### Rule 3.4.1.2
+##### Rule 3.4.2.1
+##### Rule 3.4.2.2
+##### Rule 3.4.2.3
+##### Rule 3.4.2.4
+##### Rule 3.4.2.5
+##### Rule 3.4.2.6
+##### Rule 3.4.2.7
+
+#********* END *********#

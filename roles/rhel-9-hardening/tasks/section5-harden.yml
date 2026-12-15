@@ -1,0 +1,811 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Hardening
+
+#********* END *********#
+
+#####
+  - name: " 5.1.1 | HARDEN |  Ensure cron daemon is enabled"
+    block:
+      - name: " 5.1.1 | HARDEN |  Ensure cron daemon is enabled - before"
+        service_facts:
+        ignore_errors: yes
+      - set_fact:
+          sf: "{{ ansible_facts.services }}"
+        ignore_errors: yes
+      - set_fact:
+          before_5_1_1: "{{ sf['crond.service']|default({}) }}"
+        ignore_errors: yes
+      - name: " 5.1.1 | HARDEN |  Ensure cron daemon is enabled and running "
+        systemd:
+          name: crond
+          state: started
+          enabled: yes
+        register: result_5_1_1
+        ignore_errors: yes
+      - set_fact:
+          harden_results: "{{ harden_results|combine({'5.1.1':{'result':result_5_1_1|default({}),'audits':before_5_1_1|default({})}}) }}"
+    when: rhel9_rule_5_1_1
+    tags: 
+     - level1
+     - harden
+     - rule_5.1.1
+     - rhel9
+
+#####
+  - name: " 5.1.2 | HARDEN | Ensure permissions on /etc/crontab are configured"
+    block:
+    - name: " 5.1.2 | HARDEN |  Ensure permissions on /etc/crontab are configured"
+      stat:
+        path: /etc/crontab
+      register: before_5_1_2
+      ignore_errors: yes
+    - name: " 5.1.2 | HARDEN |  Ensure permissions on /etc/crontab are configured  "
+      file:
+        state: touch
+        path: /etc/crontab
+        owner: root
+        group: root
+        mode: '0600'
+      register: result_5_1_2
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.2':{'result':result_5_1_2|default({}),'audits':before_5_1_2|default({})}}) }}"
+    when: rhel9_rule_5_1_2
+    tags:
+     - level1
+     - harden
+     - rule_5.1.2
+     - rhel9
+
+#####
+  - name: " 5.1.3 | HARDEN |  Ensure permissions on /etc/cron.hourly are configured "
+    block:
+    - name: " 5.1.3 | HARDEN |  Ensure permissions on /etc/cron.hourly are configured "
+      stat:
+        path: /etc/cron.hourly
+      register: before_5_1_3
+      ignore_errors: yes
+    - name: " 5.1.3 | HARDEN |  Ensure permissions on /etc/cron.hourly are configured  "
+      file:
+        state: directory
+        path: /etc/cron.hourly
+        owner: root
+        group: root
+        mode: '0700'
+      register: result_5_1_3
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.3':{'result':result_5_1_3|default({}),'audits':before_5_1_3|default({})}}) }}"
+    when: rhel9_rule_5_1_3
+    tags:
+     - level1
+     - harden
+     - rule_5.1.3
+     - rhel9
+
+#####
+  - name: " 5.1.4 | HARDEN | Ensure permissions on /etc/cron.daily are configured "
+    block:
+    - name: " 5.1.4 | HARDEN | Ensure permissions on /etc/cron.daily are configured "
+      stat:
+        path: /etc/cron.daily
+      register: before_5_1_4
+      ignore_errors: yes
+    - name: " 5.1.4 | HARDEN |  Ensure permissions on /etc/cron.daily are configured  "
+      file:
+        state: directory
+        path: /etc/cron.daily
+        owner: root
+        group: root
+        mode: '0700'
+      register: result_5_1_4
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.4':{'result':result_5_1_4|default({}),'audits':before_5_1_4|default({})}}) }}"
+    when: rhel9_rule_5_1_4
+    tags:
+     - level1
+     - harden
+     - rule_5.1.4
+     - rhel9
+
+#####
+  - name: " 5.1.5 | HARDEN |  Ensure permissions on /etc/cron.weekly are configured  "
+    block:
+    - name: " 5.1.5 | HARDEN |  Ensure permissions on /etc/cron.weekly are configured  "
+      stat:
+        path: /etc/cron.weekly
+      register: before_5_1_5
+      ignore_errors: yes
+    - name: " 5.1.5 | HARDEN |  Ensure permissions on /etc/cron.weekly are configured  "
+      file:
+        state: touch
+        path: /etc/cron.weekly
+        owner: root
+        group: root
+        mode: '0700'
+      register: result_5_1_5
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.5':{'result':result_5_1_5|default({}),'audits':before_5_1_5|default({})}}) }}"
+    when: rhel9_rule_5_1_5
+    tags:
+     - level1
+     - harden
+     - rule_5.1.5
+     - rhel9
+
+#####
+  - name: " 5.1.6 | HARDEN | Ensure permissions on /etc/cron.monthly are configured  "
+    block:
+    - name: " 5.1.6 | HARDEN |  Ensure permissions on /etc/cron.monthly are configured "
+      stat:
+        path: /etc/cron.monthly
+      register: before_5_1_6
+      ignore_errors: yes
+    - name: " 5.1.6 | HARDEN |  Ensure permissions on /etc/cron.monthly are configured  "
+      file:
+        state: directory
+        path: /etc/cron.monthly
+        owner: root
+        group: root
+        mode: '0700'
+      register: result_5_1_6
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.6':{'result':result_5_1_6|default({}),'audits':before_5_1_6|default({})}}) }}"
+    when: rhel9_rule_5_1_6
+    tags:
+     - level1
+     - harden
+     - rule_5.1.6
+     - rhel9
+
+#####
+  - name: " 5.1.7 | HARDEN | Ensure permissions on /etc/cron.d are configured "
+    block:
+    - name: " 5.1.7 | HARDEN | Ensure permissions on /etc/cron.d are configured "
+      stat:
+        path: /etc/cron.d
+      register: before_5_1_7
+      ignore_errors: yes
+    - name: " 5.1.7 | HARDEN |  Ensure permissions on /etc/cron.d are configured  "
+      file:
+        state: directory
+        path: /etc/cron.d
+        owner: root
+        group: root
+        mode: '0700'
+      register: result_5_1_7
+      ignore_errors: yes
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.7':{'result':result_5_1_7|default({}),'audits':before_5_1_7|default({})}}) }}"
+    when: rhel9_rule_5_1_7
+    tags:
+     - level1
+     - harden
+     - rule_5.1.7
+     - rhel9
+
+#####
+  - name: " 5.1.8 | HARDEN |  Ensure cron is restricted to authorized users "
+    block:
+    - name: " 5.1.8 | HARDEN |  Ensure cron is restricted to authorized users "
+      slurp:
+        src: /etc/cron.deny
+      register: before_deny1
+      ignore_errors: yes
+    - stat:
+        path: /etc/cron.deny
+      register: before_deny2
+      ignore_errors: yes
+    - name: " 5.1.8 | HARDEN |  Ensure permissions on /etc/cron.deny is removed"
+      file:
+        path: /etc/cron.deny
+        state: absent
+      register: result_deny
+      ignore_errors: yes
+      diff: yes
+    - name: " 5.1.8 | HARDEN |  Ensure cron is restricted to authorized users "
+      stat:
+        path: /etc/cron.allow
+      register: before_allow
+      ignore_errors: yes
+    - name: " 5.1.8 | HARDEN |  Ensure permissions on /etc/cron.allow are configured - add cron.allow "
+      file:
+        path: /etc/cron.allow
+        owner: root
+        group: root
+        mode: '0600'
+        state: touch
+      register: result_allow
+      ignore_errors: yes
+      diff: yes
+    - name: "5.1.8 - Setup audit variable"
+      set_fact:
+        before_5_1_8: "{{ before_5_1_8|default([]) + [item] }}"
+      loop:
+      - "{{ before_deny1 }}"
+      - "{{ before_deny2 }}"
+      - "{{ before_allow }}"
+    - name: "5.1.8 - Setup result variable"
+      set_fact:
+        result_5_1_8: "{{ result_5_1_8|default([]) + [item] }}"
+      loop:
+      - "{{ result_deny }}"
+      - "{{ result_allow }}"
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.8':{'result':result_5_1_8|default({}),'audits':before_5_1_8|default({})}}) }}"
+    when: crond_required == true and rhel9_rule_5_1_8
+    tags:
+     - level1
+     - harden
+     - rule_5.1.8
+     - rhel9
+
+  - name: " 5.1.8 | HARDEN |  Ensure crond daemon is disabled"
+    block:
+    - name: " 5.1.8 | HARDEN |  Ensure crond daemon is disabled - before"
+      service_facts:
+      ignore_errors: yes
+    - set_fact:
+        sf: "{{ ansible_facts.services }}"
+      ignore_errors: yes
+    - set_fact:
+        before_crond_service: "{{ sf['crond.service']|default({}) }}"
+      ignore_errors: yes
+    - name: " 5.1.8 | HARDEN |  Ensure crond daemon is disabled"
+      systemd:
+        name: crond
+        state: stopped
+      register: result_crond_service
+      ignore_errors: yes
+
+    - name: "5.1.8 - Setup audit variable"
+      set_fact:
+        before_5_1_8: "{{ before_5_1_8|default([]) + [item] }}"
+      loop:
+      - "{{ before_crond_service }}"
+      
+    - name: "5.1.8 - Setup result variable"
+      set_fact:
+        result_5_1_8: "{{ result_5_1_8|default([]) + [item] }}"
+      loop:
+      - "{{ result_crond_service }}"
+      
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.8':{'result':result_5_1_8|default({}),'audits':before_5_1_8|default({})}}) }}"
+    when: rhel9_rule_5_1_8 and crond_required == false
+    tags:
+     - level1
+     - harden
+     - rule_5.1.8
+     - rhel9
+
+  - name: " 5.1.9 | HARDEN |  Ensure at is restricted to authorized users "
+    block:
+    - name: " 5.1.9 | HARDEN |  Ensure at is restricted to authorized users "
+      slurp:
+        src: /etc/at.deny
+      register: before_atdeny1
+      ignore_errors: yes
+    - stat:
+        path: /etc/at.deny
+      register: before_atdeny2
+      ignore_errors: yes
+    - name: " 5.1.9 | HARDEN |  Ensure permissions on /etc/at.deny is removed"
+      file:
+        path: /etc/at.deny
+        state: absent
+      register: result_atdeny
+      ignore_errors: yes
+      diff: yes
+    - name: " 5.1.9 | HARDEN |  Ensure cron is restricted to authorized users "
+      stat:
+        path: /etc/at.allow
+      register: before_atallow
+      ignore_errors: yes
+    - name: " 5.1.9 | HARDEN |  Ensure permissions on /etc/at.allow are configured - add at.allow "
+      file:
+        path: /etc/at.allow
+        owner: root
+        group: root
+        mode: '0600'
+        state: touch
+      register: result_atallow
+      ignore_errors: yes
+      diff: yes
+
+    - name: "5.1.9 - Setup audit variable"
+      set_fact:
+        before_5_1_9: "{{ before_5_1_9|default([]) + [item] }}"
+      loop:
+      - "{{ before_atdeny1 }}"
+      - "{{ before_atdeny2 }}"
+      - "{{ before_atallow }}"
+    - name: "5.1.9 - Setup result variable"
+      set_fact:
+        result_5_1_9: "{{ result_5_1_9|default([]) + [item] }}"
+      loop:
+      - "{{ result_atdeny }}"
+      - "{{ result_atallow }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.9':{'result':result_5_1_9|default({}),'audits':before_5_1_9|default({})}}) }}"
+    when: at_required == true and rhel9_rule_5_1_9
+    tags:
+     - level1
+     - harden
+     - rule_5.1.9
+     - rhel9
+
+  - name: " 5.1.9 | HARDEN |  Ensure at daemon is disabled"
+    block:
+    - name: " 5.1.9 | HARDEN |  Ensure at daemon is disabled - before"
+      service_facts:
+      ignore_errors: yes
+    - set_fact:
+        sf: "{{ ansible_facts.services }}"
+      ignore_errors: yes
+    - set_fact:
+        before_atd_service: "{{ sf['atd.service']|default({}) }}"
+      ignore_errors: yes
+    - name: " 5.1.9 | HARDEN |  Ensure at daemon is disabled"
+      systemd:
+        name: atd
+        state: stopped
+      register: result_atd_service
+      ignore_errors: yes
+
+    - name: "5.1.9 - Setup audit variable"
+      set_fact:
+        before_5_1_9: "{{ before_5_1_9|default([]) + [item] }}"
+      loop:
+      - "{{ before_atd_service }}"
+      
+    - name: "5.1.9 - Setup result variable"
+      set_fact:
+        result_5_1_9: "{{ result_5_1_9|default([]) + [item] }}"
+      loop:
+      - "{{ result_atd_service }}"
+      
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.1.9':{'result':result_5_1_9|default({}),'audits':before_5_1_9|default({})}}) }}"
+    when: rhel9_rule_5_1_9 and at_required == false
+    tags:
+     - level1
+     - harden
+     - rule_5.1.9
+     - rhel9
+
+#####
+  - name: " 5.2.1 | HARDEN | Ensure permissions on /etc/ssh/sshd_config are configured "
+    block:
+    - name: " 5.2.1 | HARDEN | Ensure permissions on /etc/ssh/sshd_config are configured "
+      stat:
+        path: /etc/ssh/sshd_config
+      register: before_5_2_1
+      ignore_errors: yes
+    - name: " 5.2.1 | HARDEN | Ensure permissions on /etc/ssh/sshd_config are configured  "
+      file:
+        path: /etc/ssh/sshd_config
+        owner: root
+        group: root
+        mode: '0600'
+      register: result_5_2_1
+      ignore_errors: yes
+      diff: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.1':{'result':result_5_2_1|default({}),'audits':before_5_2_1|default({})}}) }}"
+    when: rhel9_rule_5_2_1
+    tags:
+     - level1
+     - harden
+     - rule_5.2.1
+     - rhel9
+
+# ##### (DISABLED RULE)
+#   - name: " 5.2.2 | HARDEN | Ensure SSH access is limited "
+#     block:
+#     - name: " 5.2.2 | HARDEN | Ensure SSH access is limited - before"
+#       slurp:
+#         src: /etc/ssh/sshd_config
+#       ignore_errors: yes
+#       register: before_5_2_2
+#     - lineinfile:
+#         dest: /etc/ssh/sshd_config
+#         regexp: "{{ item.regexp }}"
+#         line: "{{ item.line }}"
+#       with_items:
+#         - { regexp: '^AllowUsers', line: 'AllowUsers {{ allow_users }}' }
+#         - { regexp: '^AllowGroups', line: 'AllowGroups {{ allow_groups }}' }
+#         - { regexp: '^DenyUsers', line: 'DenyUsers {{ deny_users }}' }
+#         - { regexp: '^DenyGroups', line: 'DenyGroups {{ deny_groups }}' }
+#       register: result_5_2_2
+#       ignore_errors: yes
+#       diff: yes
+#       notify: restart sshd
+#     - set_fact:
+#         harden_results: "{{ harden_results|combine({'5.2.2':{'result':result_5_2_2|default({}),'audits':before_5_2_2|default({})}}) }}"
+#     when: rhel9_rule_5_2_2
+#     tags:
+#      - level1
+#      - harden
+#      - rule_5.2.2
+#      - rhel9
+#####
+  - name: " 5.2.5 | HARDEN | Ensure SSH LogLevel is appropriate "
+    block:
+    - name: " 5.2.5 | HARDEN | Ensure SSH LogLevel is appropriate - before "
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_5
+    - name: " 5.2.5 | HARDEN | Ensure SSH LogLevel is appropriate - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^LogLevel'
+        line: 'LogLevel {{ log_level }}'
+      register: result_5_2_5
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.5':{'result':result_5_2_5|default({}),'audits':before_5_2_5|default({})}}) }}"
+    when: rhel9_rule_5_2_5
+    tags:
+     - level1
+     - harden
+     - rule_5.2.5
+     - rhel9
+
+  - name: " 5.2.8 | HARDEN | Ensure SSH HostbasedAuthentication is disabled "
+    block:
+    - name: " 5.2.8 | HARDEN | Ensure SSH HostbasedAuthentication is disabled - before"
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_8
+    - name: " 5.2.8 | HARDEN | Ensure SSH HostbasedAuthentication is disabled - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^HostbasedAuthentication'
+        line: 'HostbasedAuthentication no'
+      register: result_5_2_8
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.8':{'result':result_5_2_8|default({}),'audits':before_5_2_8|default({})}}) }}"
+    when: rhel9_rule_5_2_8
+    tags:
+     - level1
+     - harden
+     - rule_5.2.8
+     - rhel9
+
+#####
+  - name: " 5.2.9 | HARDEN | Ensure SSH PermitEmptyPasswords is disabled  "
+    block:
+    - name: " 5.2.9 | HARDEN | Ensure SSH PermitEmptyPasswords is disabled - before"
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_9
+    - name: " 5.2.9 | HARDEN | Ensure SSH PermitEmptyPasswords is disabled - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^PermitEmptyPasswords'
+        line: 'PermitEmptyPasswords no'
+      register: result_5_2_9
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.9':{'result':result_5_2_9|default({}),'audits':before_5_2_9|default({})}}) }}"
+    when: rhel9_rule_5_2_9
+    tags:
+     - level1
+     - harden
+     - rule_5.2.9
+     - rhel9
+
+#####
+  - name: " 5.2.10 | HARDEN |  Ensure SSH PermitUserEnvironment is disabled  "
+    block:
+    - name: " 5.2.10 | HARDEN |  Ensure SSH PermitUserEnvironment is disabled - before "
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_10
+    - name: " 5.2.10 | HARDEN |  Ensure SSH PermitUserEnvironment is disabled - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^PermitUserEnvironment'
+        line: 'PermitUserEnvironment no'
+      register: result_5_2_10
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.10':{'result':result_5_2_10|default({}),'audits':before_5_2_10|default({})}}) }}"
+    when: rhel9_rule_5_2_10
+    tags:
+     - level1
+     - harden
+     - rule_5.2.10
+     - rhel9
+
+#####
+  - name: " 5.2.11 | HARDEN |   Ensure SSH IgnoreRhosts is enabled "
+    block:
+    - name: " 5.2.11 | HARDEN |   Ensure SSH IgnoreRhosts is enabled - before"
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_11
+    - name: " 5.2.11 | HARDEN |   Ensure SSH IgnoreRhosts is enabled - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^IgnoreRhosts'
+        line: 'IgnoreRhosts yes'
+      register: result_5_2_11
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.11':{'result':result_5_2_11|default({}),'audits':before_5_2_11|default({})}}) }}"
+    when: rhel9_rule_5_2_11
+    tags:
+     - level1
+     - harden
+     - rule_5.2.11
+     - rhel9
+
+#####
+  - name: " 5.2.12 | HARDEN |  Ensure SSH X11 forwarding is disabled "
+    block:
+    - name: " 5.2.12 | HARDEN |  Ensure SSH X11 forwarding is disabled - before "
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_12
+    - name: " 5.2.12 | HARDEN |  Ensure SSH X11 forwarding is disabled - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^X11Forwarding'
+        line: 'X11Forwarding no'
+      register: result_5_2_12
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.12':{'result':result_5_2_12|default({}),'audits':before_5_2_12|default({})}}) }}"
+    when: rhel9_rule_5_2_12
+    tags:
+     - level2
+     - harden
+     - rule_5.2.12
+     - rhel9
+
+#####
+  - name: " 5.2.13 | HARDEN |  Ensure SSH AllowTcpForwarding is disabled  "
+    block:
+    - name: " 5.2.13 | HARDEN | Ensure SSH AllowTcpForwarding is disabled - before"
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_13
+    - name: "5.2.13 | HARDEN | Ensure SSH AllowTcpForwarding is disabled - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^AllowTcpForwarding'
+        line: 'AllowTcpForwarding no'
+      register: result_5_2_13
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.13':{'result':result_5_2_13|default({}),'audits':before_5_2_13|default({})}}) }}"
+    when: rhel9_rule_5_2_13
+    tags:
+     - level1
+     - harden
+     - rule_5.2.13
+     - rhel9
+
+#####
+  - name: " 5.2.15 | HARDEN | Ensure SSH warning banner is configured "
+    block:
+    - name: " 5.2.15 | HARDEN | Ensure SSH warning banner is configured - before "
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_15
+    - name: "5.2.15 | HARDEN | Ensure SSH warning banner is configured - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^Banner'
+        line: 'Banner /etc/issue.net'
+      register: result_5_2_15
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.15':{'result':result_5_2_15|default({}),'audits':before_5_2_15|default({})}}) }}"
+    when: rhel9_rule_5_2_15
+    tags:
+     - level1
+     - harden
+     - rule_5.2.15
+     - rhel9
+
+#####
+  - name: " 5.2.16 | HARDEN |   Ensure SSH MaxAuthTries is set to 4 or less "
+    block:
+    - name: " 5.2.16 | HARDEN |   Ensure SSH MaxAuthTries is set to 4 or less - before "
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_16
+    - name: " 5.2.16 | HARDEN |   Ensure SSH MaxAuthTries is set to 4 or less - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^MaxAuthTries'
+        line: 'MaxAuthTries 4'
+      register: result_5_2_16
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.16':{'result':result_5_2_16|default({}),'audits':before_5_2_16|default({})}}) }}"
+    when: rhel9_rule_5_2_16
+    tags:
+     - level1
+     - harden
+     - rule_5.2.16
+     - rhel9
+
+#####
+  - name: " 5.2.17 | HARDEN |  Ensure SSH MaxStartups is configured  "
+    block:
+    - name: " 5.2.17 | HARDEN |  Ensure SSH MaxStartups is configured - before"
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_17
+    - name: "5.2.17 | HARDEN |  Ensure SSH MaxStartups is configured - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^MaxStartups'
+        line: 'MaxStartups 10:30:60'
+      register: result_5_2_17
+      ignore_errors: yes
+      diff: yes
+      # notify: 
+      #   - restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.17':{'result':result_5_2_17|default({}),'audits':before_5_2_17|default({})}}) }}"
+    when: rhel9_rule_5_2_17
+    tags:
+     - level1
+     - harden
+     - rule_5.2.17
+     - rhel9
+
+#####
+  - name: " 5.2.18 | HARDEN | Ensure SSH MaxSessions is set to 10 or less  "
+    block:
+    - name: " 5.2.18 | HARDEN | Ensure SSH MaxSessions is set to 10 or less - before"
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_18
+    - name: "5.2.18 | HARDEN | Ensure SSH MaxSessions is set to 10 or less - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^MaxSessions'
+        line: 'MaxSessions 10'
+      register: result_5_2_18
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.18':{'result':result_5_2_18|default({}),'audits':before_5_2_18|default({})}}) }}"
+    when: rhel9_rule_5_2_18
+    tags:
+     - level1
+     - harden
+     - rule_5.2.18
+     - rhel9
+
+#####
+  - name: " 5.2.19 | HARDEN | Ensure SSH LoginGraceTime is set to one minute or less "
+    block:
+    - name: " 5.2.19 | HARDEN | Ensure SSH LoginGraceTime is set to one minute or less - before"
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_19
+    - name: " 5.2.19 | HARDEN | Ensure SSH LoginGraceTime is set to one minute or less - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: '^LoginGraceTime'
+        line: 'LoginGraceTime 60'
+      register: result_5_2_19
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.19':{'result':result_5_2_19|default({}),'audits':before_5_2_19|default({})}}) }}"
+    when: rhel9_rule_5_2_19
+    tags:
+     - level1
+     - harden
+     - rule_5.2.19
+     - rhel9
+
+#####
+  - name: " 5.2.20 | HARDEN | Ensure SSH Idle Timeout Interval is configured "
+    block:
+    - name: " 5.2.20 | HARDEN | Ensure SSH Idle Timeout Interval is configured - before "
+      slurp:
+        src: /etc/ssh/sshd_config
+      ignore_errors: yes
+      register: before_5_2_20
+    - name: " 5.2.20 | HARDEN | Ensure SSH Idle Timeout Interval is configured - modify"
+      lineinfile:
+        dest: /etc/ssh/sshd_config
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+      with_items:
+        - { regexp: '^ClientAliveInterval', line: 'ClientAliveInterval {{ clientaliveinterval }}' }
+        - { regexp: '^ClientAliveCountMax', line: 'ClientAliveCountMax {{ clientalivecountmax }}' }
+      register: result_5_2_20
+      ignore_errors: yes
+      diff: yes
+      # notify: restart sshd
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'5.2.20':{'result':result_5_2_20|default({}),'audits':before_5_2_20|default({})}}) }}"
+    when: rhel9_rule_5_2_20
+    tags:
+     - level1
+     - harden
+     - rule_5.2.20
+     - rhel9
+
+##### (DISABLED RULE)
+# #####
+#   - name: " 5.2.16 | HARDEN |  Ensure SSH PAM is enabled "
+#     block:
+#     - name: " 5.2.16 | HARDEN |  Ensure SSH PAM is enabled - before "
+#       slurp:
+#         src: /etc/ssh/sshd_config
+#       ignore_errors: yes
+#       register: before_5_2_16
+#     - name: "5.2.16 | HARDEN |  Ensure SSH PAM is enabled - modify"
+#       lineinfile:
+#         dest: /etc/ssh/sshd_config
+#         regexp: '^UsePAM'
+#         line: 'UsePAM yes'
+#       register: result_5_2_16
+#       ignore_errors: yes
+#       diff: yes
+#       notify: restart sshd
+#     - set_fact:
+#         harden_results: "{{ harden_results|combine({'5.2.16':{'result':result_5_2_16|default({}),'audits':before_5_2_16|default({})}}) }}"
+#     when: rhel9_rule_5_2_16
+#     tags:
+#      - level1
+#      - harden
+#      - rule_5.2.16
+#      - rhel9

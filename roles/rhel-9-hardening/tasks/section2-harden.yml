@@ -1,0 +1,554 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Hardening
+
+### Section 2 - Services
+
+### Gathering service facts
+  # related rules: 
+  - name: Section 2 | HARDEN | Ansible Service Facts
+    block:
+    - name: Section 2 | HARDEN | Gathering All Services Data
+      service_facts:
+      ignore_errors: yes
+    - set_fact:
+        all_services: "{{ ansible_facts.services }}"
+      ignore_errors: yes
+    tags:
+      - rule_2.2.2
+      - rule_2.2.3
+      - rule_2.2.4
+      - rule_2.2.5
+      - rule_2.2.6
+      - rule_2.2.7
+      - rule_2.2.8
+      - rule_2.2.9
+      - rule_2.2.10
+      - rule_2.2.11
+      - rule_2.2.12
+      - rule_2.2.13
+      - rule_2.2.14
+      - rule_2.2.15
+      - rule_2.2.16
+      - rule_2.2.17
+      - rule_2.2.18
+
+##### Rule 2.1.1
+##### Rule 2.1.2
+
+##### Rule 2.2.1
+
+##### Rule 2.2.2 - TBD
+  - name: 2.2.2 | HARDEN | Ensure Avahi Server is not installed (Automated)
+    block:
+    - name: 2.2.2 | HARDEN | Ensure Avahi is Not Installed - Before
+      set_fact:
+        before_2_2_2: "{{ all_services['avahi-daemon.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+      
+    - name: 2.2.2 | HARDEN | Ensure Avahi is Not Installed - Modify
+      service:
+        name: avahi-daemon
+        state: stopped
+        enabled: false
+      register: harden_2_2_2
+      ignore_errors: yes
+      when: (before_2_2_2.status == "enabled" or before_2_2_2.state == "running") and before_2_2_2.name != "none"
+
+    - name: 2.2.2 - Setup Result Variable
+      set_fact:
+        result_2_2_2: "{{ result_2_2_2|default([]) + [item] }}"
+      loop:
+        - "{{ harden_2_2_2 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.2':{'result':result_2_2_2|default({}),'audits':before_2_2_2|default({})}}) }}"
+    when: rhel9_rule_2_2_2
+    tags:
+      - rule_2.2.2
+      - package
+      - service
+      - level1
+      - harden
+
+##### Rule 2.2.3 - TBD
+  - name: 2.2.3 | HARDEN | Ensure CUPS is not installed (Automated)
+    block:
+    - name: 2.2.3 | HARDEN | Ensure CUPS is Not Installed - Before
+      set_fact:
+        before_2_2_3: "{{ all_services['cups.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+      
+    - name: 2.2.3 | HARDEN | Ensure CUPS is Not Installed - Modify
+      service:
+        name: cups
+        state: stopped
+        enabled: false
+      register: harden_2_2_3
+      ignore_errors: yes
+      when: (before_2_2_3.status == "enabled" or before_2_2_3.state == "running") and before_2_2_3.name != "none"
+
+    - name: 2.2.3 - Setup Result Variable
+      set_fact:
+        result_2_2_3: "{{ result_2_2_3|default([]) + [item] }}"
+      loop:
+        - "{{ harden_2_2_3 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.3':{'result':result_2_2_3|default({}),'audits':before_2_2_3|default({})}}) }}"
+    when: rhel9_rule_2_2_3
+    tags:
+      - rule_2.2.3
+      - package
+      - service
+      - level1
+      - harden
+
+##### Rule 2.2.4
+  - name: 2.2.4 | HARDEN | Ensure DHCP Server is not installed (Automated)
+    block:
+    - name: 2.2.4 | HARDEN | Ensure DHCP Server is Not Installed - Before
+      set_fact:
+        before_2_2_4: "{{ all_services['dhcpd.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+      
+    - name: 2.2.4 | HARDEN | Ensure DHCP Server is Not Installed - Modify
+      service:
+        name: dhcpd
+        state: stopped
+        enabled: false
+      register: harden_2_2_4
+      ignore_errors: yes
+      when: (before_2_2_4.status == "enabled" or before_2_2_4.state == "running") and before_2_2_4.name != "none"
+
+    - name: 2.2.4 - Setup Result Variable
+      set_fact:
+        result_2_2_4: "{{ result_2_2_4|default([]) + [item] }}"
+      loop:
+        - "{{ harden_2_2_4 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.4':{'result':result_2_2_4|default({}),'audits':before_2_2_4|default({})}}) }}"
+    when: rhel9_rule_2_2_4
+    tags:
+      - rule_2.2.4
+      - package
+      - service
+      - level1
+      - harden
+
+#####
+  - name: " 2.2.5 | HARDEN | Ensure DNS server is not installed"
+    block:
+    - name: " 2.2.5 | HARDEN | Ensure DNS server is not installed - before"
+      service_facts:
+      ignore_errors: true
+    - set_fact:
+        sf: "{{ ansible_facts.services }}"
+      ignore_errors: true
+    - set_fact:
+        before_2_2_5: "{{ sf['named.service']|default({'state': 'none', 'status': 'none'}) }}"
+      ignore_errors: true
+    - shell:   systemctl is-enabled named.service
+      register: rhel9_rule_2_2_5_b_rc
+      ignore_errors: true
+    - set_fact:
+        rhel9_rule_2_2_5_mask: "{{ rhel9_rule_2_2_5_b_rc.stdout }}"
+      ignore_errors: true
+    - name: " 2.2.5 | HARDEN | Ensure DNS server is not running "
+      systemd:
+        name: "named"
+        state: stopped
+        masked: yes
+        enabled: no
+      register: result_2_2_5
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.5':{'result':result_2_2_5|default({}),'audits':before_2_2_5|default({}),'mask':rhel9_rule_2_2_5_mask|default({})}}) }}"
+    when: rhel9_rule_2_2_5
+    tags:
+     - level1
+     - harden
+     - rule_2.2.5
+     - rhel9
+
+##### Rule 2.2.6
+  - name: 2.2.6 | HARDEN | Ensure VSFTP Server is not installed (Automated)
+    block:
+    - name: 2.2.6 | HARDEN | Ensure VSFTP Server is not installed - Before
+      set_fact:
+        before_2_2_6: "{{ all_services['vsftpd.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+      
+    - name: 2.2.6 | HARDEN | Ensure VSFTP Server is Not Installed - Modify
+      service:
+        name: vsftpd
+        state: stopped
+        enabled: false
+      register: harden_2_2_6
+      ignore_errors: yes
+      when: (before_2_2_6.status == "enabled" or before_2_2_6.state == "running") and before_2_2_6.name != "none"
+
+    - name: 2.2.6 - Setup Result Variable
+      set_fact:
+        result_2_2_6: "{{ result_2_2_6|default([]) + [item] }}"
+      loop:
+        - "{{ harden_2_2_6 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.6':{'result':result_2_2_6|default({}),'audits':before_2_2_6|default({})}}) }}"
+    when: rhel9_rule_2_2_6
+    tags:
+      - rule_2.2.6
+      - package
+      - service
+      - level1
+      - harden
+
+##### Rule 2.2.7
+
+##### Rule 2.2.8
+  - name: 2.2.8 | HARDEN | Ensure a web server is not installed (Automated)
+    block:
+    - name: 2.2.8 | HARDEN | Before Harden
+      block:
+      - name: 2.2.8 | HARDEN | Verify Current Status - Before
+        set_fact:
+          before_2_2_8_httpd: "{{ all_services['httpd.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+          before_2_2_8_nginx: "{{ all_services['nginx.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+        ignore_errors: yes
+
+      - name: 2.2.8 | HARDEN | Storing JSON Data
+        set_fact:
+          before_2_2_8: "{{ before_2_2_8|default([]) + [item] }}"
+        loop:
+          - "{{ before_2_2_8_httpd }}"
+          - "{{ before_2_2_8_nginx }}"
+
+    - name: 2.2.8 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 2.2.8 | HARDEN |A| HTTPD - Ensure a Web Server is Not Installed - Modify
+        service:
+          name: httpd
+          state: stopped
+          enabled: false
+        register: result_2_2_8_httpd
+        ignore_errors: yes
+        when: (before_2_2_8_httpd.status == "enabled" or before_2_2_8_httpd.state == "running") and before_2_2_8_httpd.name != "none"
+
+      - name: 2.2.8 | HARDEN |B| Nginx - Ensure a Web Server is Not Installed - Modify
+        service:
+          name: nginx
+          state: stopped
+          enabled: false
+        register: result_2_2_8_nginx
+        ignore_errors: yes
+        when: (before_2_2_8_nginx.status == "enabled" or before_2_2_8_nginx.state == "running") and before_2_2_8_nginx.name != "none"
+
+    - name: 2.2.8 - Setup Result Variable
+      set_fact:
+        result_2_2_8: "{{ result_2_2_8|default([]) + [item] }}"
+      loop:
+        - "{{ result_2_2_8_httpd }}"
+        - "{{ result_2_2_8_nginx }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.8':{'result':result_2_2_8|default({}),'audits':before_2_2_8|default({})}}) }}"
+    when: rhel9_rule_2_2_8
+    tags:
+      - rule_2.2.8
+      - package
+      - level1
+      - harden
+
+#####
+  - name: " 2.2.9 | HARDEN | Ensure IMAP and POP3 server is not installed (Automated)"
+    block:
+    - name: " 2.2.9 | HARDEN | Ensure IMAP and POP3 Server is Not Installed - before"
+      service_facts:
+      ignore_errors: true
+    - set_fact:
+        sf: "{{ ansible_facts.services }}"
+      ignore_errors: true
+    - set_fact:
+        before_2_2_9: "{{ sf['dovecot.service']|default({'state': 'none', 'status': 'none'}) }}"
+      ignore_errors: true
+    - name: " 2.2.9 | HARDEN | Ensure IMAP and POP3 Server is Not Installed - Modify"
+      systemd:
+        name: "dovecot"
+        state: stopped
+        masked: yes
+        enabled: no
+      register: result_2_2_9
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.9':{'result':result_2_2_9|default({}),'audits':before_2_2_9|default({})}}) }}"
+    when: rhel9_rule_2_2_9
+    tags:
+     - level1
+     - harden
+     - rule_2.2.9
+     - rhel9
+
+#####
+  - name: " 2.2.10 | HARDEN | Ensure Samba is not installed (Automated)"
+    block:
+    - name: " 2.2.10 | HARDEN | Ensure Samba is Not Installed - before"
+      service_facts:
+      ignore_errors: true
+    - set_fact:
+        sf: "{{ ansible_facts.services }}"
+      ignore_errors: true
+    - set_fact:
+        before_2_2_10: "{{ sf['smb.service']|default({'state': 'none', 'status': 'none'}) }}"
+      ignore_errors: true
+    - name: " 2.2.10 | HARDEN | Ensure Samba is not Installed"
+      systemd:
+        name: "smb.service"
+        state: stopped
+        masked: yes
+        enabled: no
+      register: result_2_2_10
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.10':{'result':result_2_2_10|default({}),'audits':before_2_2_10|default({})}}) }}"
+    when: rhel9_rule_2_2_10
+    tags:
+     - level1
+     - harden
+     - rule_2.2.10
+     - rhel9
+
+#####
+  - name: " 2.2.11 | HARDEN | Ensure HTTP Proxy Server is not installed (Automated)"
+    block:
+    - name: " 2.2.11 | HARDEN | Ensure HTTP Proxy Server is Not Installed"
+      service_facts:
+      ignore_errors: true
+    - set_fact:
+        sf: "{{ ansible_facts.services }}"
+      ignore_errors: true
+    - set_fact:
+        before_2_2_11: "{{ sf['squid.service']|default({'state': 'none', 'status': 'none'}) }}"
+      ignore_errors: true
+    - name: " 2.2.11 | HARDEN | Ensure HTTP Proxy Server is Not Installed (Automated) "
+      systemd:
+        name: "squid.service"
+        state: stopped
+        masked: yes
+        enabled: no
+      register: result_2_2_11
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.11':{'result':result_2_2_11|default({}),'audits':before_2_2_11|default({})}}) }}"
+    when: rhel9_rule_2_2_11
+    tags:
+     - level1
+     - harden
+     - rule_2.2.11
+     - rhel9
+
+##### Rule 2.2.12
+##### Rule 2.2.13
+
+##### Rule 2.2.14
+  # - name: 2.2.14 | HARDEN | Ensure dnsmasq is not installed (Automated)
+  #   block:
+  #   - name: 2.2.14 | HARDEN | Before Harden
+  #     block:
+  #     - name: 2.2.14 | HARDEN | Verify Current Status - Before
+  #       set_fact:
+  #         dnsmasq_2_2_14: "{{ all_services['dnsmasq.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+  #       ignore_errors: yes
+
+  #     - name: 2.2.14 | HARDEN | Storing JSON Data
+  #       set_fact:
+  #         before_2_2_14: "{{ before_2_2_14|default([]) + [item] }}"
+  #       loop:
+  #         - "{{ dnsmasq_2_2_14 }}"
+
+  #   - name: 2.2.14 | HARDEN | Start Hardening Proccess
+  #     block:
+  #     - name: 2.2.14 | HARDEN | Ensure dnsmasq is Not Installed - Modify
+  #       service:
+  #         name: dnsmasq
+  #         state: stopped
+  #         enabled: false
+  #       register: result_2_2_14_dnsmasq
+  #       ignore_errors: yes
+  #       when: (dnsmasq_2_2_14.status == "enabled" or dnsmasq_2_2_14.state == "running") and dnsmasq_2_2_14.name != "none"
+
+  #   - name: 2.2.14 - Setup Result Variable
+  #     set_fact:
+  #       result_2_2_14: "{{ result_2_2_14|default([]) + [item] }}"
+  #     loop:
+  #       - "{{ result_2_2_14_dnsmasq }}"
+
+  #   - set_fact:
+  #       harden_results: "{{ harden_results|combine({'2.2.14':{'result':result_2_2_14|default({}),'audits':before_2_2_14|default({})}}) }}"
+  #   when: rhel9_rule_2_2_14
+  #   tags:
+  #     - rule_2.2.14
+  #     - package
+  #     - level1
+  #     - harden
+
+##### Rule 2.2.15
+  - name: 2.2.15 | HARDEN | Ensure mail transfer agent is configured for local-only mode (Automated)
+    block:
+    - name: 2.2.15 | HARDEN | Before Harden
+      block:
+      - name: 2.2.15 | HARDEN | Backup Postfix Configuration File
+        slurp:
+          src: /etc/postfix/main.cf
+        register: postfix_file_2_2_15
+        ignore_errors: yes
+
+      - name: 2.2.15 | HARDEN | Checking Postfix Service - Before
+        set_fact:
+          postfix_service_2_2_15: "{{ all_services['postfix.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+        ignore_errors: yes
+
+      - name: 2.2.15 | HARDEN | Postfix Current Configuration - Before
+        shell: grep '^inet_interfaces' /etc/postfix/main.cf
+        register: postfix_conf_2_2_15
+        ignore_errors: yes
+
+      - name: 2.2.15 | HARDEN | Ensure Mail Transfer Agent is Configured for Local-Only Mode - Before
+        shell: ss -lntu | grep -E ':25\s' | grep -E -v '\s(127.0.0.1|\[?::1\]?):25\s'
+        register: postfix_mta_2_2_15
+        ignore_errors: yes
+
+      - name: 2.2.15 | HARDEN | Storing JSON Data
+        set_fact:
+          before_2_2_15: "{{ before_2_2_15|default([]) + [item] }}"
+        loop:
+          - "{{ postfix_file_2_2_15 }}"
+          - "{{ postfix_service_2_2_15 }}"
+          - "{{ postfix_conf_2_2_15.stdout }}"
+          - "{{ postfix_mta_2_2_15.stdout_lines }}"
+
+    - name: 2.2.15 | HARDEN | Start Hardening
+      block:
+      - name: 2.2.15 | HARDEN | Ensure Mail Transfer Agent is Configured for Local-Only Mode - Modify
+        lineinfile:
+          path: /etc/postfix/main.cf
+          state: present
+          regexp: '^inet_interfaces ='
+          line: 'inet_interfaces = loopback-only'
+        diff: yes
+        register: result_conf_2_2_15
+        ignore_errors: yes
+        when: postfix_service_2_2_15.state == "running" and ('all' in postfix_conf_2_2_15.stdout) or postfix_mta_2_2_15.rc == 0
+        # notify: restart postfix
+
+    - name: 2.2.15 - Setup Result Variable
+      set_fact:
+        result_2_2_15: "{{ result_2_2_15|default([]) + [item] }}"
+      loop:
+        - "{{ result_conf_2_2_15 }}"
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.15':{'result':result_2_2_15|default({}),'audits':before_2_2_15|default({})}}) }}"
+    when: rhel9_rule_2_2_15
+    tags:
+     - level1
+     - harden
+     - rule_2.2.15
+     - rhel9
+
+##### Rule 2.2.16 - TBD
+  - name: 2.2.16 | HARDEN | Ensure nfs-utils is not installed or the nfs-server service is masked (Automated)
+    block:
+    - name: 2.2.16 | Ensure nfs-utils is Not Installed or the nfs-server Service is Masked - Before
+      set_fact:
+        before_2_2_16: "{{ all_services['nfs-server.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+      
+    - name: 2.2.16 | HARDEN | Ensure nfs-utils is Not Installed or the nfs-server Service is Masked - Modify
+      service:
+        name: nfs-server
+        state: stopped
+        enabled: false
+      register: harden_2_2_16
+      ignore_errors: yes
+      when: (before_2_2_16.status == "enabled" or before_2_2_16.state == "running") and before_2_2_16.name != "none"
+
+    - name: 2.2.16 - Setup Result Variable
+      set_fact:
+        result_2_2_16: "{{ result_2_2_16|default([]) + [item] }}"
+      loop:
+        - "{{ harden_2_2_16 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.16':{'result':result_2_2_16|default({}),'audits':before_2_2_16|default({})}}) }}"
+    when: rhel9_rule_2_2_16
+    tags:
+      - rule_2.2.16
+      - package
+      - level1
+      - harden
+
+#####
+  - name: " 2.2.18 | HARDEN | Ensure rsync-daemon is not installed or the rsyncd service is masked (Automated)"
+    block:
+    - name: " 2.2.18 | HARDEN | Ensure rsync-daemon is Not Installed or the rsyncd Service is Masked - before"
+      service_facts:
+      ignore_errors: true
+    - set_fact:
+        sf: "{{ ansible_facts.services }}"
+      ignore_errors: true
+    - set_fact:
+        before_2_2_18: "{{ sf['rsyncd.service']|default({'state': 'none', 'status': 'none'}) }}"
+      ignore_errors: true
+    - name: " 2.2.18 | HARDEN | Ensure rsync-daemon is Not Installed or the rsyncd Service is Masked (Automated)"
+      systemd:
+        name: rsyncd
+        state: stopped
+        masked: yes
+        enabled: no
+      register: result_2_2_18
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.18':{'result':result_2_2_18|default({}),'audits':before_2_2_18|default({})}}) }}"
+    when: rhel9_rule_2_2_18
+    tags:
+     - level1
+     - harden
+     - rule_2.2.18
+     - rhel9
+
+##### skipped
+  # - name: " 2.3.1 | HARDEN |  Ensure telnet client is not installed "
+  #   block:
+  #   - name: " 2.3.1 | HARDEN |  Ensure telnet client is not installed - before"
+  #     package_facts:
+  #     ignore_errors: true
+  #   - set_fact:
+  #       pf: "{{ ansible_facts.packages }}"
+  #     ignore_errors: true
+  #   - set_fact:
+  #       before_2_3_1: "{{ pf['telnet']|default([]) }}"
+  #     ignore_errors: true
+  #   - name: " 2.3.1 | HARDEN |  Ensure telnet client is not installed "
+  #     package:
+  #       name: telnet
+  #       state: absent
+  #     register: result_2_3_1
+  #     ignore_errors: true
+  #   - set_fact:
+  #       harden_results: "{{ harden_results|combine({'2.3.1':{'result':result_2_3_1|default({}),'audits':before_2_3_1|default({})}}) }}"
+  #   when: rhel9_rule_2_3_1
+  #   tags:
+  #    - level1
+  #    - harden
+  #    - rule_2.3.1
+  #    - rhel9
+
+##### Rule 2.3.2
+##### Rule 2.3.3
+##### Rule 2.3.4
+##### Rule 2.4
+
+#********* END *********#

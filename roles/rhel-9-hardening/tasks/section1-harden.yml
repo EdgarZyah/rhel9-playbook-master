@@ -1,0 +1,1005 @@
+---
+# Copyright 2023
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Hardening
+
+### Section 1 - Initial Setup
+
+### Gathering packages facts
+  - name: Section 1 | Ansible Packages Facts
+    block:
+    - name: Section 1 | Gathering All Packages Data
+      package_facts:
+      ignore_errors: yes
+    - set_fact:
+        all_packages: "{{ ansible_facts.packages }}"
+      ignore_errors: yes
+    tags: always
+
+### Gathering packages facts
+  - name: Section 1 | Ansible Service Facts
+    block:
+    - name: Section 1 | Gathering All Services Data
+      service_facts:
+      ignore_errors: yes
+    - set_fact:
+        all_services: "{{ ansible_facts.services }}"
+      ignore_errors: yes
+    tags: always
+
+### Gathering filesystem types
+  - name: Section 1 | Filesystem
+    block:
+    - name: Section 1 | Gathering Filesystem Type
+      setup:
+        filter: ansible_mounts
+      register: mount_type
+      ignore_errors: true
+    - set_fact:
+        fs_type: "{{ mount_type.ansible_facts.ansible_mounts[0].fstype }}"
+      ignore_errors: true
+    tags: always
+
+### backup /etc/fstab
+  - name: 1.1.0.0 | HARDEN | /etc/fstab File
+    block:
+    - name: 1.1.0.0 | HARDEN | Backup /etc/fstab File - before
+      slurp:
+        src: /etc/fstab
+      ignore_errors: true
+      register: before_1_1_0_0
+    
+    - name: 1.1.0.0 | HARDEN | /etc/fstab Backup - Before
+      shell: cat /etc/fstab | grep -v '#'
+      ignore_errors: yes
+      register: fstab_content_1_1_0_0
+
+    - name: 1.1.0.0 | HARDEN | Storing JSON Data
+      set_fact:
+        result_1_1_0_0: "{{ fstab_content_1_1_0_0.stdout_lines }}"
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.1.0.0':{'result':result_1_1_0_0|default({}),'audits':before_1_1_0_0|default({})}}) }}"
+      ignore_errors: true
+    when: >-
+         rhel9_rule_1_1_2_2 or rhel9_rule_1_1_4_2 or rhel9_rule_1_1_7_2 or rhel9_rule_1_1_8_2 or
+         rhel9_rule_1_1_2_3 or rhel9_rule_1_1_4_3 or rhel9_rule_1_1_8_3 or
+         rhel9_rule_1_1_2_3 or rhel9_rule_1_1_4_4 or rhel9_rule_1_1_8_4
+    tags:
+     - rule_1.1.0.0
+     - rule_1_1_2_2
+     - rule_1_1_2_3
+     - rule_1_1_2_4
+     - rule_1_1_4_2
+     - rule_1_1_4_3
+     - rule_1_1_4_4
+     - rule_1_1_7_2
+     - rule_1_1_8_2
+     - rule_1_1_8_3
+     - rule_1_1_8_4
+     - level1
+     - harden
+     - rhel9
+
+##### Rule 1.1.2.1
+  - name: 1.1.2.1 | HARDEN | Ensure /tmp is a separate partition (Automated)
+    block:
+    - name: 1.1.2.1 | HARDEN | Ensure /tmp is a Separate Partition
+      debug:
+        msg:
+          - "Should be done during first installation, or"
+          - "this rule should be remediate manually"
+    when: rhel9_rule_1_1_2_1
+    tags:
+     - rule_1.1.2.1
+     - tmp
+     - level2
+     - harden
+     - rhel9
+
+##### Rule 1.1.2.2, Rule 1.1.2.3, Rule 1.1.2.4 (Combined)
+  - name: "1.1.2.2 | HARDEN | Ensure nodev option set on /tmp partition
+           1.1.2.3 | HARDEN | Ensure noexec option set on /tmp partition
+           1.1.2.4 | HARDEN | Ensure nosuid option set on /tmp partition"
+    block:
+    - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Before Harden
+      block:
+      - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Ensure /tmp is a Separate Partition - Before
+        shell: mount | grep -E '\s/tmp\s'
+        ignore_errors: true
+        register: rhel9_rule_1_1_2_2_rc
+
+      - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Checking Options for /tmp - Before
+        shell: mount | grep -w /tmp | awk -F "(" '{print $2}' | awk -F ")" '{print$1}'
+        ignore_errors: true
+        register: rhel9_rule_1_1_2_2_b_stdout
+
+      - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Checking Options in /etc/fstab - Before
+        shell: grep -E '\s/tmp\s' /etc/fstab | grep -E 'noexec.*nodev.*nosuid'
+        ignore_errors: true
+        register: rhel9_rule_1_1_2_2_fs_rc
+
+      - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Storing JSON Data
+        set_fact:
+          before_1_1_2_2: "{{ rhel9_rule_1_1_2_2_rc.stdout }}"
+
+    - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Start Hardening
+      block:
+      - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Find partition name
+        shell: mount | grep -E '\s/tmp\s' | awk '{print $1"\n"$5}'
+        ignore_errors: true
+        register: rhel9_rule_1_1_2_2_part
+
+      - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Ensure nodev, noexex, nosuid Option Set on /tmp Partition - Modify
+        mount:
+          path: /tmp
+          src: "{{ rhel9_rule_1_1_2_2_part.stdout_lines[0] }}"
+          state: present
+          fstype: "{{ rhel9_rule_1_1_2_2_part.stdout_lines[1] }}"
+          opts: 'defaults,rw,noexec,nodev,nosuid'
+        diff: true
+        register: harden_result_1_1_2_2_a
+        ignore_errors: true
+
+      - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Remounting /tmp Partition - Modify
+        shell: mount -o remount /tmp
+        register: harden_result_1_1_2_2_b
+        ignore_errors: true
+      when: rhel9_rule_1_1_2_2_rc.rc == 0 and rhel9_rule_1_1_2_2_fs_rc.rc != 0
+
+    - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Storing Harden Results
+      set_fact:
+        result_1_1_2_2: "{{ result_1_1_2_2|default([]) + [item] }}"
+      loop:
+        - "{{ harden_result_1_1_2_2_a }}"
+        - "{{ harden_result_1_1_2_2_b }}"
+    - name: 1.1.2.2 | 1.1.2.3 | 1.1.2.4 | HARDEN | Storing Mount Options
+      set_fact:
+        rhel9_rule_1_1_2_2_stdout: "{{rhel9_rule_1_1_2_2_b_stdout.stdout}}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.1.2.2':{'result':result_1_1_2_2|default({}),'audits':before_1_1_2_2|default({}),'option':rhel9_rule_1_1_2_2_stdout|default({})}}) }}"
+      ignore_errors: true
+    when:
+      - rhel9_rule_1_1_2_2
+      - rhel9_rule_1_1_2_3
+      - rhel9_rule_1_1_2_4
+    tags:
+     - rule_1.1.2.2
+     - rule_1.1.2.3
+     - rule_1.1.2.4
+     - tmp
+     - level1
+     - harden
+     - rhel9
+
+##### Rule 1.1.3.1
+  - name: 1.1.3.1 | HARDEN | Ensure separate partition exists for /var (Automated)
+    block:
+    - name: 1.1.3.1 | HARDEN | Ensure Separate Partition Exists for /var 
+      debug:
+        msg:
+          - "Should be done during first installation, or"
+          - "this rule should be remediate manually"
+    when: rhel9_rule_1_1_3_1
+    tags:
+     - rule_1.1.3.1
+     - var
+     - level2
+     - harden
+     - rhel9
+
+##### Rule 1.1.4.1
+  - name: 1.1.4.1 | HARDEN | Ensure separate partition exists for /var/tmp (Automated)
+    block:
+    - name: 1.1.4.1 | HARDEN | Ensure Separate Partition Exists for /var/tmp 
+      debug:
+        msg:
+          - "Should be done during first installation, or"
+          - "this rule should be remediate manually"
+    when: rhel9_rule_1_1_4_1
+    tags:
+     - rule_1.1.4.1
+     - var_tmp
+     - level2
+     - harden
+     - rhel9
+
+##### Rule 1.1.4.2, Rule 1.1.4.3, Rule 1.1.4.4 (Combined)
+  - name: "1.1.4.2 | HARDEN | Ensure noexec option set on /var/tmp partition
+           1.1.4.3 | HARDEN | Ensure nosuid option set on /var/tmp partition
+           1.1.4.4 | HARDEN | Ensure nodev option set on /var/tmp partition"
+    block:
+    - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Before Harden
+      block:
+      - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Ensure /var/tmp is Separate Partition - Before
+        shell: mount | grep -E '\s/var/tmp\s'
+        ignore_errors: true
+        register: rhel9_rule_1_1_4_2_rc
+
+      - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Checking Options for /var/tmp - Before
+        shell: mount | grep /var/tmp | awk -F "(" '{print $2}' | awk -F ")" '{print$1}'
+        ignore_errors: true
+        register: rhel9_rule_1_1_4_2_b_stdout
+
+      - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Checking Options in /etc/fstab - Before
+        shell: grep -E '\s/var/tmp\s' /etc/fstab|grep -E 'noexec.*nodev.*nosuid'
+        ignore_errors: true
+        register: rhel9_rule_1_1_4_2_fs_rc
+
+      - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Storing JSON Data
+        set_fact:
+          before_1_1_4_2: "{{ rhel9_rule_1_1_4_2_rc.stdout }}"
+
+    - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Start Harden
+      block:
+      - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Find partition name
+        shell: mount | grep -E '\s/var/tmp\s' | awk '{print $1"\n"$5}'
+        ignore_errors: true
+        register: rhel9_rule_1_1_4_2_part
+
+      - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Ensure nodev, noexex, nosuid Option Set on /var/tmp Partition - Modify
+        mount:
+          path: /var/tmp
+          src: "{{ rhel9_rule_1_1_4_2_part.stdout_lines[0] }}"
+          state: present
+          fstype: "{{ rhel9_rule_1_1_4_2_part.stdout_lines[1] }}"
+          opts: 'defaults,rw,noexec,nosuid,nodev'
+        diff: true
+        register: harden_result_1_1_4_2_a
+        ignore_errors: true
+
+      - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Remounting /var/tmp Partition - Modify
+        shell: mount -o remount /var/tmp
+        register: harden_result_1_1_4_2_b
+        ignore_errors: true
+      when: rhel9_rule_1_1_4_2_rc.rc == 0 and rhel9_rule_1_1_4_2_fs_rc.rc !=0
+
+    - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Storing Harden Results
+      set_fact:
+        result_1_1_4_2: "{{ result_1_1_4_2|default([]) + [item] }}"
+      loop:
+        - "{{ harden_result_1_1_4_2_a }}"
+        - "{{ harden_result_1_1_4_2_b }}"
+    - name: 1.1.4.2 | 1.1.4.3 | 1.1.4.4 | HARDEN | Storing Mount Options
+      set_fact:
+        rhel9_rule_1_1_4_2_stdout: "{{ rhel9_rule_1_1_4_2_b_stdout.stdout }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.1.4_2':{'result':result_1_1_4_2|default({}),'audits':before_1_1_4_2|default({}),'option':rhel9_rule_1_1_4_2_stdout|default({})}}) }}"
+    when:
+      - rhel9_rule_1_1_4_2
+      - rhel9_rule_1_1_4_3
+      - rhel9_rule_1_1_4_4
+    tags:
+     - rule_1.1.4.2
+     - rule_1.1.4.3
+     - rule_1.1.4.4
+     - var_tmp
+     - level1
+     - harden
+     - rhel9
+
+##### Rule 1.1.5.1
+  - name: 1.1.5.1 | HARDEN | Ensure separate partition exists for /var/log (Automated)
+    block:
+    - name: 1.1.5.1 | HARDEN | Ensure Separate Partition Exists for /var/log 
+      debug:
+        msg:
+          - "Should be done during first installation, or"
+          - "this rule should be remediate manually"
+    when: rhel9_rule_1_1_5_1
+    tags:
+     - rule_1.1.5.1
+     - var_log
+     - level2
+     - harden
+     - rhel9
+
+##### Rule 1.1.6.1
+  - name: 1.1.6.1 | HARDEN | Ensure separate partition exists for /var/log/audit (Automated)
+    block:
+    - name: 1.1.6.1 | HARDEN | Ensure Separate Partition Exists for /var/log/audit
+      debug:
+        msg:
+          - "Should be done during first installation, or"
+          - "this rule should be remediate manually"
+    when: rhel9_rule_1_1_6_1
+    tags:
+     - rule_1.1.6.1
+     - var_log_audit
+     - level2
+     - harden
+     - rhel9
+
+##### Rule 1.1.7.1
+  - name: 1.1.7.1 | HARDEN | Ensure separate partition exists for /home (Automated)
+    block:
+    - name: 1.1.7.1 | HARDEN | Ensure Separate Partition Exists for /var/log/audit
+      debug:
+        msg:
+          - "Should be done during first installation, or"
+          - "this rule should be remediate manually"
+    when: rhel9_rule_1_1_7_1
+    tags:
+     - rule_1.1.7.1
+     - home
+     - level2
+     - harden
+     - rhel9
+
+##### Rule 1.1.7.2, Rule 1.1.7.3
+  - name: "1.1.7.2 | HARDEN | Ensure nodev option set on /home partition
+           1.1.7.3 | HARDEN | Ensure nosuid option set on /home partition"
+    block:
+    - name: 1.1.7.2 | HARDEN | Before Hardening
+      block:
+      - name: 1.1.7.2 | HARDEN | Ensure /home is Separate Partition - Before
+        shell: mount | grep -E '\s/home\s'
+        ignore_errors: true
+        register: rhel9_rule_1_1_7_2_rc
+
+      - name: 1.1.7.2 | HARDEN | Checking Options for /home - Before
+        shell: mount | grep /home | awk -F "(" '{print $2}' | awk -F ")" '{print$1}'
+        ignore_errors: true
+        register: rhel9_rule_1_1_7_2_b_stdout
+
+      - name: 1.1.7.2 | HARDEN | Checking Options for /home in /etc/fstab - Before
+        shell: grep -E '\s/home\s' /etc/fstab | grep -E 'nodev'
+        ignore_errors: true
+        register: rhel9_rule_1_1_7_2_fs_rc
+
+      - name: 1.1.7.2 | HARDEN | Storing JSON Data
+        set_fact:
+          before_1_1_7_2: "{{ rhel9_rule_1_1_7_2_rc.stdout }}"
+        ignore_errors: true
+
+    - name: 1.1.7.2 | HARDEN | Start Hardening
+      block:
+      - name: 1.1.7.2 | HARDEN | Find partition name
+        shell: mount | grep -E '\s/home\s' | awk '{print $1"\n"$5}'
+        ignore_errors: true
+        register: rhel9_rule_1_1_7_2_part
+
+      - name: 1.1.7.2 | HARDEN | Ensure nodev Option Set on /home Partition - Modify
+        mount:
+          path: /home
+          src: "{{ rhel9_rule_1_1_7_2_part.stdout_lines[0] }}"
+          state: present
+          fstype: "{{ rhel9_rule_1_1_7_2_part.stdout_lines[1] }}"
+          opts: 'defaults,rw,nodev'
+        register: harden_result_1_1_7_2_a
+        diff: true
+        ignore_errors: true
+
+      - name: 1.1.7.2 | HARDEN | Remounting /home Partition - Modify
+        shell: mount -o remount /home
+        register: harden_result_1_1_7_2_b
+        ignore_errors: true
+      when: rhel9_rule_1_1_7_2_rc.rc == 0 and rhel9_rule_1_1_7_2_fs_rc.rc != 0
+
+    - name: 1.1.7.2 | HARDEN | Storing Harden Results
+      set_fact:
+        result_1_1_7_2: "{{ result_1_1_7_2|default([]) + [item] }}"
+      loop:
+        - "{{ harden_result_1_1_7_2_a }}"
+        - "{{ harden_result_1_1_7_2_b }}"
+    - name: 1.1.7.2 | HARDEN | Mount Options
+      set_fact:
+        rhel9_rule_1_1_7_2_stdout: "{{ rhel9_rule_1_1_7_2_b_stdout.stdout }}"
+      ignore_errors: true
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.1.7.2':{'result':result_1_1_7_2|default({}),'audits':before_1_1_7_2|default({}),'option':rhel9_rule_1_1_7_2_stdout|default({})}}) }}"
+    when: rhel9_rule_1_1_7_2
+    tags:
+     - rule_1.1.7.1
+     - rule_1.1.7.2
+     - rule_1.1.7.3
+     - home
+     - level1
+     - harden
+     - rhel9
+
+##### Rule 1.1.8.2, Rule 1.1.8.3, Rule 1.1.8.4
+  - name: "1.1.8.2 | HARDEN | Ensure nodev option set on /dev/shm partition
+           1.1.8.3 | HARDEN | Ensure nosuid option set on /dev/shm partition
+           1.1.8.4 | HARDEN | Ensure noexec option set on /dev/shm partition"
+    block:
+    - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Before Hardening
+      block:
+      - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Ensure /dev/shm is configured
+        shell: mount | grep -E '\s/dev/shm\s'
+        ignore_errors: true
+        register: rhel9_rule_1_1_8_2_a_rc
+
+      - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Checking Options for /home - Before
+        shell: mount | grep /dev/shm | awk -F "(" '{print $2}' | awk -F ")" '{print$1}'
+        register: rhel9_rule_1_1_8_2_b_stdout
+        ignore_errors: true
+
+      - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Checking Options in /etc/fstab - Before
+        shell: grep -E '\s/dev/shm\s' /etc/fstab | grep -E 'noexec.*nodev.*nosuid'
+        ignore_errors: true
+        register: rhel9_rule_1_1_8_2_b_rc
+
+      - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Storing JSON Data
+        set_fact:
+          before_1_1_8_2: "{{ rhel9_rule_1_1_8_2_a_rc.stdout }}"
+
+    - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Start Hardening
+      block:
+      - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Ensure nodev, nosuid, noexec Option Set on /dev/shm Partition - Modify
+        mount:
+          path: /dev/shm
+          src: tmpfs
+          state: present
+          fstype: tmpfs
+          opts: 'defaults,noexec,nodev,nosuid,seclabel'
+        diff: true
+        register: harden_result_1_1_8_2_a
+        ignore_errors: true
+
+      - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Remounting /dev/shm - Modify
+        shell: mount -o remount /dev/shm
+        register: harden_result_1_1_8_2_b
+        ignore_errors: true
+      when: rhel9_rule_1_1_8_2_a_rc.rc == 0 and rhel9_rule_1_1_8_2_b_rc.rc != 0
+
+    - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Storing Harden Result
+      set_fact:
+        result_1_1_8_2: "{{ result_1_1_8_2|default([]) + [item] }}"
+      loop:
+        - "{{ harden_result_1_1_8_2_a }}"
+        - "{{ harden_result_1_1_8_2_b }}"
+    - name: 1.1.8.2 | 1.1.8.3 | 1.1.8.4 | HARDEN | Storing Mount Options
+      set_fact:
+        rhel9_rule_1_1_8_2_b_stdout: "{{ rhel9_rule_1_1_8_2_b_stdout.stdout }}"
+      ignore_errors: true
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.1.8.2':{'result':result_1_1_8_2|default({}),'audits':before_1_1_8_2|default({}),'option':rhel9_rule_1_1_8_2_b_stdout|default({})}}) }}"
+      ignore_errors: true
+    when:
+      - rhel9_rule_1_1_8_2
+      - rhel9_rule_1_1_8_3
+      - rhel9_rule_1_1_8_4
+    tags:
+     - rule_1.1.8.2
+     - rule_1.1.8.3
+     - rule_1.1.8.4
+     - dev_shm
+     - level1
+     - harden
+     - rhel9
+
+##### Rule 1.1.9
+  - name: 1.1.9 | HARDEN | Disable USB Storage (Automated)
+    block:
+    - name: 1.1.9 | HARDEN | Before Harden
+      block:
+      - name: 1.1.9 | HARDEN | Disable USB Storage - Before
+        slurp:
+          src: /etc/modprobe.d/usb-storage.conf
+        ignore_errors: yes
+        register: usb_conf_1_1_9
+
+      - name: 1.1.9 | HARDEN | Disable USB Storage - Before
+        shell: modprobe -n -v usb-storage | grep -E '(usb-storage|install)'
+        ignore_errors: yes
+        register: usb_mod_1_1_9
+
+      - name: 1.1.9 | HARDEN | Storing Initial Value
+        set_fact:
+          before_1_1_9: "{{ before_1_1_9|default([]) + [item] }}"
+        loop:
+          - "{{ usb_conf_1_1_9 }}"
+          - "{{ usb_mod_1_1_9 }}"
+
+    - name: 1.1.9 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 1.1.9 | HARDEN | Disable USB Storage - Modify
+        lineinfile:
+          path: /etc/modprobe.d/usb-storage.conf
+          line: install usb-storage /bin/true
+          create: yes
+        diff: yes
+        register: usb_result_1_1_9
+        ignore_errors: yes
+        when: usb_mod_1_1_9.rc != 0
+
+    - name: 1.1.9 - Setup Result Variable
+      set_fact:
+        result_1_1_9: "{{ result_1_1_9|default([]) + [item] }}"
+      loop:
+        - "{{ usb_result_1_1_9 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.1.9':{'result':result_1_1_9|default({}),'audits':before_1_1_9|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_1_1_9
+    tags:
+      - rule_1.1.9
+      - level1
+      - harden
+      - rhel9
+
+##### Rule 1.3.1
+  # - name: 1.3.1 | HARDEN | Ensure AIDE is installed (Automated)
+  #   block:
+  #   - name: 1.3.1 | HARDEN | Before Harden
+  #     block:
+  #     - name: 1.3.1 | HARDEN | Ensure AIDE is Installed - Before
+  #       set_fact:
+  #         aide_package: "{{ all_packages['aide']|default({'name':'none', 'version':'null', 'release':'null', 'arch':'null'}) }}"
+  #       ignore_errors: yes
+
+  #     - name: 1.3.1 | HARDEN | Ensure AIDE is Installed - Before
+  #       shell: rpm -q aide
+  #       ignore_errors: yes
+  #       register: aide_1_3_1
+
+  #     - name: 1.3.1 | HARDEN | Storing Initial Value
+  #       set_fact:
+  #         before_1_3_1: "{{ before_1_3_1|default([]) + [item] }}"
+  #       loop:
+  #         - "{{ aide_package }}"
+  #         - "{{ aide_1_3_1.stdout }}"
+
+  #   - name: 1.3.1 | HARDEN | Start Hardening Proccess
+  #     block:
+  #     - name: 1.3.1 | HARDEN | Ensure AIDE is Installed - Modify
+  #       dnf:
+  #         name: aide
+  #         state: present
+  #       register: aide_result_1_3_1 
+  #       ignore_errors: yes
+  #       when: aide_1_3_1.rc != 0
+
+  #   - name: 1.3.1 - Setup Result Variable
+  #     set_fact:
+  #       result_1_3_1: "{{ result_1_3_1|default([]) + [item] }}"
+  #     loop:
+  #       - "{{ aide_result_1_3_1 }}"
+
+  #   - set_fact:
+  #       harden_results: "{{ harden_results|combine({'1.3.1':{'result':result_1_3_1|default({}),'audits':before_1_3_1|default({})}}) }}"
+  #     ignore_errors: yes
+  #   when: rhel9_rule_1_3_1
+  #   tags:
+  #     - rule_1.3.1
+  #     - level1
+  #     - harden
+  #     - rhel9
+
+##### Rule 1.3.2
+  # - name: 1.3.2 | HARDEN | Ensure filesystem integrity is regularly checked (Automated)
+  #   block:
+  #   - name: 1.3.2 | HARDEN | Before Harden
+  #     block:
+  #     - name: 1.3.2 | HARDEN |A| Ensure filesystem Integrity is Regularly Checked - Before
+  #       shell: rpm -q aide
+  #       register: aide_pkgs_1_3_2
+  #       ignore_errors: yes
+
+  #     - name: 1.3.2 | HARDEN |B| Ensure filesystem Integrity is Regularly Checked - Before
+  #       shell: crontab -u root -l | grep 'aide'
+  #       register: aide_cron_1_3_2
+  #       ignore_errors: yes
+
+  #     - name: 1.3.2 | HARDEN | Storing Initial Value
+  #       set_fact:
+  #         before_1_3_2: "{{ before_1_3_2|default([]) + [item] }}"
+  #       loop:
+  #         - "{{ aide_pkgs_1_3_2.stdout }}"
+  #         - "{{ aide_cron_1_3_2 }}"
+
+  #     - name: 1.3.2 | HARDEN | Ensure filesystem Integrity is Regularly Checked - Modify
+  #       cron:
+  #         name: Run AIDE Integrity check
+  #         job: /usr/sbin/aide --check
+  #         user: root
+  #         hour: '5'
+  #       register: cron_result_1_3_2
+  #       ignore_errors: yes
+  #       when: aide_pkgs_1_3_2.rc == 0 and aide_cron_1_3_2.rc != 0
+
+  #   - name: 1.3.2 - Setup Result Variable
+  #     set_fact:
+  #       result_1_3_2: "{{ result_1_3_2|default([]) + [item] }}"
+  #     loop:
+  #       - "{{ cron_result_1_3_2 }}"
+
+  #   - set_fact:
+  #       harden_results: "{{ harden_results|combine({'1.3.2':{'result':result_1_3_2|default({}),'audits':before_1_3_2|default({})}}) }}"
+  #     ignore_errors: yes
+  #   when: rhel9_rule_1_3_2
+  #   tags:
+  #     - rule_1.3.2
+  #     - level1
+  #     - harden
+  #     - rhel9
+
+##### Rule 1.3.3
+
+##### Rule 1.4.1 TBD
+
+##### Rule 1.4.2
+  - name: 1.4.2 | HARDEN | Ensure permissions on bootloader config are configured (Automated)
+    block:
+    - name: 1.4.2 | HARDEN | Before Harden
+      block:
+      - name: 1.4.2 | HARDEN | Verify File Permission - Before
+        shell: stat -L -c %u%g%a /boot/grub2/grub.cfg
+        ignore_errors: yes
+        register: grub_perm_1_4_2
+
+      - name: 1.4.2 | HARDEN | Verify File Permission - Before
+        shell: stat -L -c %u%g%a /boot/grub2/grubenv
+        ignore_errors: yes
+        register: grubenv_perm_1_4_2
+
+      - name: 1.4.2 | HARDEN | Retrive the File Permissions - Before
+        stat:
+          path: /boot/grub2/grub.cfg
+        register: grub_stat_1_4_2
+        ignore_errors: yes
+
+      - name: 1.4.2 | HARDEN | Retrive the File Permissions - Before
+        stat:
+          path: /boot/grub2/grubenv
+        register: grubenv_stat_1_4_2
+        ignore_errors: yes
+
+    - name: 1.4.2 | HARDEN | Storing Initial Value
+      set_fact:
+        before_1_4_2: "{{ before_1_4_2|default([]) + [item] }}"
+      loop:
+        - "{{ grub_stat_1_4_2.stat }}"
+        - "{{ grubenv_stat_1_4_2.stat }}"
+
+    - name: 1.4.2 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 1.4.2 | HARDEN | Ensure Permissions on Bootloader Config are Configured - Modify
+        file:
+          path: /boot/grub2/grub.cfg
+          owner: root
+          group: root
+          mode: '0700'
+          state: file
+        diff: yes
+        ignore_errors: yes
+        register: result_grub_1_4_2
+        when: grub_perm_1_4_2.stdout != "00700" and grub_perm_1_4_2.stdout != "00600"
+
+      - name: 1.4.2 | HARDEN | Ensure Permissions on Bootloader Config are Configured - Modify
+        file:
+          path: /boot/grub2/grubenv
+          owner: root
+          group: root
+          mode: '0600'
+          state: file
+        diff: yes
+        ignore_errors: yes
+        register: result_grubenv_1_4_2
+        when: grubenv_perm_1_4_2.stdout != "00600"
+
+    - name: 1.4.2 - Setup Result Variable
+      set_fact:
+        result_1_4_2: "{{ result_1_4_2|default([]) + [item] }}"
+      loop:
+        - "{{ result_grub_1_4_2 }}"
+        - "{{ result_grubenv_1_4_2 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.4.2':{'result':result_1_4_2|default({}),'audits':before_1_4_2|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_1_4_2
+    tags:
+      - rule_1.4.2
+      - level1
+      - harden
+      - rhel9
+
+##### Rule 1.5.1
+##### Rule 1.5.2
+
+##### Rule 1.5.3
+  - name: 1.5.3 | HARDEN | Ensure address space layout randomization (ASLR) is enabled
+    block:
+    - name: 1.5.3 | HARDEN | Before Harden
+      block:
+      - name: 1.5.3 | HARDEN | Ensure Address Space Layout Randomization (ASLR) is Enabled - Before
+        slurp:
+          src: /etc/sysctl.conf
+        ignore_errors: yes
+        register: sysctl_file_1_5_3
+
+      - name: 1.5.3 | HARDEN | IPv4 | On the Fly Config Value - Before
+        shell: sysctl kernel.randomize_va_space | awk '{print $3}'
+        register: aslr_config_value_1_5_3
+        ignore_errors: yes
+
+      - name: 1.5.3 | HARDEN | IPv4 | Configuration File Value - Before
+        shell: grep -E -s '^\s*kernel\.randomize_va_space' /etc/sysctl.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: aslr_config_file_1_5_3
+        ignore_errors: yes
+
+      - name: 1.5.3 | HARDEN | Storing Initial Value
+        set_fact:
+          before_1_5_3: "{{ before_1_5_3|default([]) + [item] }}"
+        loop:
+          - "{{ sysctl_file_1_5_3 }}"
+          - "{{ aslr_config_value_1_5_3.stdout }}"
+          - "{{ aslr_config_file_1_5_3.stdout }}"
+
+    - name: 1.5.3 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 1.5.3 | HARDEN | Ensure Address Space Layout Randomization (ASLR) is Enabled - Modify
+        sysctl:
+          name: '{{ item.name }}'
+          value: '{{ item.value }}'
+          state: present
+          sysctl_set: yes
+          reload: yes
+        with_items:
+          - { name: kernel.randomize_va_space, value: 2 }
+        ignore_errors: yes
+        register: aslr_result_1_5_3_sysctl
+        diff: yes
+        when: aslr_config_file_1_5_3.stdout != "2"
+
+      - name: 1.5.3 | HARDEN | Ensure Address Space Layout Randomization (ASLR) is Enabled - Modify
+        shell: sysctl -w net.ipv4.route.flush=1
+        register: aslr_result_1_5_3_flush
+        ignore_errors: yes
+        when: aslr_result_1_5_3_sysctl.changed == true
+
+    - name: 1.5.3 - Setup Result Variable
+      set_fact:
+        result_1_5_3: "{{ result_1_5_3|default([]) + [item] }}"
+      loop:
+        - "{{ aslr_result_1_5_3_sysctl }}"
+        - "{{ aslr_result_1_5_3_flush }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.5.3':{'result':result_1_5_3|default({}),'audits':before_1_5_3|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_1_5_3
+    tags:
+      - rule_1.5.3
+      - level1
+      - harden
+      - rhel9
+
+##### Rule 1.6.1.1
+##### Rule 1.6.1.2
+##### Rule 1.6.1.3
+##### Rule 1.6.1.4
+##### Rule 1.6.1.5
+##### Rule 1.6.1.6
+##### Rule 1.6.1.7
+##### Rule 1.6.1.8
+
+##### Rule 1.7.1
+  - name: 1.7.1 | HARDEN | Ensure message of the day is configured properly
+    block:
+    - name: 1.7.1 | HARDEN | Ensure Message of the Day is Configured Properly - Check current banner
+      slurp:
+        src: /etc/motd
+      ignore_errors: true
+      register: before_1_7_1
+
+    - name: 1.7.1 | HARDEN | Ensure Message of the Day is Configured Properly - Add correct banner
+      copy:
+        src: tsel_motd
+        dest: /etc/motd
+      diff: true
+      register: result_1_7_1
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.7.1':{'result':result_1_7_1|default({}),'audits':before_1_7_1|default({})}}) }}"
+    when: rhel9_rule_1_7_1
+    tags:
+     - level1
+     - harden
+     - rule_1.7.1
+     - rhel9
+
+##### Rule 1.7.2
+  - name: 1.7.2 | HARDEN | Ensure local login warning banner is configured properly
+    block:
+    - name: 1.7.2 | HARDEN | Ensure Local Login Warning Banner is Configured Properly - Check current banner
+      slurp:
+        src: /etc/issue
+      ignore_errors: true
+      register: before_1_7_2
+
+    - name: 1.7.2 | HARDEN | Ensure Local Login Warning Banner is Configured Properly - Add correct banner
+      copy:
+        src: tsel_banner_issue
+        dest: /etc/issue
+      diff: true
+      register: result_1_7_2
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.7.2':{'result':result_1_7_2|default({}),'audits':before_1_7_2|default({})}}) }}"
+    when: rhel9_rule_1_7_2
+    tags:
+     - level1
+     - harden
+     - rule_1.7.2
+     - rhel9
+
+##### Rule 1.7.3
+  - name: 1.7.3 | HARDEN | Ensure remote login warning banner is configured properly
+    block:
+    - name: 1.7.3 | HARDEN | Ensure Remote Login Warning Banner is Configured Properly
+      slurp:
+        src: /etc/issue.net
+      ignore_errors: true
+      register: before_1_7_3
+
+    - name: 1.7.3 | HARDEN |Ensure local login warning banner is configured properly - Add correct banner
+      copy:
+        src: tsel_banner_issue_net
+        dest: /etc/issue.net
+      diff: true
+      register: result_1_7_3
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.7.3':{'result':result_1_7_3|default({}),'audits':before_1_7_3|default({})}}) }}"
+    when: rhel9_rule_1_7_3
+    tags:
+     - level1
+     - harden
+     - rule_1.7.3
+     - rhel9
+
+##### Rule 1.7.4
+  - name: 1.7.4 | HARDEN | Ensure permissions on /etc/motd are configured
+    block:
+    - name: 1.7.4 | HARDEN | Ensure Permissions on /etc/motd are Configured - Before
+      stat:
+        path: /etc/motd
+      register: before_1_7_4
+      ignore_errors: true
+
+    - name: 1.7.4 | HARDEN | Ensure Permissions on /etc/motd are Configured - Modify
+      file:
+        path: /etc/motd
+        owner: root
+        group: root
+        mode: '0644'
+      diff: true
+      register: result_1_7_4
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.7.4':{'result':result_1_7_4|default({}),'audits':before_1_7_4|default({})}}) }}"
+    when: rhel9_rule_1_7_4
+    tags:
+     - level1
+     - harden
+     - rule_1.7.4
+     - rhel9
+
+##### Rule 1.7.5
+  - name: 1.7.5 | HARDEN | Ensure permissions on /etc/issue are configured
+    block:
+    - name: 1.7.5 | HARDEN | Ensure Permissions on /etc/issue are Configured - Before
+      stat:
+        path: /etc/issue
+      register: before_1_7_5
+      ignore_errors: true
+
+    - name: 1.7.5 | HARDEN | Ensure Permissions on /etc/issue are Configured - Modify
+      file:
+        path: /etc/issue
+        owner: root
+        group: root
+        mode: '0644'
+      diff: true
+      register: result_1_7_5
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.7.5':{'result':result_1_7_5|default({}),'audits':before_1_7_5|default({})}}) }}"
+    when: rhel9_rule_1_7_5
+    tags:
+     - level1
+     - harden
+     - rule_1.7.5
+     - rhel9
+
+##### Rule 1.7.6
+  - name: 1.7.6 | HARDEN | Ensure permissions on /etc/issue.net are configured
+    block:
+    - name: 1.7.6 | HARDEN | Ensure Permissions on /etc/issue.net are Configured - Before
+      stat:
+        path: /etc/issue.net
+      register: before_1_7_6
+      ignore_errors: true
+
+    - name: 1.7.6 | HARDEN | Ensure Permissions on /etc/issue.net are Configured - Modify
+      file:
+        path: /etc/issue.net
+        owner: root
+        group: root
+        mode: '0644'
+      diff: true
+      register: result_1_7_6
+      ignore_errors: true
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.7.6':{'result':result_1_7_6|default({}),'audits':before_1_7_6|default({})}}) }}"
+    when: rhel9_rule_1_7_6
+    tags:
+     - level1
+     - harden
+     - rule_1.7.6
+     - rhel9
+
+##### Rule 1.8.1
+
+##### Rule 1.8.2
+  - name: 1.8.2 | HARDEN | Ensure GDM login banner is configured (Automated)
+    block:
+    - name: 1.8.2 | HARDEN | Before Harden
+      block:
+      - name: 1.8.2 | HARDEN | Ensure GDM Login Banner is Configured
+        slurp:
+          src: /etc/dconf/db/gdm.d/01-banner-message
+        ignore_errors: true
+        register: gdm_file_1_8_2
+
+      - name: 1.8.2 | HARDEN | Ensure GDM Login Banner is Configured
+        shell: rpm -q gdm
+        ignore_errors: true
+        register: gdm_pkg_1_8_2
+
+      - name: 1.8.2 | HARDEN | Storing Initial Value
+        set_fact:
+          before_1_8_2: "{{ before_1_8_2|default([]) + [item] }}"
+        loop:
+          - "{{ gdm_file_1_8_2 }}"
+          - "{{ gdm_pkg_1_8_2 }}"
+
+    - name: 1.8.2 | HARDEN | Start Hardening
+      block: 
+      - name: 1.8.2 | HARDEN | Ensure GDM Login Banner is Configured - Add Correct Banner
+        blockinfile:
+          path: /etc/dconf/db/gdm.d/01-banner-message
+          block: |
+              [org/gnome/login-screen]
+              banner-message-enable=true
+              banner-message-text='Authorized uses only. All activity may be monitored and reported.'
+          create: true
+        register: result_gdm_1_8_2
+        ignore_errors: true
+        when: gdm_pkg_1_8_2.rc == 0
+      
+    - name: 1.8.2 - Setup Result Variable
+      set_fact:
+        result_1_4_2: "{{ result_1_4_2|default([]) + [item] }}"
+      loop:
+        - "{{ result_gdm_1_8_2 }}"    
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'1.8.2':{'result':result_1_8_2|default({}),'audits':before_1_8_2|default({})}}) }}"
+    when: rhel9_rule_1_8_2
+    tags:
+     - level1
+     - harden
+     - rule_1.8.2
+     - rhel9
+
+##### Rule 1.8.3
+##### Rule 1.8.4
+##### Rule 1.8.5
+##### Rule 1.8.6
+##### Rule 1.8.7
+##### Rule 1.8.8
+##### Rule 1.8.9
+##### Rule 1.8.10
+##### Rule 1.9
+##### Rule 1.10
+
+#********* END *********#

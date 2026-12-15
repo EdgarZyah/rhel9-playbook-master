@@ -1,0 +1,1042 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Rollback
+
+#####
+  - name: " 5.1.1 | ROLLBACK |  Ensure cron daemon is enabled"
+    block:
+     - set_fact:
+         before_state: "{{'started' if harden_results['5.1.1'].audits.state == 'running' else 'stopped'}}"
+       ignore_errors: yes
+     - set_fact:
+         before_status: "{{'true' if harden_results['5.1.1'].audits.status == 'enabled' else 'false'}}"
+       ignore_errors: yes
+     - name: " 5.1.1 | ROLLBACK |  Ensure cron daemon is enabled"
+       systemd:
+         name: crond
+         state: "{{ before_state }}"
+         enabled: "{{ before_status }}"
+       ignore_errors: yes
+    when:
+      - rhel9_rule_5_1_1
+      - crond_required == true
+      - ( harden_results['5.1.1'].result is defined )
+      - harden_results['5.1.1'].result|length > 0
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.1
+     - rhel9
+
+##### (DISABLED RULE)
+  # - name: " 5.1.1 | ROLLBACK |  Ensure cron daemon is removed"
+  #   block:
+  #   - set_fact:
+  #       before_state: "absent"
+  #   - set_fact:
+  #       before_state: "present"
+  #     ignore_errors: yes
+  #     when: harden_results['5.1.1'].audits.name is defined
+  #   - name: " 5.1.1 | ROLLBACK |  Ensure cron daemon is removed"
+  #     yum:
+  #       name: cronie
+  #       state: "{{ before_state }}"
+  #       conf_file: '/etc/yum.conf'
+  #     ignore_errors: yes
+  #   when: rhel9_rule_5_1_1 and crond_required == false
+  #   tags:
+  #    - level1
+  #    - rollback
+  #    - rule_5.1.1
+  #    - rhel9
+
+#####
+  - name: " 5.1.2 | ROLLBACK | Ensure permissions on /etc/crontab are configured"
+    block:
+    - name: " 5.1.2 | ROLLBACK |  Ensure permissions on /etc/crontab are configured"
+      file:
+        path: /etc/crontab
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.2'].audits.stat.exists == false
+    - block:
+      - name: " 5.1.2 | ROLLBACK |  Ensure permissions on /etc/crontab are configured  "
+        set_fact:
+          before_mode: "{{ harden_results['5.1.2'].audits.stat.mode }}"
+          before_user: "{{ harden_results['5.1.2'].audits.stat.pw_name }}"
+          before_group: "{{ harden_results['5.1.2'].audits.stat.gr_name }}"
+        ignore_errors: yes
+      - file:
+          path: /etc/crontab
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: yes
+        diff: yes
+      when: harden_results['5.1.2'].audits.stat.exists == true
+    when: crond_required == true and rhel9_rule_5_1_2
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.2
+     - rhel9
+
+#####
+  - name: " 5.1.3 | ROLLBACK |  Ensure permissions on /etc/cron.hourly are configured "
+    block:
+    - name: " 5.1.3 | ROLLBACK |  Ensure permissions on /etc/cron.hourly are configured "
+      file:
+        path: /etc/cron.hourly
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.3'].audits.stat.exists == false
+    - block:
+      - name: " 5.1.3 | ROLLBACK |  Ensure permissions on /etc/cron.hourly are configured  "
+        set_fact:
+          before_mode: "{{ harden_results['5.1.3'].audits.stat.mode }}"
+          before_user: "{{ harden_results['5.1.3'].audits.stat.pw_name }}"
+          before_group: "{{ harden_results['5.1.3'].audits.stat.gr_name }}"
+        ignore_errors: yes
+      - file:
+          path: /etc/cron.hourly
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: yes
+        diff: yes
+      when: harden_results['5.1.3'].audits.stat.exists == true
+    when: crond_required == true and rhel9_rule_5_1_3
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.3
+     - rhel9
+
+#####
+  - name: " 5.1.4 | ROLLBACK | Ensure permissions on /etc/cron.daily are configured "
+    block:
+    - name: " 5.1.4 | ROLLBACK | Ensure permissions on /etc/cron.daily are configured "
+      file:
+        path: /etc/cron.daily
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.4'].audits.stat.exists == false
+    - block:
+      - name: " 5.1.4 | ROLLBACK |  Ensure permissions on /etc/cron.daily are configured  "
+        set_fact:
+          before_mode: "{{ harden_results['5.1.4'].audits.stat.mode }}"
+          before_user: "{{ harden_results['5.1.4'].audits.stat.pw_name }}"
+          before_group: "{{ harden_results['5.1.4'].audits.stat.gr_name }}"
+        ignore_errors: yes
+      - file:
+          path: /etc/cron.daily
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: yes
+        diff: yes
+      when: harden_results['5.1.4'].audits.stat.exists == true
+    when: crond_required == true and rhel9_rule_5_1_4
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.4
+     - rhel9
+
+#####
+  - name: " 5.1.5 | ROLLBACK |  Ensure permissions on /etc/cron.weekly are configured  "
+    block:
+    - name: " 5.1.5 | ROLLBACK |  Ensure permissions on /etc/cron.weekly are configured  "
+      file:
+        path: /etc/cron.weekly
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.5'].audits.stat.exists == false
+    - block:
+      - name: " 5.1.5 | ROLLBACK |  Ensure permissions on /etc/cron.weekly are configured  "
+        set_fact:
+          before_mode: "{{ harden_results['5.1.5'].audits.stat.mode }}"
+          before_user: "{{ harden_results['5.1.5'].audits.stat.pw_name }}"
+          before_group: "{{ harden_results['5.1.5'].audits.stat.gr_name }}"
+        ignore_errors: yes
+      - file:
+          path: /etc/cron.weekly
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: yes
+        diff: yes
+      when: harden_results['5.1.5'].audits.stat.exists == true
+    when: crond_required == true and rhel9_rule_5_1_5
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.5
+     - rhel9
+
+#####
+  - name: " 5.1.6 | ROLLBACK | Ensure permissions on /etc/cron.monthly are configured  "
+    block:
+    - name: " 5.1.6 | ROLLBACK |  Ensure permissions on /etc/cron.monthly are configured "
+      file:
+        path: /etc/cron.monthly
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.6'].audits.stat.exists == false
+    - block:
+      - name: " 5.1.6 | ROLLBACK |  Ensure permissions on /etc/cron.monthly are configured  "
+        set_fact:
+          before_mode: "{{ harden_results['5.1.6'].audits.stat.mode }}"
+          before_user: "{{ harden_results['5.1.6'].audits.stat.pw_name }}"
+          before_group: "{{ harden_results['5.1.6'].audits.stat.gr_name }}"
+        ignore_errors: yes
+      - file:
+          path: /etc/cron.monthly
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: yes
+        diff: yes
+      when: harden_results['5.1.6'].audits.stat.exists == true
+    when: crond_required == true and rhel9_rule_5_1_6
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.6
+     - rhel9
+
+#####
+  - name: " 5.1.7 | ROLLBACK | Ensure permissions on /etc/cron.d are configured "
+    block:
+    - name: " 5.1.7 | ROLLBACK | Ensure permissions on /etc/cron.d are configured "
+      file:
+        path: /etc/cron.d
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.7'].audits.stat.exists == false
+    - block:
+      - name: " 5.1.7 | ROLLBACK |  Ensure permissions on /etc/cron.d are configured  "
+        set_fact:
+          before_mode: "{{ harden_results['5.1.7'].audits.stat.mode }}"
+          before_user: "{{ harden_results['5.1.7'].audits.stat.pw_name }}"
+          before_group: "{{ harden_results['5.1.7'].audits.stat.gr_name }}"
+        ignore_errors: yes
+      - file:
+          path: /etc/cron.d
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: yes
+      when: harden_results['5.1.7'].audits.stat.exists == true
+    when: crond_required == true and rhel9_rule_5_1_7
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.7
+     - rhel9
+
+#####
+  - name: " 5.1.8 | ROLLBACK |  Ensure cron is restricted to authorized users "
+    block:
+    - name: " 5.1.8 | ROLLBACK |  Ensure cron is restricted to authorized users "
+      file:
+        path: /etc/cron.deny
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.8'].audits[0].msg is defined and harden_results['5.1.8'].audits[0].msg.find('file not found') != -1
+    - file:
+        path: /etc/cron.deny
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.8'].audits[1].stat.exists == false
+    - name: " 5.1.8 | ROLLBACK |  Rollback permissions on /etc/cron.deny "
+      block:
+      - set_fact:
+          data: "{{ harden_results['5.1.8'].audits[0].content | b64decode }}"
+        ignore_errors: yes
+      - copy:
+          content: "{{ data }}"
+          dest: /etc/cron.deny
+        ignore_errors: yes
+      when: harden_results['5.1.8'].audits[0].content is defined
+    - name: " 5.1.8 | ROLLBACK |  Ensure cron is restricted to authorized users "
+      file:
+        path: /etc/cron.allow
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.8'].audits[2].stat.exists == false
+    - block:
+      - name: " 5.1.8 | ROLLBACK |  Ensure permissions on /etc/cron.allow are configured - add cron.allow "
+        set_fact:
+          before_mode: "{{ harden_results['5.1.8'].audits[2].stat.mode }}"
+          before_user: "{{ harden_results['5.1.8'].audits[2].stat.pw_name }}"
+          before_group: "{{ harden_results['5.1.8'].audits[2].stat.gr_name }}"
+        ignore_errors: yes
+      - file:
+          path: /etc/cron.allow
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: yes
+      when: harden_results['5.1.8'].audits[2].stat.exists == true
+    when: crond_required == true and rhel9_rule_5_1_8
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.8
+     - rhel9
+
+  - name: " 5.1.8 | ROLLBACK |  Ensure crond daemon is disabled "
+    block:
+    - set_fact:
+        before_state: "{{ 'started' if harden_results['5.1.8'].audits[0].state == 'running' else 'stopped' }}"
+      ignore_errors: yes
+    - name: " 5.1.8 | ROLLBACK |  Ensure crond daemon is disabled "
+      systemd:
+        name: crond
+        state: "{{ before_state }}"
+      ignore_errors: yes
+      when: harden_results['5.1.8'].result[0].state == 'stopped'
+    when: crond_required == false and rhel9_rule_5_1_8
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.8
+     - rhel9
+
+  - name: " 5.1.9 | ROLLBACK |  Ensure at is restricted to authorized users "
+    block:
+    - name: " 5.1.9 | ROLLBACK |  Ensure at is restricted to authorized users "
+      file:
+        path: /etc/at.deny
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.9'].audits[0].msg is defined and harden_results['5.1.9'].audits[0].msg.find('file not found') != -1
+    - file:
+        path: /etc/at.deny
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.9'].audits[1].stat.exists == false
+    - name: " 5.1.9 | ROLLBACK |  Rollback on /etc/at.deny "
+      block:
+      - set_fact:
+          data: "{{ harden_results['5.1.9'].audits[0].content | b64decode }}"
+        ignore_errors: yes
+      - copy:
+          content: "{{ data }}"
+          dest: /etc/at.deny
+        ignore_errors: yes
+      when: harden_results['5.1.9'].audits[0].content is defined
+    - name: " 5.1.9 | ROLLBACK |  Ensure cron is restricted to authorized users "
+      file:
+        path: /etc/at.allow
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.1.9'].audits[2].stat.exists == false
+    - block:
+      - name: " 5.1.9 | ROLLBACK |  Ensure permissions on /etc/at.allow are configured - add at.allow "
+        set_fact:
+          before_mode: "{{ harden_results['5.1.9'].audits[2].stat.mode }}"
+          before_user: "{{ harden_results['5.1.9'].audits[2].stat.pw_name }}"
+          before_group: "{{ harden_results['5.1.9'].audits[2].stat.gr_name }}"
+        ignore_errors: yes
+      - file:
+          path: /etc/at.allow
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: yes
+      when: harden_results['5.1.9'].audits[2].stat.exists == true
+      ignore_errors: yes
+      diff: yes
+    when: at_required == true and rhel9_rule_5_1_9
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.9
+     - rhel9
+
+  - name: " 5.1.9 | ROLLBACK |  Ensure at daemon is disabled "
+    block:
+    - set_fact:
+        before_state: "{{ 'started' if harden_results['5.1.9'].audits[0].state == 'running' else 'stopped' }}"
+      ignore_errors: yes
+    - name: " 5.1.9 | ROLLBACK |  Ensure at daemon is disabled "
+      systemd:
+        name: atd
+        state: "{{ before_state }}"
+      ignore_errors: yes
+      when: harden_results['5.1.9'].result[0].state == 'stopped'
+    when: at_required == false and rhel9_rule_5_1_9
+    tags:
+     - level1
+     - rollback
+     - rule_5.1.9
+     - rhel9
+
+####
+  - name: " 5.2.1 | ROLLBACK | Ensure permissions on /etc/ssh/sshd_config are configured "
+    block:
+    - name: " 5.2.1 | ROLLBACK | Ensure permissions on /etc/ssh/sshd_config are configured "
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.1'].audits.stat.exists == false
+    - block:
+      - name: " 5.2.1 | ROLLBACK | Ensure permissions on /etc/ssh/sshd_config are configured  "
+        set_fact:
+          before_mode: "{{ harden_results['5.2.1'].audits.stat.mode }}"
+          before_user: "{{ harden_results['5.2.1'].audits.stat.pw_name }}"
+          before_group: "{{ harden_results['5.2.1'].audits.stat.gr_name }}"
+        ignore_errors: yes
+      - file:
+          path: /etc/ssh/sshd_config
+          owner: "{{ before_user }}"
+          group: "{{ before_group }}"
+          mode: "{{ before_mode }}"
+        ignore_errors: yes
+        diff: yes
+      when: harden_results['5.2.1'].audits.stat.exists == true
+    when: rhel9_rule_5_2_1
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.1
+     - rhel9
+
+# ##### (DISABLED RULE)
+# #####
+#   - name: " 5.2.2 | ROLLBACK | Ensure permissions on SSH private host key files are configured "
+#     block:
+#     - name: " 5.2.2 | ROLLBACK | Ensure permissions on SSH private host key files are configured"
+#       file:
+#         path: "{{ item }}"
+#         state: absent
+#       ignore_errors: yes
+#       with_fileglob:
+#         - "/etc/ssh/ssh_host_*_key"
+#       when: harden_results['5.2.2'].audits.results[0].stat.exists == false
+#     - name: " 5.2.2 | ROLLBACK | Ensure permissions on bootloader config are configured"
+#       block:
+#       - set_fact:
+#           before_mode: "{{ harden_results['5.2.2'].audits.results[0].stat.mode }}"
+#           before_user: "{{ harden_results['5.2.2'].audits.results[0].stat.pw_name }}"
+#           before_group: "{{ harden_results['5.2.2'].audits.results[0].stat.gr_name }}"
+#         ignore_errors: yes
+#       - file:
+#           path: "{{ item }}"
+#           owner: "{{ before_user }}"
+#           group: "{{ before_group }}"
+#           mode: "{{ before_mode }}"
+#         ignore_errors: yes
+#         diff: yes
+#         with_fileglob:
+#           - "/etc/ssh/ssh_host_*_key"
+#       when: harden_results['5.2.2'].audits.results[0].stat.exists == true
+#     when: rhel9_rule_5_2_2
+#     tags:
+#      - level1
+#      - rollback
+#      - rule_5.2.2
+#      - rhel9
+
+# #####
+#   - name: " 5.2.3 | ROLLBACK | Ensure permissions on SSH public host key files are configured "
+#     block:
+#     - name: " 5.2.3 | ROLLBACK | Ensure permissions on SSH public host key files are configured - before "
+#       file:
+#         path: "{{ item }}"
+#         state: absent
+#       ignore_errors: yes
+#       with_fileglob:
+#         - "/etc/ssh/ssh_host_*_key.pub"
+#       when: harden_results['5.2.3'].audits.results[0].stat.exists == false
+#     - name: "  5.2.3 | ROLLBACK | Ensure permissions on SSH public host key files are configured - modify"
+#       block:
+#       - set_fact:
+#           before_mode: "{{ harden_results['5.2.3'].audits.results[0].stat.mode }}"
+#           before_user: "{{ harden_results['5.2.3'].audits.results[0].stat.pw_name }}"
+#           before_group: "{{ harden_results['5.2.3'].audits.results[0].stat.gr_name }}"
+#         ignore_errors: yes
+#       - file:
+#           path: "{{ item }}"
+#           owner: "{{ before_user }}"
+#           group: "{{ before_group }}"
+#           mode: "{{ before_mode }}"
+#         register: result
+#         ignore_errors: yes
+#         diff: yes
+#         with_fileglob:
+#           - "/etc/ssh/ssh_host_*_key.pub"
+#     when: rhel9_rule_5_2_3
+#     tags:
+#      - level1
+#      - rollback
+#      - rule_5.2.3
+#      - rhel9
+
+# #####
+#   - name: " 5.2.4 | ROLLBACK | Ensure SSH access is limited "
+#     block:
+#     - name: " 5.2.4 | ROLLBACK | Ensure SSH access is limited - before"
+#       file:
+#         path: /etc/ssh/sshd_config
+#         state: absent
+#       ignore_errors: yes
+#       when: harden_results['5.2.4'].audits.msg is defined and harden_results['5.2.4'].audits.msg.find('file not found') != -1
+#     - block:
+#       - set_fact:
+#           data: "{{ harden_results['5.2.4'].audits.content | b64decode }}"
+#         ignore_errors: yes
+#       - copy:
+#           content: "{{ data }}"
+#           dest: /etc/ssh/sshd_config
+#         ignore_errors: yes
+#       when: harden_results['5.2.4'].audits.content is defined
+#     - set_fact:
+#         rhel9_rule_5_2_5: false
+#         rhel9_rule_5_2_6: false
+#         rhel9_rule_5_2_7: false
+#         rhel9_rule_5_2_8: false
+#         rhel9_rule_5_2_9: false
+#         rhel9_rule_5_2_10: false
+#         rhel9_rule_5_2_11: false
+#         rhel9_rule_5_2_12: false
+#         rhel9_rule_5_2_13: false
+#         rhel9_rule_5_2_14: false
+#         rhel9_rule_5_2_15: false
+#         rhel9_rule_5_2_16: false
+#         rhel9_rule_5_2_17: false
+#         rhel9_rule_5_2_18: false
+#         rhel9_rule_5_2_19: false
+#       ignore_errors: yes
+#     when: rhel9_rule_5_2_4
+#     tags:
+#      - level1
+#      - rollback
+#      - rule_5.2.4
+#      - rhel9
+
+#####
+  - name: " 5.2.5 | ROLLBACK | Ensure SSH LogLevel is appropriate "
+    block:
+    - name: " 5.2.5 | ROLLBACK | Ensure SSH LogLevel is appropriate - before "
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.5'].audits.msg is defined and harden_results['5.2.5'].audits.msg.find('file not found') != -1
+    - name: " 5.2.5 | ROLLBACK | Ensure SSH LogLevel is appropriate - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.5'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.5'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_8: false
+        rhel9_rule_5_2_9: false
+        rhel9_rule_5_2_10: false
+        rhel9_rule_5_2_11: false
+        rhel9_rule_5_2_12: false
+        rhel9_rule_5_2_13: false
+        rhel9_rule_5_2_15: false
+        rhel9_rule_5_2_16: false
+        rhel9_rule_5_2_17: false
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_5
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.5
+     - rhel9
+
+#####
+  - name: " 5.2.8 | ROLLBACK | Ensure SSH HostbasedAuthentication is disabled "
+    block:
+    - name: " 5.2.8 | ROLLBACK | Ensure SSH HostbasedAuthentication is disabled - before"
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.8'].audits.msg is defined and harden_results['5.2.8'].audits.msg.find('file not found') != -1
+    - name: " 5.2.8 | ROLLBACK | Ensure SSH HostbasedAuthentication is disabled - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.8'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.8'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_9: false
+        rhel9_rule_5_2_10: false
+        rhel9_rule_5_2_11: false
+        rhel9_rule_5_2_12: false
+        rhel9_rule_5_2_13: false
+        rhel9_rule_5_2_15: false
+        rhel9_rule_5_2_16: false
+        rhel9_rule_5_2_17: false
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_8
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.8
+     - rhel9
+
+#####
+  - name: " 5.2.9 | ROLLBACK | Ensure SSH PermitEmptyPasswords is disabled  "
+    block:
+    - name: " 5.2.9 | ROLLBACK | Ensure SSH PermitEmptyPasswords is disabled - before"
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.9'].audits.msg is defined and harden_results['5.2.9'].audits.msg.find('file not found') != -1
+    - name: " 5.2.9 | ROLLBACK | Ensure SSH PermitEmptyPasswords is disabled - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.9'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.9'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_10: false
+        rhel9_rule_5_2_11: false
+        rhel9_rule_5_2_12: false
+        rhel9_rule_5_2_13: false
+        rhel9_rule_5_2_15: false
+        rhel9_rule_5_2_16: false
+        rhel9_rule_5_2_17: false
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_9
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.9
+     - rhel9
+
+#####
+  - name: " 5.2.10 | ROLLBACK |  Ensure SSH PermitUserEnvironment is disabled  "
+    block:
+    - name: " 5.2.10 | ROLLBACK |  Ensure SSH PermitUserEnvironment is disabled - before "
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.10'].audits.msg is defined and harden_results['5.2.10'.audits.msg.find('file not found') != -1
+    - name: " 5.2.10 | ROLLBACK |  Ensure SSH PermitUserEnvironment is disabled - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.10'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.10'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_11: false
+        rhel9_rule_5_2_12: false
+        rhel9_rule_5_2_13: false
+        rhel9_rule_5_2_15: false
+        rhel9_rule_5_2_16: false
+        rhel9_rule_5_2_17: false
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_10
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.10
+     - rhel9
+
+#####
+  - name: " 5.2.11 | ROLLBACK |   Ensure SSH IgnoreRhosts is enabled "
+    block:
+    - name: " 5.2.11 | ROLLBACK |   Ensure SSH IgnoreRhosts is enabled - before"
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.11'].audits.msg is defined and harden_results['5.2.11'].audits.msg.find('file not found') != -1
+    - name: " 5.2.11 | ROLLBACK |   Ensure SSH IgnoreRhosts is enabled - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.11'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.11'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_12: false
+        rhel9_rule_5_2_13: false
+        rhel9_rule_5_2_15: false
+        rhel9_rule_5_2_16: false
+        rhel9_rule_5_2_17: false
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_11
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.11
+     - rhel9
+
+#####
+  - name: " 5.2.12 | ROLLBACK |  Ensure SSH X11 forwarding is disabled "
+    block:
+    - name: " 5.2.12 | ROLLBACK |  Ensure SSH X11 forwarding is disabled - before "
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.12'].audits.msg is defined and harden_results['5.2.12'].audits.msg.find('file not found') != -1
+    - name: " 5.2.12 | ROLLBACK |  Ensure SSH X11 forwarding is disabled - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.12'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+    - set_fact:
+        rhel9_rule_5_2_13: false
+        rhel9_rule_5_2_15: false
+        rhel9_rule_5_2_16: false
+        rhel9_rule_5_2_17: false
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_12
+    tags:
+     - level2
+     - rollback
+     - rule_5.2.12
+     - rhel9
+
+#####
+  - name: " 5.2.13 | ROLLBACK |  Ensure SSH AllowTcpForwarding is disabled  "
+    block:
+    - name: " 5.2.13 | ROLLBACK | Ensure SSH AllowTcpForwarding is disabled - before"
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.13'].audits.msg is defined and harden_results['5.2.13'].audits.msg.find('file not found') != -1
+    - name: "5.2.13 | ROLLBACK | Ensure SSH AllowTcpForwarding is disabled - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.13'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.13'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_15: false
+        rhel9_rule_5_2_16: false
+        rhel9_rule_5_2_17: false
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_13
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.13
+     - rhel9
+
+#####
+  - name: " 5.2.15 | ROLLBACK | Ensure SSH warning banner is configured "
+    block:
+    - name: " 5.2.15 | ROLLBACK | Ensure SSH warning banner is configured - before "
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.15'].audits.msg is defined and harden_results['5.2.15'].audits.msg.find('file not found') != -1
+    - name: "5.2.15 | ROLLBACK | Ensure SSH warning banner is configured - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.15'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.15'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_16: false
+        rhel9_rule_5_2_17: false
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_15
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.15
+     - rhel9
+
+#####
+  - name: " 5.2.16 | ROLLBACK |   Ensure SSH MaxAuthTries is set to 4 or less "
+    block:
+    - name: " 5.2.16 | ROLLBACK |   Ensure SSH MaxAuthTries is set to 4 or less - before "
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.16'].audits.msg is defined and harden_results['5.2.16'].audits.msg.find('file not found') != -1
+    - name: " 5.2.16 | ROLLBACK |   Ensure SSH MaxAuthTries is set to 4 or less - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.16'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.16'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_17: false
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_16
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.16
+     - rhel9
+
+#####
+  - name: " 5.2.17 | ROLLBACK |  Ensure SSH MaxStartups is configured  "
+    block:
+    - name: " 5.2.17 | ROLLBACK |  Ensure SSH MaxStartups is configured - before"
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.17'].audits.msg is defined and harden_results['5.2.17'].audits.msg.find('file not found') != -1
+    - name: "5.2.17 | ROLLBACK |  Ensure SSH MaxStartups is configured - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.17'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.17'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_18: false
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_17
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.17
+     - rhel9
+
+#####
+  - name: " 5.2.18 | ROLLBACK | Ensure SSH MaxSessions is set to 10 or less  "
+    block:
+    - name: " 5.2.18 | ROLLBACK | Ensure SSH MaxSessions is set to 10 or less - before"
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.18'].audits.msg is defined and harden_results['5.2.18'].audits.msg.find('file not found') != -1
+    - name: "5.2.18 | ROLLBACK | Ensure SSH MaxSessions is set to 10 or less - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.18'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.18'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_19: false
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_18
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.18
+     - rhel9
+
+#####
+  - name: " 5.2.19 | ROLLBACK | Ensure SSH LoginGraceTime is set to one minute or less "
+    block:
+    - name: " 5.2.19 | ROLLBACK | Ensure SSH LoginGraceTime is set to one minute or less - before"
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.19'].audits.msg is defined and harden_results['5.2.19'].audits.msg.find('file not found') != -1
+    - name: " 5.2.19 | ROLLBACK | Ensure SSH LoginGraceTime is set to one minute or less - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.19'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.19'].audits.content is defined
+    - set_fact:
+        rhel9_rule_5_2_20: false
+      ignore_errors: yes
+    when: rhel9_rule_5_2_19
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.19
+     - rhel9
+
+#####
+  - name: " 5.2.20 | ROLLBACK | Ensure SSH Idle Timeout Interval is configured "
+    block:
+    - name: " 5.2.20 | ROLLBACK | Ensure SSH Idle Timeout Interval is configured - before "
+      file:
+        path: /etc/ssh/sshd_config
+        state: absent
+      ignore_errors: yes
+      when: harden_results['5.2.20'].audits.msg is defined and harden_results['5.2.20'].audits.msg.find('file not found') != -1
+    - name: " 5.2.20 | ROLLBACK | Ensure SSH Idle Timeout Interval is configured - modify"
+      block:
+        - set_fact:
+            data: "{{ harden_results['5.2.20'].audits.content | b64decode }}"
+          ignore_errors: yes
+        - copy:
+            content: "{{ data }}"
+            dest: /etc/ssh/sshd_config
+          ignore_errors: yes
+          notify: restart sshd
+      when: harden_results['5.2.20'].audits.content is defined
+    when: rhel9_rule_5_2_20
+    tags:
+     - level1
+     - rollback
+     - rule_5.2.20
+     - rhel9
+
+##### (DISABLED RULE)
+#####
+  # - name: " 5.2.10 | ROLLBACK | Ensure SSH root login is disabled "
+  #   block:
+  #   - name: " 5.2.10 | ROLLBACK | Ensure SSH root login is disabled - before"
+  #     file:
+  #       path: /etc/ssh/sshd_config
+  #       state: absent
+  #     ignore_errors: yes
+  #     when: harden_results['5.2.10'].audits.msg is defined and harden_results['5.2.10'].audits.msg.find('file not found') != -1
+  #   - name: " 5.2.10 | ROLLBACK | Ensure SSH root login is disabled - modify"
+  #     block:
+  #       - set_fact:
+  #           data: "{{ harden_results['5.2.10'].audits.content | b64decode }}"
+  #         ignore_errors: yes
+  #       - copy:
+  #           content: "{{ data }}"
+  #           dest: /etc/ssh/sshd_config
+  #         ignore_errors: yes
+  #     when: harden_results['5.2.10'].audits.content is defined
+  #   - set_fact:
+  #       rhel9_rule_5_2_11: false
+  #       rhel9_rule_5_2_12: false
+  #       rhel9_rule_5_2_13: false
+  #       rhel9_rule_5_2_14: false
+  #       rhel9_rule_5_2_15: false
+  #       rhel9_rule_5_2_16: false
+  #       rhel9_rule_5_2_17: false
+  #       rhel9_rule_5_2_18: false
+  #       rhel9_rule_5_2_19: false
+  #     ignore_errors: yes
+  #   when: rhel9_rule_5_2_10
+  #   tags:
+  #    - level1
+  #    - rollback
+  #    - rule_5.2.10
+  #    - rhel9
+
+# #####
+#   - name: " 5.2.16 | ROLLBACK |  Ensure SSH PAM is enabled "
+#     block:
+#     - name: " 5.2.16 | ROLLBACK |  Ensure SSH PAM is enabled - before "
+#       file:
+#         path: /etc/ssh/sshd_config
+#         state: absent
+#       ignore_errors: yes
+#       when: harden_results['5.2.16'].audits.msg is defined and harden_results['5.2.16'].audits.msg.find('file not found') != -1
+#     - name: "5.2.16 | ROLLBACK |  Ensure SSH PAM is enabled - modify"
+#       block:
+#         - set_fact:
+#             data: "{{ harden_results['5.2.16'].audits.content | b64decode }}"
+#           ignore_errors: yes
+#         - copy:
+#             content: "{{ data }}"
+#             dest: /etc/ssh/sshd_config
+#           ignore_errors: yes
+#       when: harden_results['5.2.16'].audits.content is defined
+#     - set_fact:
+#         rhel9_rule_5_2_17: false
+#         rhel9_rule_5_2_18: false
+#         rhel9_rule_5_2_19: false
+#       ignore_errors: yes
+#     when: rhel9_rule_5_2_16
+#     tags:
+#      - level1
+#      - rollback
+#      - rule_5.2.16
+#      - rhel9

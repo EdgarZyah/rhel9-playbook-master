@@ -1,0 +1,39 @@
+---
+# Copyright 2023
+# Description: this playbook is dedicated for Telkomsel Indonesia
+# Playbooks contains below 6 sections plus 7 section Audits tasks
+
+#  Section 1: Initial Setup
+#  Section 2: Services
+#  Section 3: Network Configuration
+#  Section 4: Logging and Auditing
+#  Section 5: System Access, Authentication, and Authoriazation
+#  Section 6: System Maintenance
+
+  - import_tasks: section0-audits.yml
+    when: audits00 | bool
+    tags: always
+
+  - import_tasks: section1-audits.yml
+    when: audits01 | bool
+    tags: always
+
+  - import_tasks: section2-audits.yml
+    when: audits02 | bool
+    tags: always
+
+  - import_tasks: section3-audits.yml
+    when: audits03 | bool
+    tags: always
+
+  - import_tasks: section4-audits.yml
+    when: audits04 | bool
+    tags: always
+
+  - import_tasks: section5-audits.yml
+    when: audits05 | bool
+    tags: always
+
+  - import_tasks: section6-audits.yml
+    when: audits06 | bool
+    tags: always

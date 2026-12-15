@@ -1,0 +1,255 @@
+1.1.1.1,Ensure mounting of squashfs filesystems is disabled,Level 2,Level 2
+1.1.1.2,Ensure mounting of udf filesystems is disabled,Level 2,Level 2
+1.1.2.1,Ensure /tmp is a separate partition,Level 1,Level 1
+1.1.2.2,Ensure nodev option set on /tmp partition,Level 1,Level 1
+1.1.2.3,Ensure noexec option set on /tmp partition,Level 1,Level 1
+1.1.2.4,Ensure nosuid option set on /tmp partition,Level 1,Level 1
+1.1.3.1,Ensure separate partition exists for /var,Level 2,Level 2
+1.1.3.2,Ensure nodev option set on /var partition,Level 1,Level 1
+1.1.3.3,Ensure nosuid option set on /var partition,Level 1,Level 1
+1.1.4.1,Ensure separate partition exists for /var/tmp,Level 2,Level 2
+1.1.4.2,Ensure noexec option set on /var/tmp partition,Level 1,Level 1
+1.1.4.3,Ensure nosuid option set on /var/tmp partition,Level 1,Level 1
+1.1.4.4,Ensure nodev option set on /var/tmp partition,Level 1,Level 1
+1.1.5.1,Ensure separate partition exists for /var/log,Level 2,Level 2
+1.1.5.2,Ensure nodev option set on /var/log partition,Level 1,Level 1
+1.1.5.3,Ensure noexec option set on /var/log partition,Level 1,Level 1
+1.1.5.4,Ensure nosuid option set on /var/log partition,Level 1,Level 1
+1.1.6.1,Ensure separate partition exists for /var/log/audit,Level 2,Level 2
+1.1.6.2,Ensure noexec option set on /var/log/audit partition,Level 1,Level 1
+1.1.6.3,Ensure nodev option set on /var/log/audit partition,Level 1,Level 1
+1.1.6.4,Ensure nosuid option set on /var/log/audit partition,Level 1,Level 1
+1.1.7.1,Ensure separate partition exists for /home,Level 2,Level 2
+1.1.7.2,Ensure nodev option set on /home partition,Level 1,Level 1
+1.1.7.3,Ensure nosuid option set on /home partition,Level 1,Level 1
+1.1.8.1,Ensure /dev/shm is a separate partition,Level 1,Level 1
+1.1.8.2,Ensure nodev option set on /dev/shm partition,Level 1,Level 1
+1.1.8.3,Ensure noexec option set on /dev/shm partition,Level 1,Level 1
+1.1.8.4,Ensure nosuid option set on /dev/shm partition,Level 1,Level 1
+1.1.9,Disable USB Storage,Level 1,Level 2
+1.2.1,Ensure GPG keys are configured,Level 1,Level 1
+1.2.2,Ensure gpgcheck is globally activated,Level 1,Level 1
+1.2.3,Ensure package manager repositories are configured,Level 1,Level 1
+1.2.4,Ensure repo_gpgcheck is globally activated,Level 2,Level 2
+1.3.1,Ensure AIDE is installed,Level 1,Level 1
+1.3.2,Ensure filesystem integrity is regularly checked,Level 1,Level 1
+1.3.3,Ensure cryptographic mechanisms are used to protect the integrity of audit tools,Level 1,Level 1
+1.4.1,Ensure bootloader password is set,Level 1,Level 1
+1.4.2,Ensure permissions on bootloader config are configured,Level 1,Level 1
+1.5.1,Ensure core dump storage is disabled,Level 1,Level 1
+1.5.2,Ensure core dump backtraces are disabled,Level 1,Level 1
+1.5.3,Ensure address space layout randomization (ASLR) is enabled,Level 1,Level 1
+1.6.1.1,Ensure SELinux is installed,Level 1,Level 1
+1.6.1.2,Ensure SELinux is not disabled in bootloader configuration,Level 1,Level 1
+1.6.1.3,Ensure SELinux policy is configured,Level 1,Level 1
+1.6.1.4,Ensure the SELinux mode is not disabled,Level 1,Level 1
+1.6.1.5,Ensure the SELinux mode is enforcing,Level 2,Level 2
+1.6.1.6,Ensure no unconfined services exist,Level 1,Level 1
+1.6.1.7,Ensure SETroubleshoot is not installed,Level 1
+1.6.1.8,Ensure the MCS Translation Service (mcstrans) is not installed,Level 1,Level 1
+1.7.1,Ensure message of the day is configured properly,Level 1,Level 1
+1.7.2,Ensure local login warning banner is configured properly,Level 1,Level 1
+1.7.3,Ensure remote login warning banner is configured properly,Level 1,Level 1
+1.7.4,Ensure permissions on /etc/motd are configured,Level 1,Level 1
+1.7.5,Ensure permissions on /etc/issue are configured,Level 1,Level 1
+1.7.6,Ensure permissions on /etc/issue.net are configured,Level 1,Level 1
+1.8.1,Ensure GNOME Display Manager is removed,Level 2
+1.8.2,Ensure GDM login banner is configured,Level 1,Level 1
+1.8.3,Ensure GDM disable-user-list option is enabled,Level 1,Level 1
+1.8.4,Ensure GDM screen locks when the user is idle,Level 1,Level 1
+1.8.5,Ensure GDM screen locks cannot be overridden,Level 1,Level 1
+1.8.6,Ensure GDM automatic mounting of removable media is disabled,Level 1,Level 2
+1.8.7,Ensure GDM disabling automatic mounting of removable media is not overridden,Level 1,Level 2
+1.8.8,Ensure GDM autorun-never is enabled,Level 1,Level 1
+1.8.9,Ensure GDM autorun-never is not overridden,Level 1,Level 1
+1.8.10,Ensure XDCMP is not enabled,Level 1,Level 1
+1.9,Ensure updates, patches, and additional security software are installed,Level 1,Level 1
+1.10,Ensure system-wide crypto policy is not legacy,Level 1,Level 1
+2.1.1,Ensure time synchronization is in use,Level 1,Level 1
+2.1.2,Ensure chrony is configured,Level 1,Level 1
+2.2.1,Ensure xorg-x11-server-common is not installed,Level 2
+2.2.2,Ensure Avahi Server is not installed,Level 1,Level 2
+2.2.3,Ensure CUPS is not installed,Level 1
+2.2.4,Ensure DHCP Server is not installed,Level 1,Level 1
+2.2.5,Ensure DNS Server is not installed,Level 1,Level 1
+2.2.6,Ensure VSFTP Server is not installed,Level 1,Level 1
+2.2.7,Ensure TFTP Server is not installed,Level 1,Level 1
+2.2.8,Ensure a web server is not installed,Level 1,Level 1
+2.2.9,Ensure IMAP and POP3 server is not installed,Level 1,Level 1
+2.2.10,Ensure Samba is not installed,Level 1,Level 1
+2.2.11,Ensure HTTP Proxy Server is not installed,Level 1,Level 1
+2.2.12,Ensure net-snmp is not installed,Level 1,Level 1
+2.2.13,Ensure telnet-server is not installed,Level 1,Level 1
+2.2.14,Ensure dnsmasq is not installed,Level 1,Level 1
+2.2.15,Ensure mail transfer agent is configured for local-only mode,Level 1,Level 1
+2.2.16,Ensure nfs-utils is not installed or the nfs-server service is masked,Level 1,Level 1
+2.2.17,Ensure rpcbind is not installed or the rpcbind services are masked,Level 1,Level 1
+2.2.18,Ensure rsync-daemon is not installed or the rsyncd service is masked,Level 1,Level 1
+2.3.1,Ensure telnet client is not installed,Level 1,Level 1
+2.3.2,Ensure LDAP client is not installed,Level 1,Level 1
+2.3.3,Ensure TFTP client is not installed,Level 1,Level 1
+2.3.4,Ensure FTP client is not installed,Level 1,Level 1
+2.4,Ensure nonessential services listening on the system are removed or masked,Level 1,Level 1
+3.1.1,Ensure IPv6 status is identified,Level 1,Level 1
+3.1.2,Ensure wireless interfaces are disabled,Level 1
+3.1.3,Ensure TIPC is disabled,Level 2,Level 2
+3.2.1,Ensure IP forwarding is disabled,Level 1,Level 1
+3.2.2,Ensure packet redirect sending is disabled,Level 1,Level 1
+3.3.1,Ensure source routed packets are not accepted,Level 1,Level 1
+3.3.2,Ensure ICMP redirects are not accepted,Level 1,Level 1
+3.3.3,Ensure secure ICMP redirects are not accepted,Level 1,Level 1
+3.3.4,Ensure suspicious packets are logged,Level 1,Level 1
+3.3.5,Ensure broadcast ICMP requests are ignored,Level 1,Level 1
+3.3.6,Ensure bogus ICMP responses are ignored,Level 1,Level 1
+3.3.7,Ensure Reverse Path Filtering is enabled,Level 1,Level 1
+3.3.8,Ensure TCP SYN Cookies is enabled,Level 1,Level 1
+3.3.9,Ensure IPv6 router advertisements are not accepted,Level 1,Level 1
+3.4.1.1,Ensure nftables is installed,Level 1,Level 1
+3.4.1.2,Ensure a single firewall configuration utility is in use,Level 1,Level 1
+3.4.2.1,Ensure firewalld default zone is set,Level 1,Level 1
+3.4.2.2,Ensure at least one nftables table exists,Level 1,Level 1
+3.4.2.3,Ensure nftables base chains exist,Level 1,Level 1
+3.4.2.4,Ensure host based firewall loopback traffic is configured,Level 1,Level 1
+3.4.2.5,Ensure firewalld drops unnecessary services and ports,Level 1,Level 1
+3.4.2.6,Ensure nftables established connections are configured,Level 1,Level 1
+3.4.2.7,Ensure nftables default deny firewall policy,Level 1,Level 1
+4.1.1.1,Ensure auditd is installed,Level 2,Level 2
+4.1.1.2,Ensure auditing for processes that start prior to auditd is enabled,Level 2,Level 2
+4.1.1.3,Ensure audit_backlog_limit is sufficient,Level 2,Level 2
+4.1.1.4,Ensure auditd service is enabled,Level 2,Level 2
+4.1.2.1,Ensure audit log storage size is configured,Level 2,Level 2
+4.1.2.2,Ensure audit logs are not automatically deleted,Level 2,Level 2
+4.1.2.3,Ensure system is disabled when audit logs are full,Level 2,Level 2
+4.1.3.1,Ensure changes to system administration scope (sudoers) is collected,Level 2,Level 2
+4.1.3.2,Ensure actions as another user are always logged,Level 2,Level 2
+4.1.3.3,Ensure events that modify the sudo log file are collected,Level 2,Level 2
+4.1.3.4,Ensure events that modify date and time information are collected,Level 2,Level 2
+4.1.3.5,Ensure events that modify the system's network environment are collected,Level 2,Level 2
+4.1.3.6,Ensure use of privileged commands are collected,Level 2,Level 2
+4.1.3.7,Ensure unsuccessful file access attempts are collected,Level 2,Level 2
+4.1.3.8,Ensure events that modify user/group information are collected,Level 2,Level 2
+4.1.3.9,Ensure discretionary access control permission modification events are collected,Level 2,Level 2
+4.1.3.10,Ensure successful file system mounts are collected,Level 2,Level 2
+4.1.3.11,Ensure session initiation information is collected,Level 2,Level 2
+4.1.3.12,Ensure login and logout events are collected,Level 2,Level 2
+4.1.3.13,Ensure file deletion events by users are collected,Level 2,Level 2
+4.1.3.14,Ensure events that modify the system's Mandatory Access Controls are collected,Level 2,Level 2
+4.1.3.15,Ensure successful and unsuccessful attempts to use the chcon command are recorded,Level 2,Level 2
+4.1.3.16,Ensure successful and unsuccessful attempts to use the setfacl command are recorded,Level 2,Level 2
+4.1.3.17,Ensure successful and unsuccessful attempts to use the chacl command are recorded,Level 2,Level 2
+4.1.3.18,Ensure successful and unsuccessful attempts to use the usermod command are recorded,Level 2,Level 2
+4.1.3.19,Ensure kernel module loading unloading and modification is collected,Level 2,Level 2
+4.1.3.20,Ensure the audit configuration is immutable,Level 2,Level 2
+4.1.3.21,Ensure the running and on disk configuration is the same,Level 2,Level 2
+4.1.4.1,Ensure audit log files are mode 0640 or less permissive,Level 2,Level 2
+4.1.4.2,Ensure only authorized users own audit log files,Level 2,Level 2
+4.1.4.3,Ensure only authorized groups are assigned ownership of audit log files,Level 2,Level 2
+4.1.4.4,Ensure the audit log directory is 0750 or more restrictive,Level 2,Level 2
+4.1.4.5,Ensure audit configuration files are 640 or more restrictive,Level 2,Level 2
+4.1.4.6,Ensure audit configuration files are owned by root,Level 2,Level 2
+4.1.4.7,Ensure audit configuration files belong to group root,Level 2,Level 2
+4.1.4.8,Ensure audit tools are 755 or more restrictive,Level 2,Level 2
+4.1.4.9,Ensure audit tools are owned by root,Level 2,Level 2
+4.1.4.10,Ensure audit tools belong to group root,Level 2,Level 2
+4.2.1.1,Ensure rsyslog is installed,Level 1,Level 1
+4.2.1.2,Ensure rsyslog service is enabled,Level 1,Level 1
+4.2.1.3,Ensure journald is configured to send logs to rsyslog,Level 1,Level 1
+4.2.1.4,Ensure rsyslog default file permissions are configured,Level 1,Level 1
+4.2.1.5,Ensure logging is configured,Level 1,Level 1
+4.2.1.6,Ensure rsyslog is configured to send logs to a remote log host,Level 1,Level 1
+4.2.1.7,Ensure rsyslog is not configured to receive logs from a remote client,Level 1,Level 1
+4.2.2.1.1,Ensure systemd-journal-remote is installed,Level 1,Level 1
+4.2.2.1.2,Ensure systemd-journal-remote is configured,Level 1,Level 1
+4.2.2.1.3,Ensure systemd-journal-remote is enabled,Level 1,Level 1
+4.2.2.1.4,Ensure journald is not configured to receive logs from a remote client,Level 1,Level 1
+4.2.2.2,Ensure journald service is enabled,Level 1,Level 1
+4.2.2.3,Ensure journald is configured to compress large log files,Level 1,Level 1
+4.2.2.4,Ensure journald is configured to write logfiles to persistent disk,Level 1,Level 1
+4.2.2.5,Ensure journald is not configured to send logs to rsyslog,Level 1,Level 1
+4.2.2.6,Ensure journald log rotation is configured per site policy,Level 1,Level 1
+4.2.2.7,Ensure journald default file permissions configured,Level 1,Level 1
+4.2.3,Ensure all logfiles have appropriate permissions and ownership,Level 1,Level 1
+4.3,Ensure logrotate is configured,Level 1,Level 1
+5.1.1,Ensure cron daemon is enabled,Level 1,Level 1
+5.1.2,Ensure permissions on /etc/crontab are configured,Level 1,Level 1
+5.1.3,Ensure permissions on /etc/cron.hourly are configured,Level 1,Level 1
+5.1.4,Ensure permissions on /etc/cron.daily are configured,Level 1,Level 1
+5.1.5,Ensure permissions on /etc/cron.weekly are configured,Level 1,Level 1
+5.1.6,Ensure permissions on /etc/cron.monthly are configured,Level 1,Level 1
+5.1.7,Ensure permissions on /etc/cron.d are configured,Level 1,Level 1
+5.1.8,Ensure cron is restricted to authorized users,Level 1,Level 1
+5.1.9,Ensure at is restricted to authorized users,Level 1,Level 1
+5.2.1,Ensure permissions on /etc/ssh/sshd_config are configured,Level 1,Level 1
+5.2.2,Ensure permissions on SSH private host key files are configured,Level 1,Level 1
+5.2.3,Ensure permissions on SSH public host key files are configured,Level 1,Level 1
+5.2.4,Ensure SSH access is limited,Level 1,Level 1
+5.2.5,Ensure SSH LogLevel is appropriate,Level 1,Level 1
+5.2.6,Ensure SSH PAM is enabled,Level 1,Level 1
+5.2.7,Ensure SSH root login is disabled,Level 1,Level 1
+5.2.8,Ensure SSH HostbasedAuthentication is disabled,Level 1,Level 1
+5.2.9,Ensure SSH PermitEmptyPasswords is disabled,Level 1,Level 1
+5.2.10,Ensure SSH PermitUserEnvironment is disabled,Level 1,Level 1
+5.2.11,Ensure SSH IgnoreRhosts is enabled,Level 1,Level 1
+5.2.12,Ensure SSH X11 forwarding is disabled,Level 2,Level 1
+5.2.13,Ensure SSH AllowTcpForwarding is disabled,Level 2,Level 2
+5.2.14,Ensure system-wide crypto policy is not over-ridden,Level 1,Level 1
+5.2.15,Ensure SSH warning banner is configured,Level 1,Level 1
+5.2.16,Ensure SSH MaxAuthTries is set to 4 or less,Level 1,Level 1
+5.2.17,Ensure SSH MaxStartups is configured,Level 1,Level 1
+5.2.18,Ensure SSH MaxSessions is set to 10 or less,Level 1,Level 1
+5.2.19,Ensure SSH LoginGraceTime is set to one minute or less,Level 1,Level 1
+5.2.20,Ensure SSH Idle Timeout Interval is configured,Level 1,Level 1
+5.3.1,Ensure sudo is installed,Level 1,Level 1
+5.3.2,Ensure sudo commands use pty,Level 1,Level 1
+5.3.3,Ensure sudo log file exists,Level 1,Level 1
+5.3.4,Ensure users must provide password for escalation,Level 2,Level 2
+5.3.5,Ensure re-authentication for privilege escalation is not disabled globally,Level 1,Level 1
+5.3.6,Ensure sudo authentication timeout is configured correctly,Level 1,Level 1
+5.3.7,Ensure access to the su command is restricted,Level 1,Level 1
+5.4.1,Ensure custom authselect profile is used,Level 1,Level 1
+5.4.2,Ensure authselect includes with-faillock,Level 1,Level 1
+5.5.1,Ensure password creation requirements are configured,Level 1,Level 1
+5.5.2,Ensure lockout for failed password attempts is configured,Level 1,Level 1
+5.5.3,Ensure password reuse is limited,Level 1,Level 1
+5.5.4,Ensure password hashing algorithm is SHA-512 or yescrypt,Level 1,Level 1
+5.6.1.1,Ensure password expiration is 365 days or less,Level 1,Level 1
+5.6.1.2,Ensure minimum days between password changes is configured,Level 1,Level 1
+5.6.1.3,Ensure password expiration warning days is 7 or more,Level 1,Level 1
+5.6.1.4,Ensure inactive password lock is 30 days or less,Level 1,Level 1
+5.6.1.5,Ensure all users last password change date is in the past,Level 1,Level 1
+5.6.2,Ensure system accounts are secured,Level 1,Level 1
+5.6.3,Ensure default user shell timeout is 900 seconds or less,Level 1,Level 1
+5.6.4,Ensure default group for the root account is GID 0,Level 1,Level 1
+5.6.5,Ensure default user umask is 027 or more restrictive,Level 1,Level 1
+5.6.6,Ensure root password is set,Level 1,Level 1
+6.1.1,Ensure permissions on /etc/passwd are configured,Level 1,Level 1
+6.1.2,Ensure permissions on /etc/passwd- are configured,Level 1,Level 1
+6.1.3,Ensure permissions on /etc/group are configured,Level 1,Level 1
+6.1.4,Ensure permissions on /etc/group- are configured,Level 1,Level 1
+6.1.5,Ensure permissions on /etc/shadow are configured,Level 1,Level 1
+6.1.6,Ensure permissions on /etc/shadow- are configured,Level 1,Level 1
+6.1.7,Ensure permissions on /etc/gshadow are configured,Level 1,Level 1
+6.1.8,Ensure permissions on /etc/gshadow- are configured,Level 1,Level 1
+6.1.9,Ensure no world writable files exist,Level 1,Level 1
+6.1.10,Ensure no unowned files or directories exist,Level 1,Level 1
+6.1.11,Ensure no ungrouped files or directories exist,Level 1,Level 1
+6.1.12,Ensure sticky bit is set on all world-writable directories,Level 1,Level 1
+6.1.13,Audit SUID executables,Level 1,Level 1
+6.1.14,Audit SGID executables,Level 1,Level 1
+6.1.15,Audit system file permissions,Level 2,Level 2
+6.2.1,Ensure accounts in /etc/passwd use shadowed passwords,Level 1,Level 1
+6.2.2,Ensure /etc/shadow password fields are not empty,Level 1,Level 1
+6.2.3,Ensure all groups in /etc/passwd exist in /etc/group,Level 1,Level 1
+6.2.4,Ensure no duplicate UIDs exist,Level 1,Level 1
+6.2.5,Ensure no duplicate GIDs exist,Level 1,Level 1
+6.2.6,Ensure no duplicate user names exist,Level 1,Level 1
+6.2.7,Ensure no duplicate group names exist,Level 1,Level 1
+6.2.8,Ensure root PATH Integrity,Level 1,Level 1
+6.2.9,Ensure root is the only UID 0 account,Level 1,Level 1
+6.2.10,Ensure local interactive user home directories exist,Level 1,Level 1
+6.2.11,Ensure local interactive users own their home directories,Level 1,Level 1
+6.2.12,Ensure local interactive user home directories are mode 750 or more restrictive,Level 1,Level 1
+6.2.13,Ensure no local interactive user has .netrc files,Level 1,Level 1
+6.2.14,Ensure no local interactive user has .forward files,Level 1,Level 1
+6.2.15,Ensure no local interactive user has .rhosts files,Level 1,Level 1
+6.2.16,Ensure local interactive user dot files are not group or world writable,Level 1,Level 1

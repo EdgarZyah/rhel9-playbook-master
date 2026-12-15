@@ -1,0 +1,559 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Scanning
+
+### Section 2 - Services
+
+##### Rule 2.1.1 - TBD
+##### Rule 2.1.2 - TBD
+
+##### Rule 2.2.1 - TBD
+  - name: SCAN | 2.2.1 | Ensure xorg-x11-server-common is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.1 | Ensure xorg-x11-server-common is Not Installed
+      shell: rpm -q xorg-x11-server-common
+      register: rule_2_2_1
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_1_result: true
+      when: rule_2_2_1.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.1':rule_2_2_1_result|default(false)}) }}"
+    when: rhel9_rule_2_2_1
+    ignore_errors: yes
+    tags:
+      - rule_2.2.1
+      - xorg
+      - level1
+      - scan
+
+##### Rule 2.2.2 - TBD
+  - name: SCAN | 2.2.2 | Ensure Avahi Server is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.2 | Ensure Avahi Server is Not Installed
+      shell: systemctl is-enabled avahi-daemon
+      register: rule_2_2_2_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.2 | Ensure Avahi Server is Not Installed
+      shell: systemctl is-active avahi-daemon
+      register: rule_2_2_2_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_2_result: true
+      when: rule_2_2_2_a.rc != 0 and rule_2_2_2_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.2':rule_2_2_2_result|default(false)}) }}"
+    when: rhel9_rule_2_2_2
+    ignore_errors: yes
+    tags:
+      - rule_2.2.2
+      - avahi
+      - level1
+      - scan
+
+##### Rule 2.2.3 - TBD
+  - name: SCAN | 2.2.3 | Ensure CUPS is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.3 | Ensure CUPS is Not Installed
+      shell: systemctl is-enabled cups
+      register: rule_2_2_3_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.3 | Ensure CUPS is Not Installed
+      shell: systemctl is-active cups
+      register: rule_2_2_3_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_3_result: true
+      when: rule_2_2_3_a.rc != 0 and rule_2_2_3_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.3':rule_2_2_3_result|default(false)}) }}"
+    when: rhel9_rule_2_2_3
+    ignore_errors: yes
+    tags:
+      - rule_2.2.3
+      - cups
+      - level1
+      - scan
+
+##### Rule 2.2.4
+  - name: SCAN | 2.2.4 | Ensure DHCP Server is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.4 | Ensure DHCP Server is Not Installed
+      shell: systemctl is-enabled dhcpd
+      register: rule_2_2_4_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.4 | Ensure DHCP Server is Not Installed
+      shell: systemctl is-active dhcpd
+      register: rule_2_2_4_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_4_result: true
+      when: rule_2_2_4_a.rc != 0 and rule_2_2_4_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.4':rule_2_2_4_result|default(false)}) }}"
+    when: rhel9_rule_2_2_4
+    ignore_errors: yes
+    tags:
+      - rule_2.2.4
+      - dhcp
+      - level1
+      - scan
+
+##### Rule 2.2.5
+  - name: SCAN | 2.2.5 | DNS Server is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.5 | DNS Server is Not Installed
+      shell: systemctl is-enabled named
+      register: rule_2_2_5_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.5 | DNS Server is Not Installed
+      shell: systemctl is-active named
+      register: rule_2_2_5_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_5_result: true
+      when: rule_2_2_5_a.rc != 0 and rule_2_2_5_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.5':rule_2_2_5_result|default(false)}) }}"
+    when: rhel9_rule_2_2_5
+    ignore_errors: yes
+    tags:
+      - rule_2.2.5
+      - dns
+      - level1
+      - scan
+
+##### Rule 2.2.6
+  - name: SCAN | 2.2.6 | Ensure VSFTP Server is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.6 | Ensure VSFTP Server is Not Installed
+      shell: systemctl is-enabled vsftpd
+      register: rule_2_2_6_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.6 | Ensure VSFTP Server is Not Installed
+      shell: systemctl is-active vsftpd
+      register: rule_2_2_6_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_6_result: true
+      when: rule_2_2_6_a.rc != 0 and rule_2_2_6_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.6':rule_2_2_6_result|default(false)}) }}"
+    when: rhel9_rule_2_2_6
+    ignore_errors: yes
+    tags:
+      - rule_2.2.6
+      - ftp
+      - level1
+      - scan
+
+##### Rule 2.2.7 - TBD
+  - name: SCAN | 2.2.7 | Ensure TFTP Server is not installed (Automated)
+    block:   
+    - name: SCAN | 2.2.7 | Ensure TFTP Server is Not Installed
+      shell: systemctl is-enabled tftp
+      register: rule_2_2_7_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.7 | Ensure TFTP Server is Not Installed
+      shell: systemctl is-active tftp
+      register: rule_2_2_7_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_7_result: true
+      when: rule_2_2_7_a.rc != 0 and rule_2_2_7_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.7':rule_2_2_7_result|default(false)}) }}"
+    when: rhel9_rule_2_2_7
+    ignore_errors: yes
+    tags:
+      - rule_2.2.7
+      - tftp
+      - level1
+      - scan
+
+##### Rule 2.2.8 - TBD
+  - name: SCAN | 2.2.8 | Ensure a web server is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.8 |A| Ensure a Web Server (HTTPD) is Not Installed
+      shell: systemctl is-enabled httpd
+      register: rule_2_2_8_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.8 |B| Ensure a Web Server (HTTPD) is Not Installed
+      shell: systemctl is-active httpd
+      register: rule_2_2_8_b
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.8 |C| Ensure a Web Server (Nginx) is Not Installed
+      shell: systemctl is-enabled nginx
+      register: rule_2_2_8_c
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.8 |D| Ensure a Web Server (Nginx) is Not Installed
+      shell: systemctl is-active nginx
+      register: rule_2_2_8_d
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_8_result: true
+      when: (rule_2_2_8_a.rc != 0 and rule_2_2_8_b.rc != 0) and (rule_2_2_8_c.rc != 0 and rule_2_2_8_d.rc != 0)
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.8':rule_2_2_8_result|default(false)}) }}"
+    when: rhel9_rule_2_2_8
+    ignore_errors: yes
+    tags:
+      - rule_2.2.8
+      - httpd
+      - nginx
+      - webserver
+      - level1
+      - scan
+
+##### Rule 2.2.9
+  - name: SCAN | 2.2.9 | Ensure IMAP and POP3 server is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.9 | Ensure IMAP and POP3 Server (Dovecot) is Not Installed
+      shell: systemctl is-enabled dovecot
+      register: rule_2_2_9_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.9 | Ensure IMAP and POP3 Server (Dovecot) is Not Installed
+      shell: systemctl is-active dovecot
+      register: rule_2_2_9_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_9_result: true
+      when: rule_2_2_9_a.rc != 0 and rule_2_2_9_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.9':rule_2_2_9_result|default(false)}) }}"
+    when: rhel9_rule_2_2_9
+    ignore_errors: yes
+    tags:
+      - rule_2.2.9
+      - imap
+      - pop3
+      - level1
+      - scan
+
+##### Rule 2.2.10
+  - name: SCAN | 2.2.10 | Ensure Samba is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.10 | Ensure Samba is Not Installed
+      shell: systemctl is-enabled smb
+      register: rule_2_2_10_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.10 | Ensure Samba is Not Installed
+      shell: systemctl is-active smb
+      register: rule_2_2_10_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_10_result: true
+      when: rule_2_2_10_a.rc != 0 and rule_2_2_10_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.10':rule_2_2_10_result|default(false)}) }}"
+    when: rhel9_rule_2_2_10
+    ignore_errors: yes
+    tags:
+      - rule_2.2.10
+      - samba
+      - level1
+      - scan
+
+##### Rule 2.2.11
+  - name: SCAN | 2.2.11 | Ensure HTTP Proxy Server is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.11 | Ensure HTTP Proxy Server is Not Installed
+      shell: systemctl is-enabled squid
+      register: rule_2_2_11_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.11 | Ensure HTTP Proxy Server is Not Installed
+      shell: systemctl is-active squid
+      register: rule_2_2_11_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_11_result: true
+      when: rule_2_2_11_a.rc != 0 and rule_2_2_11_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.11':rule_2_2_11_result|default(false)}) }}"
+    when: rhel9_rule_2_2_11
+    ignore_errors: yes
+    tags:
+      - rule_2.2.11
+      - squid
+      - level1
+      - scan
+
+##### Rule 2.2.12 - TBD
+  - name: SCAN | 2.2.12 | Ensure net-snmp is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.12 | Ensure net-snmp is Not Installed
+      shell: systemctl is-enabled snmpd
+      register: rule_2_2_12_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.12 | Ensure net-snmp is Not Installed
+      shell: systemctl is-active snmpd
+      register: rule_2_2_12_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_12_result: true
+      when: rule_2_2_12_a.rc != 0 and rule_2_2_12_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.12':rule_2_2_12_result|default(false)}) }}"
+    when: rhel9_rule_2_2_12
+    ignore_errors: yes
+    tags:
+      - rule_2.2.12
+      - snmp
+      - level1
+      - scan
+
+##### Rule 2.2.13 - TBD
+  # - name: SCAN | 2.2.13 | Ensure telnet-server is not installed (Automated)
+  #   block:
+  #   - name: SCAN | 2.2.13 | Ensure telnet-server is Not Installed
+  #     shell: rpm -q telnet-server
+  #     register: rule_2_2_13
+  #     ignore_errors: yes
+
+  #   - set_fact: 
+  #       rule_2_2_13_result: true
+  #     when: rule_2_2_13.rc != 0
+  #   - set_fact:
+  #       all_results: "{{ all_results|combine({'2.2.13':rule_2_2_13_result|default(false)}) }}"
+  #   when: rhel9_rule_2_2_13
+  #   ignore_errors: yes
+  #   tags:
+  #     - rule_2.2.13
+  #     - telnet
+  #     - level1
+  #     - scan
+
+##### Rule 2.2.14 - TBD
+  - name: SCAN | 2.2.14 | Ensure dnsmasq is not installed (Automated)
+    block:
+    - name: SCAN | 2.2.14 | Ensure dnsmasq is Not Installed
+      shell: systemctl is-enabled dnsmasq
+      register: rule_2_2_14_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.14 | Ensure dnsmasq is Not Installed
+      shell: systemctl is-active dnsmasq
+      register: rule_2_2_14_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_14_result: true
+      when: rule_2_2_14_a.rc != 0 and rule_2_2_14_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.14':rule_2_2_14_result|default(false)}) }}"
+    when: rhel9_rule_2_2_14
+    ignore_errors: yes
+    tags:
+      - rule_2.2.14
+      - dns
+      - level1
+      - scan
+
+##### Rule 2.2.15
+  - name: SCAN | 2.2.15 | Ensure mail transfer agent is configured for local-only mode (Automated)
+    block:
+    - name: SCAN | 2.2.15 | Ensure Mail Transfer Agent (MTA) is Configured for Local-only Mode
+      shell: ss -lntu | grep -E ':25\s' | grep -E -v '\s(127.0.0.1|\[?::1\]?):25\s'
+      register: rule_2_2_15
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_15_result: true
+      when: rule_2_2_15.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.15':rule_2_2_15_result|default(false)}) }}"
+    when: rhel9_rule_2_2_15
+    ignore_errors: yes
+    tags:
+      - rule_2.2.15
+      - postfix
+      - level1
+      - scan
+
+##### Rule 2.2.16 - TBD
+  - name: SCAN | 2.2.16 | Ensure nfs-utils is not installed or the nfs-server service is masked (Automated)
+    block:
+    - name: SCAN | 2.2.16 |A| Ensure nfs-utils is Not Installed or the nfs-server Service is Masked
+      shell: rpm -q nfs-utils
+      register: rule_2_2_16_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.16 |B| Ensure nfs-utils is Not Installed or the nfs-server Service is Masked
+      shell: systemctl is-active nfs-server
+      register: rule_2_2_16_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_16_result: true
+      when: rule_2_2_16_a.rc != 0 or rule_2_2_16_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.16':rule_2_2_16_result|default(false)}) }}"
+    when: rhel9_rule_2_2_16
+    ignore_errors: yes
+    tags:
+      - rule_2.2.16
+      - nfs
+      - level1
+      - scan
+
+##### Rule 2.2.17 - TBD
+  - name: SCAN | 2.2.17 | Ensure rpcbind is not installed or the rpcbind services are masked (Automated)
+    block:
+    - name: SCAN | 2.2.17 |A| Ensure rpcbind is Not Installed or the rpcbind Services are Masked
+      shell: rpm -q rpcbind
+      register: rule_2_2_17_a
+      ignore_errors: yes
+
+    - name: SCAN | 2.2.17 |B| Ensure rpcbind is Not Installed or the rpcbind Services are Masked
+      shell: systemctl is-active rpcbind
+      register: rule_2_2_17_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_17_result: true
+      when: rule_2_2_17_a.rc != 0 or rule_2_2_17_b.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.17':rule_2_2_17_result|default(false)}) }}"
+    when: rhel9_rule_2_2_17
+    ignore_errors: yes
+    tags:
+      - rule_2.2.17
+      - rpc
+      - level1
+      - scan
+
+##### Rule 2.2.18
+  - name: SCAN | 2.2.18 | Ensure rsync-daemon is not installed or the rsyncd service is masked (Automated)
+    block:
+    - name: SCAN | 2.2.18 | Ensure rsyncd Service is Masked
+      shell: systemctl is-enabled rsyncd
+      register: rule_2_2_18
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_2_18_result: true
+      when: rule_2_2_18.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.2.18':rule_2_2_18_result|default(false)}) }}"
+    when: rhel9_rule_2_2_18
+    ignore_errors: yes
+    tags:
+      - rule_2.2.18
+      - rsyncd
+      - level1
+      - scan
+
+##### Rule 2.3.1
+  - name: SCAN | 2.3.1 | Ensure telnet client is not installed (Automated)
+    block:
+    - name: SCAN | 2.3.1 | Ensure Telnet Client is Not Installed
+      shell: rpm -q telnet
+      register: rule_2_3_1
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_3_1_result: true
+      when: rule_2_3_1.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.3.1':rule_2_3_1_result|default(false)}) }}"
+    when: rhel9_rule_2_3_1
+    ignore_errors: yes
+    tags:
+      - rule_2.3.1
+      - telnet
+      - level1
+      - scan
+
+##### Rule 2.3.2 - TBD
+  - name: SCAN | 2.3.2 | Ensure LDAP client is not installed (Automated)
+    block:
+    - name: SCAN | 2.3.2 | Ensure LDAP client is Not Installed
+      shell: rpm -q openldap-clients
+      register: rule_2_3_2
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_3_2_result: true
+      when: rule_2_3_2.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.3.2':rule_2_3_2_result|default(false)}) }}"
+    when: rhel9_rule_2_3_2
+    ignore_errors: yes
+    tags:
+      - rule_2.3.2
+      - ldap
+      - level1
+      - scan
+
+##### Rule 2.3.3 - TBD
+  - name: SCAN | 2.3.3 | Ensure TFTP client is not installed (Automated)
+    block:
+    - name: SCAN | 2.3.3 | Ensure TFTP client is Not Installed
+      shell: rpm -q tftp
+      register: rule_2_3_3
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_3_3_result: true
+      when: rule_2_3_3.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.3.3':rule_2_3_3_result|default(false)}) }}"
+    when: rhel9_rule_2_3_3
+    ignore_errors: yes
+    tags:
+      - rule_2.3.3
+      - tftp
+      - level1
+      - scan
+
+##### Rule 2.3.4 - TBD
+  - name: SCAN | 2.3.4 | Ensure FTP client is not installed (Automated)
+    block:
+    - name: SCAN | 2.3.4 | Ensure FTP client is Not Installed
+      shell: rpm -q ftp
+      register: rule_2_3_4
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_2_3_4_result: true
+      when: rule_2_3_4.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'2.3.4':rule_2_3_4_result|default(false)}) }}"
+    when: rhel9_rule_2_3_4
+    ignore_errors: yes
+    tags:
+      - rule_2.3.4
+      - ftp
+      - level1
+      - scan
+
+##### Rule 2.4 - Manual
+
+#********* END *********#

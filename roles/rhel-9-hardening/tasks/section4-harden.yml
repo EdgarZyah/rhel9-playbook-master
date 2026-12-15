@@ -1,0 +1,986 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to securtiy hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Hardening
+
+### Section 4 - Logging and Auditing
+
+### Gathering system architecture
+  # Related rules: 4.1.3, 4.1.5, 4.1.13
+  - name: Section 4 | Identify the System Architecture
+    block:
+    - name: Section 4 | System Architecture 64-bit
+      set_fact:
+        system_arch: 64
+      when: ansible_architecture == "x86_64"
+
+    - name: Section 4 | System Architecture 32-bit
+      set_fact:
+        system_arch: 32
+      when: ansible_architecture == "i686" or ansible_architecture == "i386"
+    tags:
+      - rule_4.1.3.5
+      - events
+      - level2
+      - harden
+
+### Gathering service facts
+  # related rules: 4.1.1.4, 4.2.1.2
+  - name: Section 4 | Ansible Service Facts
+    block:
+    - name: Section 4 | Gathering All Services Data
+      service_facts:
+      ignore_errors: yes
+    - set_fact:
+        all_services: "{{ ansible_facts.services }}"
+      ignore_errors: yes
+    tags:
+      - rule_4.1.1.4
+      - rule_4.2.1.2
+      - auditd
+      - rsyslog
+      - level1
+      - level2
+      - harden
+
+##### Rule 4.1.1.1 TBD
+
+##### Rule 4.1.1.2
+  - name: 4.1.1.2 | HARDEN | Ensure auditing for processes that start prior to auditd is enabled (Automated)
+    block:
+    - name: 4.1.1.2 | HARDEN | Before Harden
+      block:
+      - name: 4.1.1.2 | HARDEN | Ensure Auditing for Processes that Start Prior to auditd is Enabled
+        slurp:
+          src: /etc/default/grub
+        ignore_errors: yes
+        register: grub_file_4_1_1_2
+
+      - name: 4.1.1.2 | HARDEN | Ensure Auditing for Processes that Start Prior to auditd is Enabled
+        shell: grubby --info=ALL | grep -Po '\baudit=.\b' | head -1
+        register: kernel_args_4_1_1_2
+        ignore_errors: yes
+      
+      - name: 4.1.1.2 | HARDEN | Storing JSON Data
+        set_fact:
+          before_4_1_1_2: "{{ before_4_1_1_2|default([]) + [item] }}"
+        loop:
+          - "{{ grub_file_4_1_1_2 }}"
+          - "{{ kernel_args_4_1_1_2 }}"
+    
+    - name: 4.1.1.2 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 4.1.1.2 | HARDEN | Ensure Auditing for Processes that Start Prior to auditd is Enabled - Modify
+        shell: grubby --update-kernel ALL --args 'audit=1'
+        register: harden_4_1_1_2
+        ignore_errors: yes
+        when: kernel_args_4_1_1_2.stdout != "audit=1"
+
+    - name: 4.1.1.2 - Setup Result Variable
+      set_fact:
+        result_4_1_1_2: "{{ result_4_1_1_2|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_1_1_2 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.1.2':{'result':result_4_1_1_2|default({}),'audits':before_4_1_1_2|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_4_1_1_2
+    tags:
+      - rule_4.1.1.2
+      - audit
+      - level2
+      - harden
+
+##### Rule 4.1.1.3
+  - name: 4.1.1.3 | HARDEN | Ensure audit_backlog_limit is sufficient (Automated)
+    block:
+    - name: 4.1.1.3 | HARDEN | Before Harden
+      block:
+      - name: 4.1.1.3 | HARDEN | Ensure audit_backlog_limit is Sufficient
+        slurp:
+          src: /etc/default/grub
+        ignore_errors: yes
+        register: grub_file_4_1_1_3
+
+      - name: 4.1.1.3 | HARDEN | Ensure audit_backlog_limit is Sufficient
+        shell: grubby --info=ALL | grep -Po '\baudit_backlog_limit=\d+\b' | head -1 | cut -d '=' -f2
+        register: kernel_args_4_1_1_3
+        ignore_errors: yes
+      
+      - name: 4.1.1.3 | HARDEN | Storing JSON Data
+        set_fact:
+          before_4_1_1_3: "{{ before_4_1_1_3|default([]) + [item] }}"
+        loop:
+          - "{{ grub_file_4_1_1_3 }}"
+          - "{{ kernel_args_4_1_1_3 }}"
+    
+    - name: 4.1.1.3 | HARDEN | Start Hardening Proccess
+      block:
+      - name: 4.1.1.3 | HARDEN | Ensure audit_backlog_limit is Sufficient - Modify
+        shell: grubby --update-kernel ALL --args 'audit_backlog_limit=8192'
+        register: harden_4_1_1_3
+        ignore_errors: yes
+        when: kernel_args_4_1_1_3.stdout|int < 8192
+
+    - name: 4.1.1.3 - Setup Result Variable
+      set_fact:
+        result_4_1_1_3: "{{ result_4_1_1_3|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_1_1_3 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.1.3':{'result':result_4_1_1_3|default({}),'audits':before_4_1_1_3|default({})}}) }}"
+      ignore_errors: yes
+    when: rhel9_rule_4_1_1_3
+    tags:
+      - rule_4.1.1.3
+      - audit
+      - level2
+      - harden
+
+##### Rule 4.1.1.4
+  - name: 4.1.1.4 | HARDEN | Ensure auditd service is enabled (Automated)
+    block:
+    - name: 4.1.1.4 | Ensure auditd Service is Enabled - Before
+      set_fact:
+        before_4_1_1_4: "{{ all_services['auditd.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 4.1.1.4 | HARDEN | Ensure auditd Service is Enabled - Modify
+      service:
+        name: auditd
+        state: started
+        enabled: yes
+      register: harden_4_1_1_4
+      ignore_errors: yes
+      when: (before_4_1_1_4.status != "enabled" or before_4_1_1_4.state != "running") and before_4_1_1_4.name != "none"
+
+    - name: 4.1.1.4 - Setup Result Variable
+      set_fact:
+        result_4_1_1_4: "{{ result_4_1_1_4|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_1_1_4 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.1.4':{'result':result_4_1_1_4|default({}),'audits':before_4_1_1_4|default({})}}) }}"
+    when: rhel9_rule_4_1_1_4
+    tags:
+      - rule_4.1.1.4
+      - auditd
+      - level2
+      - harden
+
+##### Rule 4.1.2.1
+  # The size (MB) is according to customers's policy
+  - name: 4.1.2.1 | HARDEN | Ensure audit log storage size is configured
+    block:
+    - name: 4.1.2.1 | HARDEN | Before Harden
+      block:
+      - name: 4.1.2.1 | HARDEN | Ensure audit Log Storage Size is Configured - Before
+        slurp:
+          src: /etc/audit/auditd.conf
+        ignore_errors: yes
+        register: auditd_file_4_1_2_1
+
+      - name: 4.1.2.1 | HARDEN | Max Log File Configuration Value - Before
+        shell: grep -w '^\s*max_log_file' /etc/audit/auditd.conf | awk '{print $3}'
+        register: maxlog_value_4_1_2_1
+        ignore_errors: yes
+
+      - name: 4.1.2.1 | HARDEN | Max Log File Configuration Line - Before
+        shell: grep -w '^\s*max_log_file' /etc/audit/auditd.conf
+        register: maxlog_line_4_1_2_1
+        ignore_errors: yes
+
+      - name: 4.1.2.1 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_1_2_1: "{{ before_4_1_2_1|default([]) + [item] }}"
+        loop:
+          - "{{ auditd_file_4_1_2_1 }}"
+          - "{{ maxlog_value_4_1_2_1.stdout }}"
+          - "{{ maxlog_line_4_1_2_1.stdout }}"
+
+    - name: 4.1.2.1 | HARDEN | Start Hardenning
+      block:
+      - name: 4.1.2.1 | HARDEN | Ensure audit Log Storage Size is Configured - Modify
+        ini_file:
+          path: /etc/audit/auditd.conf
+          section: null
+          option: max_log_file
+          value: '{{ log_storage_size }}'
+        diff: yes
+        register: result_4_1_2_1_maxlog
+        ignore_errors: yes
+        when: (maxlog_value_4_1_2_1.stdout|int != log_storage_size|int) and auditd_file_4_1_2_1.failed == false
+
+    - name: 4.1.2.1 - Setup Result Variable
+      set_fact:
+        result_4_1_2_1: "{{ result_4_1_2_1|default([]) + [item] }}"
+      loop:
+        - "{{ result_4_1_2_1_maxlog }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.2.1':{'result':result_4_1_2_1|default({}),'audits':before_4_1_2_1|default({})}}) }}"
+    when: rhel9_rule_4_1_2_1
+    tags:
+      - rule_4.1.2.1
+      - audit
+      - level2
+      - harden
+
+##### Rule 4.1.2.2
+  - name: 4.1.2.2 | HARDEN | Ensure audit logs are not automatically deleted
+    block:
+    - name: 4.1.2.2 | HARDEN | Before Harden
+      block:
+      - name: 4.1.2.2 | HARDEN | Ensure audit Logs are Not Automatically Deleted - Before
+        slurp:
+          src: /etc/audit/auditd.conf
+        ignore_errors: yes
+        register: auditd_file_4_1_2_2
+
+      - name: 4.1.2.2 | HARDEN | Max Log File Action Configuration Value - Before
+        shell: grep '^\s*max_log_file_action' /etc/audit/auditd.conf | awk '{print $3}'
+        register: maxlog_value_4_1_2_2
+        ignore_errors: yes
+
+      - name: 4.1.2.2 | HARDEN | Max Log File Action Configuration Line - Before
+        shell: grep '^\s*max_log_file_action' /etc/audit/auditd.conf
+        register: maxlog_line_4_1_2_2
+        ignore_errors: yes
+
+      - name: 4.1.2.2 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_1_2_2: "{{ before_4_1_2_2|default([]) + [item] }}"
+        loop:
+          - "{{ auditd_file_4_1_2_2 }}"
+          - "{{ maxlog_value_4_1_2_2.stdout }}"
+          - "{{ maxlog_line_4_1_2_2.stdout }}"
+
+    - name: 4.1.2.2 | HARDEN | Start Hardenning
+      block:
+      - name: 4.1.2.2 | HARDEN | Ensure audit Log Storage Size is Configured - Modify
+        ini_file:
+          path: /etc/audit/auditd.conf
+          section: null
+          option: max_log_file_action
+          value: keep_logs
+        diff: yes
+        register: result_4_1_2_2_maxlog
+        ignore_errors: yes
+        when: (maxlog_value_4_1_2_2.stdout != "keep_logs") and auditd_file_4_1_2_2.failed == false
+
+    - name: 4.1.2.2 - Setup Result Variable
+      set_fact:
+        result_4_1_2_2: "{{ result_4_1_2_2|default([]) + [item] }}"
+      loop:
+        - "{{ result_4_1_2_2_maxlog }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.2.2':{'result':result_4_1_2_2|default({}),'audits':before_4_1_2_2|default({})}}) }}"
+    when: rhel9_rule_4_1_2_2
+    tags:
+      - rule_4.1.2.2
+      - audit
+      - level2
+      - harden
+
+##### Rule 4.1.3.1
+  - name: 4.1.3.1 | HARDEN | Ensure changes to system administration scope (sudoers) is collected
+    block:
+    - name: 4.1.3.1 | HARDEN | Before Harden
+      block:
+      - name: 4.1.3.1 | HARDEN | Backup Scope Rules Files - Before
+        slurp:
+          src: /etc/audit/rules.d/50-scope.rules
+        ignore_errors: yes
+        register: auditrules_file_4_1_3_1
+
+      - name: 4.1.3.1 | HARDEN | Scope Rules Lines - Before
+        shell: grep -ih 'scope' /etc/audit/rules.d/*.rules | grep -i '\-w /etc/sudoers'
+        register: scope_lines_4_1_3_1
+        ignore_errors: yes
+
+      - name: 4.1.3.1 | HARDEN | Scope Rules Active - Before
+        shell: auditctl -l | grep 'scope' | grep -i '\-w /etc/sudoers'
+        register: scope_active_4_1_3_1
+        ignore_errors: yes
+
+      - name: 4.1.3.1 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_1_3_1: "{{ before_4_1_3_1|default([]) + [item] }}"
+        loop:
+          - "{{ auditrules_file_4_1_3_1 }}"
+          - "{{ scope_lines_4_1_3_1 }}"
+          - "{{ scope_active_4_1_3_1 }}"
+
+    - name: 4.1.3.1 | HARDEN | Start Hardenning
+      block:
+      - name: 4.1.3.1 | HARDEN |A| Ensure Changes to System Administration Scope (sudoers) is Collected - Modify
+        lineinfile:
+          path: /etc/audit/rules.d/50-scope.rules
+          regexp: "{{ item.regexp }}"
+          line: "{{ item.line }}"
+          create: yes
+        with_items:
+          - { regexp: '^-w /etc/sudoers -p wa -k scope', line: '-w /etc/sudoers -p wa -k scope' }
+          - { regexp: '^-w /etc/sudoers.d -p wa -k scope', line: '-w /etc/sudoers.d -p wa -k scope' }
+        diff: yes
+        register: harden_4_1_3_1_a
+        ignore_errors: yes
+        when: scope_lines_4_1_3_1.rc != 0 and auditrules_file_4_1_3_1.failed == true
+
+      - name: 4.1.3.1 | HARDEN |B| Ensure Changes to System Administration Scope (sudoers) is Collected - Modify
+        shell: augenrules --load
+        register: harden_4_1_3_1_b
+        ignore_errors: yes
+        when: scope_active_4_1_3_1.rc != 0 or harden_4_1_3_1_a.changed == true
+
+    - name: 4.1.3.1 - Setup Result Variable
+      set_fact:
+        result_4_1_3_1: "{{ result_4_1_3_1|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_1_3_1_a }}"
+        - "{{ harden_4_1_3_1_b }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.3.1':{'result':result_4_1_3_1|default({}),'audits':before_4_1_3_1|default({})}}) }}"
+    when: rhel9_rule_4_1_3_1
+    tags:
+      - rule_4.1.3.1
+      - events
+      - level2
+      - harden
+
+##### Rule 4.1.3.2
+##### Rule 4.1.3.3
+##### Rule 4.1.3.4
+
+##### Rule 4.1.3.5
+  - name: 4.1.3.5 | HARDEN | Ensure events that modify the system's network environment are collected
+    block:
+    - name: 4.1.3.5 | HARDEN | Before Harden
+      block:
+      - name: 4.1.3.5 | HARDEN | Backup System Local Env Rules Files - Before
+        slurp:
+          src: /etc/audit/rules.d/50-system_local.rules
+        ignore_errors: yes
+        register: auditrules_file_4_1_3_5
+
+      - name: 4.1.3.5 | HARDEN | System Local Environment Rules Lines - Before
+        shell: grep -ih 'system-locale' /etc/audit/rules.d/*.rules
+        register: locale_lines_4_1_3_5
+        ignore_errors: yes
+
+      - name: 4.1.3.5 | HARDEN | System Local Environment Rules Active - Before
+        shell: auditctl -l | grep 'system-locale'
+        register: locale_active_4_1_3_5
+        ignore_errors: yes
+
+      - name: 4.1.3.5 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_1_3_5: "{{ before_4_1_3_5|default([]) + [item] }}"
+        loop:
+          - "{{ auditrules_file_4_1_3_5 }}"
+          - "{{ locale_lines_4_1_3_5 }}"
+          - "{{ locale_active_4_1_3_5 }}"
+
+    - name: 4.1.3.5 | HARDEN | Start Hardenning
+      block:
+      ### 64-bit system
+      - name: 4.1.3.5 | HARDEN |A| Ensure Events that Modify the System's Network Environment are Collected - Modify
+        lineinfile:
+          path: /etc/audit/rules.d/50-system_local.rules
+          regexp: "{{ item.regexp }}"
+          line: "{{ item.line }}"
+          create: yes
+        with_items:
+          - { regexp: '^-a always,exit -F arch=b64 -S sethostname,setdomainname -k system-locale', line: '-a always,exit -F arch=b64 -S sethostname,setdomainname -k system-locale' }
+          - { regexp: '^-a always,exit -F arch=b32 -S sethostname,setdomainname -k system-locale', line: '-a always,exit -F arch=b32 -S sethostname,setdomainname -k system-locale' }
+          - { regexp: '^-w /etc/issue -p wa -k system-locale', line: '-w /etc/issue -p wa -k system-locale' }
+          - { regexp: '^-w /etc/issue.net -p wa -k system-locale', line: '-w /etc/issue.net -p wa -k system-locale' }
+          - { regexp: '^-w /etc/hosts -p wa -k system-locale', line: '-w /etc/hosts -p wa -k system-locale' }
+          - { regexp: '^-w /etc/sysconfig/network -p wa -k system-locale', line: '-w /etc/sysconfig/network -p wa -k system-locale' }
+          - { regexp: '^-w /etc/sysconfig/network-scripts/ -p wa -k system-locale', line: '-w /etc/sysconfig/network-scripts/ -p wa -k system-locale' }
+        diff: yes
+        register: harden_4_1_3_5_x64
+        ignore_errors: yes
+        when: (locale_lines_4_1_3_5.rc != 0 and auditrules_file_4_1_3_5.failed == true) and system_arch == 64
+
+      ### 32-bit system
+      - name: 4.1.3.5 | HARDEN |B| x86 | Ensure Events that Modify the System's Network Environment are Collected - Modify
+        lineinfile:
+          path: /etc/audit/rules.d/50-system_local.rules
+          regexp: "{{ item.regexp }}"
+          line: "{{ item.line }}"
+          create: yes
+        with_items:
+          - { regexp: '^-a always,exit -F arch=b32 -S sethostname,setdomainname -k system-locale', line: '-a always,exit -F arch=b32 -S sethostname,setdomainname -k system-locale' }
+          - { regexp: '^-w /etc/issue -p wa -k system-locale', line: '-w /etc/issue -p wa -k system-locale' }
+          - { regexp: '^-w /etc/issue.net -p wa -k system-locale', line: '-w /etc/issue.net -p wa -k system-locale' }
+          - { regexp: '^-w /etc/hosts -p wa -k system-locale', line: '-w /etc/hosts -p wa -k system-locale' }
+          - { regexp: '^-w /etc/sysconfig/network -p wa -k system-locale', line: '-w /etc/sysconfig/network -p wa -k system-locale' }
+          - { regexp: '^-w /etc/sysconfig/network-scripts/ -p wa -k system-locale', line: '-w /etc/sysconfig/network-scripts/ -p wa -k system-locale' }
+        diff: yes
+        register: harden_4_1_3_5_x86
+        ignore_errors: yes
+        when: (locale_lines_4_1_3_5.rc != 0 and auditrules_file_4_1_3_5.failed == true) and system_arch == 32
+
+      - name: 4.1.3.5 | HARDEN |C| Ensure Events that Modify the System's Network Environment are Collected - Modify
+        shell: augenrules --load
+        register: harden_4_1_3_5_c
+        ignore_errors: yes
+        when: locale_active_4_1_3_5.rc != 0 or harden_4_1_3_5_x64.changed == true or harden_4_1_3_5_x86.changed == true
+
+    - name: 4.1.3.5 - Setup Result Variable
+      set_fact:
+        result_4_1_3_5: "{{ result_4_1_3_5|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_1_3_5_x64 }}"
+        - "{{ harden_4_1_3_5_x86 }}"
+        - "{{ harden_4_1_3_5_c }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.3.5':{'result':result_4_1_3_5|default({}),'audits':before_4_1_3_5|default({})}}) }}"
+    when: rhel9_rule_4_1_3_5
+    tags:
+      - rule_4.1.3.5
+      - events
+      - level2
+      - harden
+
+##### Rule 4.1.3.6
+##### Rule 4.1.3.7
+
+##### Rule 4.1.3.8
+  - name: 4.1.3.8 | HARDEN | Ensure events that modify user/group information are collected
+    block:
+    - name: 4.1.3.8 | HARDEN | Before Harden
+      block:
+      - name: 4.1.3.8 | HARDEN | Backup User/Group Identity Rules Files - Before
+        slurp:
+          src: /etc/audit/rules.d/50-identity.rules
+        ignore_errors: yes
+        register: auditrules_file_4_1_3_8
+
+      - name: 4.1.3.8 | HARDEN | User/Group Identity Rules Lines - Before
+        shell: grep -ih 'identity' /etc/audit/rules.d/*.rules
+        register: identity_lines_4_1_3_8
+        ignore_errors: yes
+
+      - name: 4.1.3.8 | HARDEN | User/Group Identity Rules Active - Before
+        shell: auditctl -l | grep 'identity'
+        register: identity_active_4_1_3_8
+        ignore_errors: yes
+
+      - name: 4.1.3.8 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_1_3_8: "{{ before_4_1_3_8|default([]) + [item] }}"
+        loop:
+          - "{{ auditrules_file_4_1_3_8 }}"
+          - "{{ identity_lines_4_1_3_8 }}"
+          - "{{ identity_active_4_1_3_8 }}"
+
+    - name: 4.1.3.8 | HARDEN | Start Hardenning
+      block:
+      - name: 4.1.3.8 | HARDEN |A| Ensure Events that Modify user/group Information are Collected - Modify
+        lineinfile:
+          path: /etc/audit/rules.d/50-identity.rules
+          regexp: "{{ item.regexp }}"
+          line: "{{ item.line }}"
+          create: yes
+        with_items:
+          - { regexp: '^-w /etc/group -p wa -k identity', line: '-w /etc/group -p wa -k identity' }
+          - { regexp: '^-w /etc/passwd -p wa -k identity', line: '-w /etc/passwd -p wa -k identity' }
+          - { regexp: '^-w /etc/gshadow -p wa -k identity', line: '-w /etc/gshadow -p wa -k identity' }
+          - { regexp: '^-w /etc/shadow -p wa -k identity', line: '-w /etc/shadow -p wa -k identity' }
+          - { regexp: '^-w /etc/security/opasswd -p wa -k identity', line: '-w /etc/security/opasswd -p wa -k identity' }
+        diff: yes
+        register: harden_4_1_3_8_a
+        ignore_errors: yes
+        when: identity_lines_4_1_3_8.rc != 0 and auditrules_file_4_1_3_8.failed == true
+
+      - name: 4.1.3.8 | HARDEN |B| Ensure Events that Modify user/group Information are Collected - Modify
+        shell: augenrules --load
+        register: harden_4_1_3_8_b
+        ignore_errors: yes
+        when: identity_active_4_1_3_8.rc != 0 or harden_4_1_3_8_a.changed == true
+
+    - name: 4.1.3.8 - Setup Result Variable
+      set_fact:
+        result_4_1_3_8: "{{ result_4_1_3_8|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_1_3_8_a }}"
+        - "{{ harden_4_1_3_8_b }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.3.8':{'result':result_4_1_3_8|default({}),'audits':before_4_1_3_8|default({})}}) }}"
+    when: rhel9_rule_4_1_3_8
+    tags:
+      - rule_4.1.3.8
+      - events
+      - level2
+      - harden
+
+##### Rule 4.1.3.9
+##### Rule 4.1.3.10
+
+##### Rule 4.1.3.11
+  - name: 4.1.3.11 | HARDEN | Ensure session initiation information is collected
+    block:
+    - name: 4.1.3.11 | HARDEN | Before Harden
+      block:
+      - name: 4.1.3.11 | HARDEN | Backup Session Initiation Rules Files - Before
+        slurp:
+          src: /etc/audit/rules.d/50-session.rules
+        ignore_errors: yes
+        register: auditrules_file_4_1_3_11
+
+      - name: 4.1.3.11 | HARDEN | Session Initiation Rules Lines - Before
+        shell: grep -ih 'session' /etc/audit/rules.d/*.rules
+        register: session_lines_4_1_3_11
+        ignore_errors: yes
+
+      - name: 4.1.3.11 | HARDEN | Session Initiation Rules Active - Before
+        shell: auditctl -l | grep 'session'
+        register: session_active_4_1_3_11
+        ignore_errors: yes
+
+      - name: 4.1.3.11 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_1_3_11: "{{ before_4_1_3_11|default([]) + [item] }}"
+        loop:
+          - "{{ auditrules_file_4_1_3_11 }}"
+          - "{{ session_lines_4_1_3_11 }}"
+          - "{{ session_active_4_1_3_11 }}"
+
+    - name: 4.1.3.11 | HARDEN | Start Hardenning
+      block:
+      - name: 4.1.3.11 | HARDEN |A| Ensure Session Initiation Information is Collected - Modify
+        lineinfile:
+          path: /etc/audit/rules.d/50-session.rules
+          regexp: "{{ item.regexp }}"
+          line: "{{ item.line }}"
+          create: yes
+        with_items:
+          - { regexp: '^-w /var/run/utmp -p wa -k session', line: '-w /var/run/utmp -p wa -k session' }
+          - { regexp: '^-w /var/log/wtmp -p wa -k session', line: '-w /var/log/wtmp -p wa -k session' }
+          - { regexp: '^-w /var/log/btmp -p wa -k session', line: '-w /var/log/btmp -p wa -k session' }
+        diff: yes
+        register: harden_4_1_3_11_a
+        ignore_errors: yes
+        when: session_lines_4_1_3_11.rc != 0 and auditrules_file_4_1_3_11.failed == true
+
+      - name: 4.1.3.11 | HARDEN |B| Ensure Session Initiation Information is Collected - Modify
+        shell: augenrules --load
+        register: harden_4_1_3_11_b
+        ignore_errors: yes
+        when: session_active_4_1_3_11.rc != 0 or harden_4_1_3_11_a.changed == true
+
+    - name: 4.1.3.11 - Setup Result Variable
+      set_fact:
+        result_4_1_3_11: "{{ result_4_1_3_11|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_1_3_11_a }}"
+        - "{{ harden_4_1_3_11_b }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.3.11':{'result':result_4_1_3_11|default({}),'audits':before_4_1_3_11|default({})}}) }}"
+    when: rhel9_rule_4_1_3_11
+    tags:
+      - rule_4.1.3.11
+      - events
+      - level2
+      - harden
+
+##### Rule 4.1.3.12
+  - name: 4.1.3.12 | HARDEN | Ensure login and logout events are collected
+    block:
+    - name: 4.1.3.12 | HARDEN | Before Harden
+      block:
+      - name: 4.1.3.12 | HARDEN | Backup Logins Rules Files - Before
+        slurp:
+          src: /etc/audit/rules.d/50-login.rules
+        ignore_errors: yes
+        register: auditrules_file_4_1_3_12
+
+      - name: 4.1.3.12 | HARDEN | Login and Logout Rules Lines - Before
+        shell: grep -ih 'logins' /etc/audit/rules.d/*.rules
+        register: logins_lines_4_1_3_12
+        ignore_errors: yes
+
+      - name: 4.1.3.12 | HARDEN | Login and Logout Rules Active - Before
+        shell: auditctl -l | grep 'logins'
+        register: logins_active_4_1_3_12
+        ignore_errors: yes
+
+      - name: 4.1.3.12 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_1_3_12: "{{ before_4_1_3_12|default([]) + [item] }}"
+        loop:
+          - "{{ auditrules_file_4_1_3_12 }}"
+          - "{{ logins_lines_4_1_3_12 }}"
+          - "{{ logins_active_4_1_3_12 }}"
+
+    - name: 4.1.3.12 | HARDEN | Start Hardenning
+      block:
+      - name: 4.1.3.12 | HARDEN |A| Ensure Login and Logout Events are Collected - Modify
+        lineinfile:
+          path: /etc/audit/rules.d/50-login.rules
+          regexp: "{{ item.regexp }}"
+          line: "{{ item.line }}"
+          create: yes
+        with_items:
+          - { regexp: '^-w /var/log/lastlog -p wa -k logins', line: '-w /var/log/lastlog -p wa -k logins' }
+          - { regexp: '^-w /var/run/faillock -p wa -k logins', line: '-w /var/run/faillock -p wa -k logins' }
+        diff: yes
+        register: harden_4_1_3_12_a
+        ignore_errors: yes
+        when: logins_lines_4_1_3_12.rc != 0 and auditrules_file_4_1_3_12.failed == true
+
+      - name: 4.1.3.12 | HARDEN |B| Ensure Login and Logout Events are Collected - Modify
+        shell: augenrules --load
+        register: harden_4_1_3_12_b
+        ignore_errors: yes
+        when: logins_active_4_1_3_12.rc != 0 or harden_4_1_3_12_a.changed == true
+
+    - name: 4.1.3.12 - Setup Result Variable
+      set_fact:
+        result_4_1_3_12: "{{ result_4_1_3_12|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_1_3_12_a }}"
+        - "{{ harden_4_1_3_12_b }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.1.3.12':{'result':result_4_1_3_12|default({}),'audits':before_4_1_3_12|default({})}}) }}"
+    when: rhel9_rule_4_1_3_12
+    tags:
+      - rule_4.1.3.12
+      - events
+      - level2
+      - harden
+
+##### Rule 4.1.3.13
+##### Rule 4.1.3.14
+##### Rule 4.1.3.15
+##### Rule 4.1.3.16
+##### Rule 4.1.3.17
+##### Rule 4.1.3.18
+##### Rule 4.1.3.19
+##### Rule 4.1.3.20
+##### Rule 4.1.3.21
+##### Rule 4.1.4.1
+##### Rule 4.1.4.2
+##### Rule 4.1.4.3
+##### Rule 4.1.4.4
+##### Rule 4.1.4.5
+##### Rule 4.1.4.6
+##### Rule 4.1.4.7
+##### Rule 4.1.4.8
+##### Rule 4.1.4.9
+##### Rule 4.1.4.10
+
+##### Rule 4.2.1.1 TBD
+
+##### Rule 4.2.1.2
+  - name: 4.2.1.2 | HARDEN | Ensure rsyslog service is enabled (Automated)
+    block:
+    - name: 4.2.1.2 | Ensure rsyslog Service is Enabled - Before
+      set_fact:
+        before_4_2_1_2: "{{ all_services['rsyslog.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 4.2.1.2 | HARDEN | Ensure Ensure rsyslog Service is Enabled - Modify
+      service:
+        name: rsyslog
+        state: started
+        enabled: yes
+      register: harden_4_2_1_2
+      ignore_errors: yes
+      when: (before_4_2_1_2.status != "enabled" or before_4_2_1_2.state != "running") and before_4_2_1_2.name != "none"
+
+    - name: 4.2.1.2 - Setup Result Variable
+      set_fact:
+        result_4_2_1_2: "{{ result_4_2_1_2|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_2_1_2 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.2.1.2':{'result':result_4_2_1_2|default({}),'audits':before_4_2_1_2|default({})}}) }}"
+    when: rhel9_rule_4_2_1_2
+    tags:
+      - rule_4.2.1.2
+      - rsyslog
+      - level1
+      - harden
+
+##### Rule 4.2.1.3
+  - name: 4.2.1.3 | HARDEN | Ensure journald is configured to send logs to rsyslog
+    block:
+    - name: 4.2.1.3 | HARDEN | Before Harden
+      block:
+      - name: 4.2.1.3 | HARDEN | Ensure journald is Configured to Send Logs to Rsyslog - Before
+        slurp:
+          src: /etc/systemd/journald.conf
+        ignore_errors: yes
+        register: journald_file_4_2_1_3
+
+      - name: 4.2.1.3 | HARDEN | Journald Config Value - Before
+        shell: grep '^\s*ForwardToSyslog' /etc/systemd/journald.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_val_4_2_1_3
+        ignore_errors: yes
+
+      - name: 4.2.1.3 | HARDEN | Journald Config Line - Before
+        shell: grep '^\s*ForwardToSyslog' /etc/systemd/journald.conf
+        register: config_line_4_2_1_3_a
+        ignore_errors: yes
+
+      - name: 4.2.1.3 | HARDEN | Journald Config Line if Hashed - Before
+        shell: grep 'ForwardToSyslog' /etc/systemd/journald.conf | grep '#' | head -1
+        register: config_line_4_2_1_3_b
+        ignore_errors: yes
+
+      - name: 4.2.1.3 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_2_1_3: "{{ before_4_2_1_3|default([]) + [item] }}"
+        loop:
+          - "{{ journald_file_4_2_1_3 }}"
+          - "{{ config_val_4_2_1_3 }}"
+          - "{{ config_line_4_2_1_3_a }}"
+          - "{{ config_line_4_2_1_3_b }}"
+
+    - name: 4.2.1.3 | HARDEN | Start Hardenning
+      block:
+      - name: 4.2.1.3 | HARDEN | Ensure Journald is Configured to Send Logs to rsyslog - Modify
+        ini_file:
+          path: /etc/systemd/journald.conf
+          section: Journal
+          option: ForwardToSyslog
+          value: 'yes'
+          no_extra_spaces: yes
+        diff: yes
+        register: harden_4_2_1_3
+        ignore_errors: yes
+        when: config_val_4_2_1_3.stdout != "yes"
+        # notify: restart rsyslog
+
+    - name: 4.2.1.3 - Setup Result Variable
+      set_fact:
+        result_4_2_1_3: "{{ result_4_2_1_3|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_2_1_3 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.2.1.3':{'result':result_4_2_1_3|default({}),'audits':before_4_2_1_3|default({})}}) }}"
+    when: rhel9_rule_4_2_1_3
+    tags:
+      - rule_4.2.1.3
+      - journald
+      - level1
+      - harden
+
+##### Rule 4.2.1.4
+  - name: 4.2.1.4 | HARDEN | Ensure rsyslog default file permissions are configured
+    block:
+    - name: 4.2.1.4 | HARDEN | Before Harden
+      block:
+      - name: 4.2.1.4 | HARDEN | Ensure rsyslog Default File Permissions are Configured - Before
+        slurp:
+          src: /etc/rsyslog.conf
+        ignore_errors: yes
+        register: rsyslog_file_4_2_1_4
+
+      - name: 4.2.1.4 | HARDEN | Rsyslog Config Value - Before
+        shell: grep -Ps -h '^\h*\$FileCreateMode' /etc/rsyslog.conf | awk '{print $2}'
+        register: config_val_4_2_1_4
+        ignore_errors: yes
+
+      - name: 4.2.1.4 | HARDEN | Rsyslog Config Line - Before
+        shell: grep -Ps -h '^\h*\$FileCreateMode' /etc/rsyslog.conf
+        register: config_line_4_2_1_4_a
+        ignore_errors: yes
+
+      - name: 4.2.1.4 | HARDEN | Rsyslog Config Line if Hashed - Before
+        shell: grep -Ps -h '\$FileCreateMode' /etc/rsyslog.conf | grep '#' | head -1
+        register: config_line_4_2_1_4_b
+        ignore_errors: yes
+
+      - name: 4.2.1.4 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_2_1_4: "{{ before_4_2_1_4|default([]) + [item] }}"
+        loop:
+          - "{{ rsyslog_file_4_2_1_4 }}"
+          - "{{ config_val_4_2_1_4 }}"
+          - "{{ config_line_4_2_1_4_a }}"
+          - "{{ config_line_4_2_1_4_b }}"
+
+    - name: 4.2.1.4 | HARDEN | Start Hardenning
+      block:
+      - name: 4.2.1.4 | HARDEN | Ensure rsyslog Default File Permissions are Configured - Modify
+        lineinfile:
+          path: /etc/rsyslog.conf
+          regexp: '^\$FileCreateMode'
+          line: '$FileCreateMode 0640'
+        diff: yes
+        register: harden_4_2_1_4
+        ignore_errors: yes
+        when: config_val_4_2_1_4.stdout != "0640" or config_val_4_2_1_4.stdout != "0600"
+        # notify: restart rsyslog
+
+    - name: 4.2.1.4 - Setup Result Variable
+      set_fact:
+        result_4_2_1_4: "{{ result_4_2_1_4|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_2_1_4 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.2.1.4':{'result':result_4_2_1_4|default({}),'audits':before_4_2_1_4|default({})}}) }}"
+    when: rhel9_rule_4_2_1_4
+    tags:
+      - rule_4.2.1.4
+      - rsyslog
+      - level1
+      - harden
+
+##### Rule 4.2.1.5
+##### Rule 4.2.1.6
+##### Rule 4.2.1.7
+##### Rule 4.2.2.1.1
+##### Rule 4.2.2.1.2
+##### Rule 4.2.2.1.3
+##### Rule 4.2.2.1.4
+##### Rule 4.2.2.2
+
+##### Rule 4.2.2.3
+  - name: 4.2.2.3 | HARDEN | Ensure journald is configured to compress large log files
+    block:
+    - name: 4.2.2.3 | HARDEN | Before Harden
+      block:
+      - name: 4.2.2.3 | HARDEN | Ensure journald is Configured to Compress Large Log Files - Before
+        slurp:
+          src: /etc/systemd/journald.conf
+        ignore_errors: yes
+        register: journald_file_4_2_2_3
+
+      - name: 4.2.2.3 | HARDEN | Journald Config Value - Before
+        shell: grep '^\s*Compress' /etc/systemd/journald.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_val_4_2_2_3
+        ignore_errors: yes
+
+      - name: 4.2.2.3 | HARDEN | Journald Config Line - Before
+        shell: grep '^\s*Compress' /etc/systemd/journald.conf
+        register: config_line_4_2_2_3_a
+        ignore_errors: yes
+
+      - name: 4.2.2.3 | HARDEN | Journald Config Line if Hashed - Before
+        shell: grep 'Compress' /etc/systemd/journald.conf | grep '#' | head -1
+        register: config_line_4_2_2_3_b
+        ignore_errors: yes
+
+      - name: 4.2.2.3 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_2_2_3: "{{ before_4_2_2_3|default([]) + [item] }}"
+        loop:
+          - "{{ journald_file_4_2_2_3 }}"
+          - "{{ config_val_4_2_2_3 }}"
+          - "{{ config_line_4_2_2_3_a }}"
+          - "{{ config_line_4_2_2_3_b }}"
+
+    - name: 4.2.2.3 | HARDEN | Start Hardenning
+      block:
+      - name: 4.2.2.3 | HARDEN | Ensure journald is Configured to Compress Large Log Files - Modify
+        ini_file:
+          path: /etc/systemd/journald.conf
+          section: Journal
+          option: Compress
+          value: 'yes'
+          no_extra_spaces: yes
+        diff: yes
+        register: harden_4_2_2_3
+        ignore_errors: yes
+        when: config_val_4_2_2_3.stdout != "yes"
+        # notify: restart systemd-journald
+
+    - name: 4.2.2.3 - Setup Result Variable
+      set_fact:
+        result_4_2_2_3: "{{ result_4_2_2_3|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_2_2_3 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.2.2.3':{'result':result_4_2_2_3|default({}),'audits':before_4_2_2_3|default({})}}) }}"
+    when: rhel9_rule_4_2_2_3
+    tags:
+      - rule_4.2.2.3
+      - journald
+      - level1
+      - harden
+
+##### Rule 4.2.2.4
+  - name: 4.2.2.4 | HARDEN | Ensure journald is configured to write logfiles to persistent disk
+    block:
+    - name: 4.2.2.4 | HARDEN | Before Harden
+      block:
+      - name: 4.2.2.4 | HARDEN | Ensure journald is Configured to Write Logfiles to Persistent Disk - Before
+        slurp:
+          src: /etc/systemd/journald.conf
+        ignore_errors: yes
+        register: journald_file_4_2_2_4
+
+      - name: 4.2.2.4 | HARDEN | Journald Config Value - Before
+        shell: grep '^\s*Storage' /etc/systemd/journald.conf | cut -d '=' -f2 | tr -d '[:blank:]'
+        register: config_val_4_2_2_4
+        ignore_errors: yes
+
+      - name: 4.2.2.4 | HARDEN | Journald Config Line - Before
+        shell: grep '^\s*Storage' /etc/systemd/journald.conf
+        register: config_line_4_2_2_4_a
+        ignore_errors: yes
+
+      - name: 4.2.2.4 | HARDEN | Journald Config Line if Hashed - Before
+        shell: grep 'Storage' /etc/systemd/journald.conf | grep '#' | head -1
+        register: config_line_4_2_2_4_b
+        ignore_errors: yes
+
+      - name: 4.2.2.4 | HARDEN | Storing the Initial JSON Data
+        set_fact:
+          before_4_2_2_4: "{{ before_4_2_2_4|default([]) + [item] }}"
+        loop:
+          - "{{ journald_file_4_2_2_4 }}"
+          - "{{ config_val_4_2_2_4 }}"
+          - "{{ config_line_4_2_2_4_a }}"
+          - "{{ config_line_4_2_2_4_b }}"
+
+    - name: 4.2.2.4 | HARDEN | Start Hardenning
+      block:
+      - name: 4.2.2.4 | HARDEN | Ensure journald is Configured to Write Logfiles to Persistent Disk - Modify
+        ini_file:
+          path: /etc/systemd/journald.conf
+          section: Journal
+          option: Storage
+          value: 'persistent'
+          no_extra_spaces: yes
+        diff: yes
+        register: harden_4_2_2_4
+        ignore_errors: yes
+        when: config_val_4_2_2_4.stdout != "persistent"
+        # notify: restart systemd-journald
+
+    - name: 4.2.2.4 - Setup Result Variable
+      set_fact:
+        result_4_2_2_4: "{{ result_4_2_2_4|default([]) + [item] }}"
+      loop:
+        - "{{ harden_4_2_2_4 }}"
+
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'4.2.2.4':{'result':result_4_2_2_4|default({}),'audits':before_4_2_2_4|default({})}}) }}"
+    when: rhel9_rule_4_2_2_4
+    tags:
+      - rule_4.2.2.4
+      - journald
+      - level1
+      - harden
+
+#********* END *********#

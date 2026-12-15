@@ -1,0 +1,136 @@
+---
+# Copyright 2024
+# Playbook type: Scanning
+# Description: Playbooks scanning for Red Hat Enterprise Linux 9
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0, released on November 28, 2022
+
+- hosts: all
+  ignore_unreachable: yes
+  any_errors_fatal: false
+  become: yes
+  gather_facts: true
+  vars:
+    all_results: {}
+  tasks:
+
+  - name: Started Time
+    block:
+    - name: Get Start Time
+      setup:
+        filter: ansible_date_time
+      register: result
+    - set_fact:
+        start_time: "{{ lookup('pipe','date \"+%T %Z %F\"') }}"
+    delegate_to: localhost
+    become: no
+    tags: always
+
+### gathering facts of all target
+  - name: RHEL 9 | Listing All Installed Packages
+    shell: rpm -qa | wc -l
+    register: query_all_pkgs
+    ignore_errors: yes
+    tags: always
+
+  - name: Gathering Fact of All Target
+    debug:
+      msg:
+        - "Hostname       : {{ ansible_hostname }}"
+        - "IP             : {{ ansible_host }}"
+        - "Python Version : {{ ansible_python_version }}"
+        - "OS Distro      : {{ ansible_distribution }}"
+        - "OS Version     : {{ ansible_distribution_version }}"
+        - "OS Release     : {{ ansible_distribution_release }}"
+        - "Installed Pkgs : {{ query_all_pkgs.stdout }} packages"
+    tags: always
+
+### preparing directories for HTML reports
+  - set_fact:
+      ign_var: "{{ group_names | to_nice_yaml | replace(' ','') | replace('-','')|replace('\n','') }}"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+  - set_fact:
+      rpt_path_v1: "/var/report/v1/{{ ign_var }}"
+      rpt_path_v2: "/var/report/v2/{{ ign_var }}"
+      rpt_path_v3: "/var/report/v3/{{ ign_var }}"
+      rpt_file_v1: "/var/report/v1/{{ ign_var }}/{{ ansible_hostname }}.html"
+      rpt_file_v2: "/var/report/v2/{{ ign_var }}/{{ ansible_hostname }}.html"
+      rpt_file_v3: "/var/report/v3/{{ ign_var }}/{{ ansible_hostname }}.html"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+### creating directories for HTML reports
+  - name: RHEL 9 | Creating Directory on Tower Controller Node for Reports
+    file:
+      path: "{{ item }}"
+      recurse: yes
+      state: directory
+      mode: '0777'
+    with_items:
+      - "{{ rpt_path_v1 }}"
+      - "{{ rpt_path_v2 }}"
+      - "{{ rpt_path_v3 }}"
+    ignore_errors: yes
+    become: no
+    delegate_to: localhost
+    tags: always
+
+### execute bencmark roles
+  - name: RHEL 9 | Execute CIS Benchmark Scan
+    include_role:
+      name: rhel-9-scanning
+    tags: always
+
+  - name: Ended Time
+    block:         
+    - name: Get End Time
+      setup:
+        filter: ansible_date_time           
+      register: result
+    - set_fact:
+        end_time: "{{ lookup('pipe','date \"+%T %Z %F\"') }}"
+    become: no
+    delegate_to: localhost
+    tags: always
+
+  - debug: 
+      var: all_results
+    tags: always
+
+### query for Security Dashboard
+  # - name: MySQL DB Security Dashboard
+  #   import_tasks: dash-dbquery-scanning-job.yml
+  #   tags: always
+
+### generating scanning reports
+  - name: RHEL 9 | Reporting
+    block:
+    - name: RHEL 9 | Generating Scanning Report
+      read_csv:
+        path: files/rhel9-cis-rules-auto.csv
+        fieldnames: rule,name,s_lv
+        key: rule
+      register: rules           
+      no_log: true
+      delegate_to: localhost
+      become: no
+
+    - shell: |
+        [[ -f {{ rpt_file_v3 }} ]] && [[ -f {{ rpt_file_v2 }} ]] && mv {{ rpt_file_v2 }} {{ rpt_file_v1 }}
+        [[ -f {{ rpt_file_v3 }} ]] && mv {{ rpt_file_v3 }} {{ rpt_file_v2 }}
+        exit 0
+      become: no
+      delegate_to: localhost
+
+    - name: RHEL 9 | Generating HTML Report
+      template: 
+        src: tsel-rhel9-cis-report.html.j2
+        dest: "{{ rpt_file_v3 }}"
+        mode: '0777'
+      ignore_errors: yes
+      become: no
+      delegate_to: localhost
+    tags: always

@@ -1,0 +1,504 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Scanning
+
+### Section 6 - System Maintenance
+
+##### Rule 6.1.1
+  - name: SCAN | 6.1.1 | Ensure permissions on /etc/passwd are configured (Automated)
+    block:
+    - name: SCAN | 6.1.1 |A| Ensure Permissions on /etc/passwd are Configured
+      shell: stat -L -c %u%g /etc/passwd
+      register: rule_6_1_1_a
+      ignore_errors: yes
+
+    - name: SCAN | 6.1.1 |B| Ensure Permissions on /etc/passwd are Configured
+      shell: stat -L -c %a /etc/passwd
+      register: rule_6_1_1_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_6_1_1_result: true
+      when: rule_6_1_1_a.stdout == "00" and rule_6_1_1_b.stdout|int <= 644
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.1.1':rule_6_1_1_result|default(false)}) }}"
+    when: rhel9_rule_6_1_1
+    ignore_errors: yes
+    tags:
+      - rule_6.1.1
+      - permission
+      - level1
+      - scan
+
+##### Rule 6.1.2
+  - name: SCAN | 6.1.2 | Ensure permissions on /etc/passwd- are configured (Automated)
+    block:
+    - name: SCAN | 6.1.2 |A| Ensure Permissions on /etc/passwd- are Configured
+      shell: stat -L -c %u%g /etc/passwd-
+      register: rule_6_1_2_a
+      ignore_errors: yes
+
+    - name: SCAN | 6.1.2 |B| Ensure Permissions on /etc/passwd- are Configured
+      shell: stat -L -c %a /etc/passwd-
+      register: rule_6_1_2_b
+      ignore_errors: yes
+      
+    - set_fact: 
+        rule_6_1_2_result: true
+      when: rule_6_1_2_a.stdout == "00" and rule_6_1_2_b.stdout|int <= 644
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.1.2':rule_6_1_2_result|default(false)}) }}"
+    when: rhel9_rule_6_1_2
+    ignore_errors: yes
+    tags:
+      - rule_6.1.2
+      - permission
+      - level1
+      - scan
+
+##### Rule 6.1.3
+  - name: SCAN | 6.1.3 | Ensure permissions on /etc/group are configured (Automated)
+    block:
+    - name: SCAN | 6.1.3 |A| Ensure Permissions on /etc/group are Configured
+      shell: stat -L -c %u%g /etc/group
+      register: rule_6_1_3_a
+      ignore_errors: yes
+
+    - name: SCAN | 6.1.3 |B| Ensure Permissions on /etc/group are Configured
+      shell: stat -L -c %a /etc/group
+      register: rule_6_1_3_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_6_1_3_result: true
+      when: rule_6_1_3_a.stdout == "00" and rule_6_1_3_b.stdout|int <= 644
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.1.3':rule_6_1_3_result|default(false)}) }}"
+    when: rhel9_rule_6_1_3
+    ignore_errors: yes
+    tags:
+      - rule_6.1.3
+      - permission
+      - level1
+      - scan
+
+##### Rule 6.1.4
+  - name: SCAN | 6.1.4 | Ensure permissions on /etc/group- are configured (Automated)
+    block:
+    - name: SCAN | 6.1.4 |A| Ensure Permissions on /etc/group- are Configured
+      shell: stat -L -c %u%g /etc/group-
+      register: rule_6_1_4_a
+      ignore_errors: yes
+
+    - name: SCAN | 6.1.4 |B| Ensure Permissions on /etc/group- are Configured
+      shell: stat -L -c %a /etc/group-
+      register: rule_6_1_4_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_6_1_4_result: true
+      when: rule_6_1_4_a.stdout == "00" and rule_6_1_4_b.stdout|int <= 644
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.1.4':rule_6_1_4_result|default(false)}) }}"
+    when: rhel9_rule_6_1_4
+    ignore_errors: yes
+    tags:
+      - rule_6.1.4
+      - permission
+      - level1
+      - scan
+
+##### Rule 6.1.5
+  - name: SCAN | 6.1.5 | Ensure permissions on /etc/shadow are configured (Automated)
+    block:
+    - name: SCAN | 6.1.5 | Ensure Permissions on /etc/shadow are Configured
+      shell: stat -L -c %u%g%a /etc/shadow
+      register: rule_6_1_5
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_6_1_5_result: true
+      when: rule_6_1_5.stdout == "000"
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.1.5':rule_6_1_5_result|default(false)}) }}"
+    when: rhel9_rule_6_1_5
+    ignore_errors: yes
+    tags:
+      - rule_6.1.5
+      - permission
+      - level1
+      - scan
+
+##### Rule 6.1.6
+  - name: SCAN | 6.1.6 | Ensure permissions on /etc/shadow- are configured (Automated)
+    block:
+    - name: SCAN | 6.1.6 | Ensure Permissions on /etc/shadow- are Configured
+      shell: stat -L -c %u%g%a /etc/shadow-
+      register: rule_6_1_6
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_6_1_6_result: true
+      when: rule_6_1_6.stdout == "000"
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.1.6':rule_6_1_6_result|default(false)}) }}"
+    when: rhel9_rule_6_1_6
+    ignore_errors: yes
+    tags:
+      - rule_6.1.6
+      - permission
+      - level1
+      - scan
+
+##### Rule 6.1.7
+  - name: SCAN | 6.1.7 | Ensure permissions on /etc/gshadow are configured (Automated)
+    block:
+    - name: SCAN | 6.1.7 | Ensure Permissions on /etc/gshadow are Configured
+      shell: stat -L -c %u%g%a /etc/gshadow
+      register: rule_6_1_7
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_6_1_7_result: true
+      when: rule_6_1_7.stdout == "000"
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.1.7':rule_6_1_7_result|default(false)}) }}"
+    when: rhel9_rule_6_1_7
+    ignore_errors: yes
+    tags:
+      - rule_6.1.7
+      - permission
+      - level1
+      - scan
+
+##### Rule 6.1.8
+  - name: SCAN | 6.1.8 | Ensure permissions on /etc/gshadow- are configured (Automated)
+    block:
+    - name: SCAN | 6.1.8 | Ensure Permissions on /etc/gshadow- are Configured
+      shell: stat -L -c %u%g%a /etc/gshadow-
+      register: rule_6_1_8
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_6_1_8_result: true
+      when: rule_6_1_8.stdout == "000"
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.1.8':rule_6_1_8_result|default(false)}) }}"
+    when: rhel9_rule_6_1_8
+    ignore_errors: yes
+    tags:
+      - rule_6.1.8
+      - permission
+      - level1
+      - scan
+
+##### Rule 6.1.9
+##### Rule 6.1.10
+##### Rule 6.1.11
+##### Rule 6.1.12
+##### Rule 6.1.13
+##### Rule 6.1.14
+##### Rule 6.1.15
+##### Rule 6.2.1
+
+##### Rule 6.2.2
+  - name: SCAN | 6.2.2 | Ensure /etc/shadow password fields are not empty (Automated)
+    block:
+    - name: SCAN | 6.2.2 | Ensure /etc/shadow Password Fields are Not Empty
+      shell: >-
+            for interactve_users in $(egrep -v '#|shutdown|halt|sync|false|nobody|nologin' /etc/passwd | cut -d ':' -f1)
+                do grep '!' /etc/shadow | grep $interactve_users
+            done
+      register: rule_6_2_2
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_6_2_2_result: true
+      when: rule_6_2_2.stdout == ""
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.2.2':rule_6_2_2_result|default(false)}) }}"
+    when: rhel9_rule_6_2_2
+    ignore_errors: yes
+    tags:
+      - rule_6.2.2
+      - user_group
+      - level1
+      - scan
+
+##### Rule 6.2.3
+##### Rule 6.2.4
+##### Rule 6.2.5
+##### Rule 6.2.6
+##### Rule 6.2.7
+##### Rule 6.2.8
+##### Rule 6.2.9
+
+##### Rule 6.2.10
+  - name: SCAN | 6.2.10 | Ensure local interactive user home directories exist (Automated)
+    block:
+    - name: SCAN | 6.2.10 | Ensure local interactive User Home Directories Exist
+      shell: >-
+            grep -E -v 'halt|sync|shutdown|nologin|false' /etc/passwd | awk -F: '{print $1 " " $6}' | while read -r user home;
+            do
+                if [ -d "$home" ];
+                then
+                    echo -e "$user PASS"
+                else
+                    echo -e "$user FAIL"
+                fi
+            done
+      register: rule_6_2_10
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_6_2_10_result: true
+      when: ('FAIL' not in rule_6_2_10.stdout)
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.2.10':rule_6_2_10_result|default(false)}) }}"
+    when: rhel9_rule_6_2_10
+    ignore_errors: yes
+    tags:
+      - rule_6.2.10
+      - user_group
+      - level1
+      - scan
+
+##### Rule 6.2.11
+  - name: SCAN | 6.2.11 | Ensure local interactive users own their home directories (Automated)
+    block:
+    - name: SCAN | 6.2.11 | Ensure Local Interactive Users Own Their Home Directories
+      shell: >-
+            grep -E -v 'halt|sync|shutdown|nologin|false' /etc/passwd | awk -F: '{print $1 " " $6}' | while read -r user home;
+            do
+                if [ ! -d "$home" ];
+                then
+                    echo "The home directory ($home) of user $user does not exist."
+                else
+                    owner=$(stat -L -c "%U" "$home")
+                    if [ "$owner" != "$user" ];
+                    then
+                        echo "The home directory ($home) of user $user is owned by $owner."
+                    fi
+                fi
+            done | grep -vi 'exist'
+      register: rule_6_2_11
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_6_2_11_result: true
+      when: rule_6_2_11.rc != 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.2.11':rule_6_2_11_result|default(false)}) }}"
+    when: rhel9_rule_6_2_11
+    ignore_errors: yes
+    tags:
+      - rule_6.2.11
+      - user_group
+      - level1
+      - scan
+
+##### Rule 6.2.12
+  - name: SCAN | 6.2.12 | Ensure local interactive user home directories are mode 750 or more restrictive (Automated)
+    block:
+    - name: SCAN | 6.2.12 |A| Group - Ensure Local Interactive User Home Directories are Mode 750 or More Restrictive
+      shell: >-
+            grep -E -v '(halt|sync|shutdown|nologin|false)' /etc/passwd | awk -F ':' '($7 != "'"$(which nologin)"'" && $7 != "/bin/false") { print $1 " " $6 }' | while read user dir;
+            do
+                if [ ! -d "$dir" ];
+                then
+                    echo "The home directory ($dir) of User $user does not exist."
+                else
+                    dirperm=$(ls -ld $dir | cut -d ' ' -f1)
+                    if [ $(echo $dirperm | cut -c6) != "-" ];
+                    then
+                        echo "Group Write permission set on the home directory ($dir) of user $user"
+                    fi
+                fi
+            done | grep -v 'not exist' | grep -i 'Write'
+      register: rule_6_2_12_a
+      ignore_errors: yes
+
+    - name: SCAN | 6.2.12 |B| Other - Ensure Local Interactive User Home Directories are Mode 750 or More Restrictive
+      shell: >-
+            grep -E -v '(halt|sync|shutdown|nologin|false)' /etc/passwd | awk -F ':' '($7 != "'"$(which nologin)"'" && $7 != "/bin/false") { print $1 " " $6 }' | while read user dir;
+            do
+                if [ ! -d "$dir" ];
+                then
+                    echo "The home directory ($dir) of User $user does not exist."
+                else
+                    dirperm=$(ls -ld $dir | cut -d ' ' -f1)
+                    if [ $(echo $dirperm | cut -c8) != "-" ];
+                    then
+                        echo "Other Read permission set on the home directory ($dir) of user $user"
+                    fi
+                    if [ $(echo $dirperm | cut -c9) != "-" ];
+                    then
+                        echo "Other Write permission set on the home directory ($dir) of user $user"
+                    fi
+                    if [ $(echo $dirperm | cut -c10) != "-" ];
+                    then
+                        echo "Other Execute permission set on the home directory ($dir) of user $user"
+                    fi
+                fi
+            done | grep -v 'not exist' | egrep -i 'Read|Write|Execute'
+      register: rule_6_2_12_b
+      ignore_errors: yes
+
+    - set_fact: 
+        rule_6_2_12_result: true
+      when: rule_6_2_12_a.stdout == "" and rule_6_2_12_b.stdout == ""
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.2.12':rule_6_2_12_result|default(false)}) }}"
+    when: rhel9_rule_6_2_12
+    ignore_errors: yes
+    tags:
+      - rule_6.2.12
+      - user_group
+      - level1
+      - scan
+
+##### Rule 6.2.13
+  - name: SCAN | 6.2.13 | Ensure no local interactive user has .netrc files (Automated)
+    block:
+    - name: SCAN | 6.2.13 | Ensure No Local Interactive User has .netrc Files
+      shell: >-
+            awk -F: '($7 != "/sbin/nologin" && $7 != "/bin/false" && $7 != "/usr/sbin/nologin" && $7 != "/usr/bin/false" &&
+            $1 !~ /^(root|halt|sync|shutdown)$/) {print $1 " " $6}' /etc/passwd | while read user dir;
+            do
+               if [ -d "$dir" ];
+               then
+                   if [ ! -h "$dir/.netrc" -a -f "$dir/.netrc" ];
+                   then
+                       echo "$dir/.netrc"
+                   fi
+               fi
+            done | wc -l
+      register: rule_6_2_13
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_6_2_13_result: true
+      when: rule_6_2_13.stdout|int == 0
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.2.13':rule_6_2_13_result|default(false)}) }}"
+    when: rhel9_rule_6_2_13
+    ignore_errors: yes
+    tags:
+      - rule_6.2.13
+      - user_group
+      - level1
+      - scan
+
+##### Rule 6.2.14
+  - name: SCAN | 6.2.14 | Ensure no local interactive user has .forward files (Automated)
+    block:
+    - name: SCAN | 6.2.14 | Ensure No Local Interactive User has .forward Files
+      shell: >-
+            awk -F ':' '($7 != "/sbin/nologin" && $7 != "/bin/false" && $7 != "/usr/sbin/nologin" && $7 != "/usr/bin/false" &&
+            $1 !~ /^(root|halt|sync|shutdown)$/) {print $1 " " $6}' /etc/passwd | while read user dir;
+            do
+              if [ -d "$dir" ];
+              then
+                  if [ ! -h "$dir/.forward" -a -f "$dir/.forward" ];
+                  then
+                      echo "$dir/.forward"
+                  fi
+              fi
+            done
+      register: rule_6_2_14
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_6_2_14_result: true
+      when: rule_6_2_14.stdout == ""
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.2.14':rule_6_2_14_result|default(false)}) }}"
+    when: rhel9_rule_6_2_14
+    ignore_errors: yes
+    tags:
+      - rule_6.2.14
+      - user_group
+      - level1
+      - scan
+
+##### Rule 6.2.15
+  - name: SCAN | 6.2.15 | Ensure no local interactive user has .rhosts files (Automated)
+    block:
+    - name: SCAN | 6.2.15 | Ensure No Local Interactive User has .rhosts Files
+      shell: >-
+            awk -F ':' '($7 != "/sbin/nologin" && $7 != "/bin/false" && $7 != "/usr/sbin/nologin" && $7 != "/usr/bin/false" &&
+            $1 !~ /^(root|halt|sync|shutdown)$/) {print $1 " " $6}' /etc/passwd | while read user dir;
+            do
+              if [ -d "$dir" ];
+              then
+                  if [ ! -h "$dir/.rhosts" -a -f "$dir/.rhosts" ];
+                  then
+                      echo "$dir/.rhosts"
+                  fi
+              fi
+            done
+      register: rule_6_2_15
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_6_2_15_result: true
+      when: rule_6_2_15.stdout == ""
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.2.15':rule_6_2_15_result|default(false)}) }}"
+    when: rhel9_rule_6_2_15
+    ignore_errors: yes
+    tags:
+      - rule_6.2.15
+      - user_group
+      - level1
+      - scan
+
+##### Rule 6.2.16
+  - name: SCAN | 6.2.16 | Ensure local interactive user dot files are not group or world writable (Automated)
+    block:
+    - name: SCAN | 6.2.16 | Ensure Local Interactive User dot Files Are Not Group or World Writable
+      shell: >-
+            grep -E -v 'halt|sync|shutdown|nologin|false' /etc/passwd | awk -F ':' '{print $1 " " $6}' | while read user dir;
+            do
+              if [ ! -d "$dir" ];
+              then
+                  echo "The home directory ($dir) of user $user does not exist."
+              else
+                  for file in $dir/.[A-Za-z0-9]*;
+                  do
+                      if [ ! -h "$file" -a -f "$file" ];
+                      then
+                          fileperm=$(ls -ld $file | cut -f1 -d" ")
+
+                      if [ $(echo $fileperm | cut -c6)  != "-" ];
+                      then
+                          echo "Group Write permission set on file $file"
+                      fi
+                    
+                      if [ $(echo $fileperm | cut -c9)  != "-" ];
+                      then
+                          echo "Other Write permission set on file $file"
+                      fi
+                  fi
+                  done
+              fi
+            done | grep -v 'not exist'
+      register: rule_6_2_16
+      ignore_errors: yes
+    
+    - set_fact: 
+        rule_6_2_16_result: true
+      when: rule_6_2_16.stdout == ""
+    - set_fact:
+        all_results: "{{ all_results|combine({'6.2.16':rule_6_2_16_result|default(false)}) }}"
+    when: rhel9_rule_6_2_16
+    ignore_errors: yes
+    tags:
+      - rule_6.2.16
+      - user_group
+      - level1
+      - scan
+
+#********* END *********#

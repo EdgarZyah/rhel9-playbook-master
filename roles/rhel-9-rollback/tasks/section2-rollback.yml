@@ -1,0 +1,460 @@
+---
+# Copyright 2024
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0 in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+# Has Hash-out all the rules apart from Mandatory Checklist
+# Type: Rollback
+
+### Section 2 - Services
+
+### Gathering service facts
+  # related rules: 
+  - name: Section 2 | ROLLBACK | Ansible Service Facts
+    block:
+    - name: Section 2 | ROLLBACK | Gathering All Services Data
+      service_facts:
+      ignore_errors: yes
+    - set_fact:
+        all_services: "{{ ansible_facts.services }}"
+      ignore_errors: yes
+    tags:
+      - rule_2.2.2
+      - rule_2.2.3
+      - rule_2.2.4
+      - rule_2.2.5
+      - rule_2.2.6
+      - rule_2.2.7
+      - rule_2.2.8
+      - rule_2.2.9
+      - rule_2.2.10
+      - rule_2.2.11
+      - rule_2.2.12
+      - rule_2.2.13
+      - rule_2.2.14
+      - rule_2.2.15
+      - rule_2.2.16
+      - rule_2.2.17
+      - rule_2.2.18
+
+##### Rule 2.1.1
+##### Rule 2.1.2
+##### Rule 2.2.1
+
+##### Rule 2.2.2 - TBD
+  - name: 2.2.2 | ROLLBACK | Ensure Avahi Server is not installed (Automated)
+    block:
+    - name: 2.2.2 | ROLLBACK | Current Avahi Service
+      set_fact:
+        current_avahi: "{{ all_services['avahi-daemon.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 2.2.2 | ROLLBACK | Retrieving JSON Data for Rollback
+      set_fact:
+        before_2_2_2_state: "{{ 'started' if harden_results['2.2.2'].audits.state == 'running' else 'stopped' }}"
+        before_2_2_2_status: "{{ 'true' if harden_results['2.2.2'].audits.status == 'enabled' else 'false' }}"
+        harden_2_2_2_changed: "{{ harden_results['2.2.2'].result[0].changed }}"
+      ignore_errors: yes
+
+    - name: 2.2.2 | ROLLBACK | Ensure Avahi Server is Not Installed - Apply
+      service:
+        name: avahi-daemon
+        state: "{{ before_2_2_2_state }}"
+        enabled: "{{ before_2_2_2_status }}"
+      ignore_errors: yes
+      when: harden_2_2_2_changed == true and current_avahi.name != "none"
+    when: rhel9_rule_2_2_2
+    tags:
+      - rule_2.2.2
+      - package
+      - service
+      - level1
+      - rollback
+
+##### Rule 2.2.3 - TBD
+  - name: 2.2.3 | ROLLBACK | Ensure CUPS is not installed (Automated)
+    block:
+    - name: 2.2.3 | ROLLBACK | Current Cups Service
+      set_fact:
+        current_cups: "{{ all_services['cups.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 2.2.3 | ROLLBACK | Retrieving JSON Data for Rollback
+      set_fact:
+        before_2_2_3_state: "{{ 'started' if harden_results['2.2.3'].audits.state == 'running' else 'stopped' }}"
+        before_2_2_3_status: "{{ 'true' if harden_results['2.2.3'].audits.status == 'enabled' else 'false' }}"
+        harden_2_2_3_changed: "{{ harden_results['2.2.3'].result[0].changed }}"
+      ignore_errors: yes
+
+    - name: 2.2.3 | ROLLBACK | Ensure CUPS is Not Installed - Apply
+      service:
+        name: cups
+        state: "{{ before_2_2_3_state }}"
+        enabled: "{{ before_2_2_3_status }}"
+      ignore_errors: yes
+      when: harden_2_2_3_changed == true and current_cups.name != "none"
+    when: rhel9_rule_2_2_3
+    tags:
+      - rule_2.2.3
+      - package
+      - level1
+      - rollback
+
+##### Rule 2.2.4
+  - name: 2.2.4 | ROLLBACK | Ensure DHCP Server is not installed (Automated)
+    block:
+    - name: 2.2.4 | ROLLBACK | Current DHCP Service
+      set_fact:
+        current_dhcpd: "{{ all_services['dhcpd.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 2.2.4 | ROLLBACK | Retrieving JSON Data for Rollback
+      set_fact:
+        before_2_2_4_state: "{{ 'started' if harden_results['2.2.4'].audits.state == 'running' else 'stopped' }}"
+        before_2_2_4_status: "{{ 'true' if harden_results['2.2.4'].audits.status == 'enabled' else 'false' }}"
+        harden_2_2_4_changed: "{{ harden_results['2.2.4'].result[0].changed }}"
+      ignore_errors: yes
+
+    - name: 2.2.4 | ROLLBACK | Ensure DHCP Server is Not Installed - Apply
+      service:
+        name: dhcpd
+        state: "{{ before_2_2_4_state }}"
+        enabled: "{{ before_2_2_4_status }}"
+      ignore_errors: yes
+      when: harden_2_2_4_changed == true and current_dhcpd.name != "none"
+    when: rhel9_rule_2_2_4
+    tags:
+      - rule_2.2.4
+      - package
+      - level1
+      - rollback
+
+#####
+  - name: " 2.2.5 | HARDEN | Ensure DNS server is not installed"
+    block:
+    - name: " 2.2.5 | HARDEN | Ensure DNS server is not installed - before"
+      service_facts:
+      ignore_errors: yes
+    - set_fact:
+        sf: "{{ ansible_facts.services }}"
+      ignore_errors: yes
+    - set_fact:
+        before_2_2_5: "{{ sf['named.service']|default({'state': 'none', 'status': 'none'}) }}"
+      ignore_errors: yes
+    - set_fact:
+        before_status: "{{'yes' if harden_results['2.2.5'].audits.status == 'enabled' else 'no'}}"
+      ignore_errors: yes
+    - set_fact:
+        before_state: "{{'started' if harden_results['2.2.5'].audits.state == 'running' else 'stopped'}}"
+      ignore_errors: yes
+    - set_fact:
+        before_mask: "{{'yes' if harden_results['2.2.5'].mask == 'masked' else 'no'}}"
+      ignore_errors: yes
+    - name: " 2.2.5 | HARDEN | Ensure DNS server is not running "
+      systemd:
+        name: "named"
+        state: "{{before_state}}"
+        masked: "{{before_mask}}"
+        enabled: "{{before_status}}"
+      register: result_2_2_5
+      ignore_errors: yes
+    - set_fact:
+        harden_results: "{{ harden_results|combine({'2.2.5':{'result':result_2_2_5|default({}),'audits':before_2_2_5|default({})}}) }}"
+    when: rhel9_rule_2_2_5
+    tags:
+     - level1
+     - harden
+     - rule_2.2.5
+     - rhel9
+
+##### Rule 2.2.6
+  - name: 2.2.6 | ROLLBACK | Ensure VSFTP Server is not installed (Automated)
+    block:
+    - name: 2.2.6 | ROLLBACK | Current VSFTP Service
+      set_fact:
+        current_vsftpd: "{{ all_services['vsftpd.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 2.2.6 | ROLLBACK | Retrieving JSON Data for Rollback
+      set_fact:
+        before_2_2_6_state: "{{ 'started' if harden_results['2.2.6'].audits.state == 'running' else 'stopped' }}"
+        before_2_2_6_status: "{{ 'true' if harden_results['2.2.6'].audits.status == 'enabled' else 'false' }}"
+        harden_2_2_6_changed: "{{ harden_results['2.2.6'].result[0].changed }}"
+      ignore_errors: yes
+
+    - name: 2.2.6 | ROLLBACK | Ensure VSFTP Server is Not Installed - Apply
+      service:
+        name: vsftpd
+        state: "{{ before_2_2_6_state }}"
+        enabled: "{{ before_2_2_6_status }}"
+      ignore_errors: yes
+      when: harden_2_2_6_changed == true and current_vsftpd.name != "none"
+    when: rhel9_rule_2_2_6
+    tags:
+      - rule_2.2.6
+      - package
+      - level1
+      - rollback
+
+##### Rule 2.2.8
+  - name: 2.2.8 | ROLLBACK | Ensure a web server is not installed (Automated)
+    block:
+    - name: 2.2.8 | ROLLBACK | Current auditd Service
+      set_fact:
+        current_httpd: "{{ all_services['httpd.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+        current_nginx: "{{ all_services['nginx.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 2.2.8 | ROLLBACK | Retrieving JSON Data for Rollback
+      set_fact:
+        before_2_2_8_state_httpd: "{{ 'started' if harden_results['2.2.8'].audits[0].state == 'running' else 'stopped' }}"
+        before_2_2_8_status_httpd: "{{ 'true' if harden_results['2.2.8'].audits[0].status == 'enabled' else 'false' }}"
+        before_2_2_8_state_nginx: "{{ 'started' if harden_results['2.2.8'].audits[1].state == 'running' else 'stopped' }}"
+        before_2_2_8_status_nginx: "{{ 'true' if harden_results['2.2.8'].audits[1].status == 'enabled' else 'false' }}"
+        harden_httpd_changed: "{{ harden_results['2.2.8'].result[0].changed }}"
+        harden_nginx_changed: "{{ harden_results['2.2.8'].result[1].changed }}"
+      ignore_errors: yes
+      
+    - name: 2.2.8 | ROLLBACK |A| HTTPD | Ensure a Web Server is Not Installed - Apply
+      service:
+        name: httpd
+        state: "{{ before_2_2_8_state_httpd }}"
+        enabled: "{{ before_2_2_8_status_httpd }}"
+      ignore_errors: yes
+      when: harden_httpd_changed == true and current_httpd.name != "none"
+
+    - name: 2.2.8 | ROLLBACK |B| Nginx | Ensure a Web Server is Not Installed - Apply
+      service:
+        name: nginx
+        state: "{{ before_2_2_8_state_nginx }}"
+        enabled: "{{ before_2_2_8_status_nginx }}"
+      ignore_errors: yes
+      when: harden_nginx_changed == true and current_nginx.name != "none"
+    when: rhel9_rule_2_2_8
+    tags:
+      - rule_2.2.8
+      - package
+      - level1
+      - rollback
+
+#####
+  - name: " 2.2.9 | ROLLBACK | Ensure IMAP and POP3 server is not installed"
+    block:
+    - set_fact:
+        before_status: "{{'yes' if harden_results['2.2.9'].audits.status == 'enabled' else 'no'}}"
+      ignore_errors: yes
+    - set_fact:
+        before_state: "{{'started' if harden_results['2.2.9'].audits.state == 'running' else 'stopped'}}"
+      ignore_errors: yes
+    - name: " 2.2.9 | ROLLBACK | Ensure IMAP and POP3 Server is Not Installed - Modify"
+      systemd:
+        name: dovecot
+        state: "{{ before_state }}"
+        enabled: "{{ before_status }}"
+        masked: no
+      ignore_errors: yes
+    when:
+      - rhel9_rule_2_2_9
+      - ( harden_results['2.2.9'].audits is defined )
+      - harden_results['2.2.9'].audits|length > 0
+    tags:
+     - level1
+     - rollback
+     - rule_2.2.9
+     - rhel9
+
+#####
+  - name: " 2.2.10 | ROLLBACK | Ensure Samba is not installed "
+    block:
+    - set_fact:
+        before_status: "{{'yes' if harden_results['2.2.10'].audits.status == 'enabled' else 'no'}}"
+      ignore_errors: yes
+    - set_fact:
+        before_state: "{{'started' if harden_results['2.2.10'].audits.state == 'running' else 'stopped'}}"
+      ignore_errors: yes
+    - name: " 2.2.7 | ROLLBACK | Ensure Samba is not installed  "
+      systemd:
+        name: "smb.service"
+        state: "{{ before_state }}"
+        enabled: "{{ before_status }}"
+        masked: no
+      ignore_errors: yes
+    when:
+      - rhel9_rule_2_2_10
+      - ( harden_results['2.2.10'].audits is defined )
+      - harden_results['2.2.10'].audits|length > 0
+    tags:
+     - level1
+     - rollback
+     - rule_2.2.10
+     - rhel9
+
+#####
+  - name: " 2.2.11 | ROLLBACK | Ensure HTTP Proxy Server is not installed "
+    block:
+    - set_fact:
+        before_status: "{{'yes' if harden_results['2.2.11'].audits.status == 'enabled' else 'no'}}"
+      ignore_errors: yes
+    - set_fact:
+        before_state: "{{'started' if harden_results['2.2.11'].audits.state == 'running' else 'stopped'}}"
+      ignore_errors: yes
+    - name: " 2.2.11 | ROLLBACK | Ensure HTTP Proxy Server is not installed "
+      systemd:
+        name: "squid.service"
+        state: "{{ before_state }}"
+        enabled: "{{ before_status }}"
+        masked: no
+      ignore_errors: yes
+    when:
+      - rhel9_rule_2_2_11
+      - ( harden_results['2.2.11'].audits is defined )
+      - harden_results['2.2.11'].audits|length > 0
+    tags:
+     - level1
+     - rollback
+     - rule_2.2.11
+     - rhel9
+
+##### Rule 2.2.12
+##### Rule 2.2.13
+
+##### Rule 2.2.14 - TBD
+  # - name: 2.2.14 | ROLLBACK | Ensure dnsmasq is not installed (Automated)
+  #   block:
+  #   - name: 2.2.14 | ROLLBACK | Current dnsmasq Service
+  #     set_fact:
+  #       current_dnsmasq: "{{ all_services['dnsmasq.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+  #     ignore_errors: yes
+
+  #   - name: 2.2.14 | ROLLBACK | Retrieving JSON Data for Rollback
+  #     set_fact:
+  #       before_2_2_14_state: "{{ 'started' if harden_results['2.2.14'].audits[0].state == 'running' else 'stopped' }}"
+  #       before_2_2_14_status: "{{ 'true' if harden_results['2.2.14'].audits[0].status == 'enabled' else 'false' }}"
+  #       harden_2_2_14_changed: "{{ harden_results['2.2.14'].result[0].changed }}"
+  #     ignore_errors: yes
+      
+  #   - name: 2.2.14 | ROLLBACK | Ensure dnsmasq is Not Installed - Apply
+  #     service:
+  #       name: dnsmasq
+  #       state: "{{ before_2_2_14_state }}"
+  #       enabled: "{{ before_2_2_14_status }}"
+  #     ignore_errors: yes
+  #     when: harden_2_2_14_changed == true and current_dnsmasq.name != "none"
+  #   when: rhel9_rule_2_2_14
+  #   tags:
+  #     - rule_2.2.14
+  #     - package
+  #     - level1
+  #     - rollback
+
+##### Rule 2.2.15
+  - name: 2.2.15 | ROLLBACK | Ensure mail transfer agent is configured for local-only mode (Automated)
+    block:
+    - name: 2.2.15 | ROLLBACK | Before Rollback
+      block:
+      - name: 2.2.15 | ROLLBACK | Checking Postfix Service - Before
+        set_fact:
+          postfix_service_2_2_5: "{{ all_services['postfix']|default({'name':'postfix', 'state':'none', 'status':'none'}) }}"
+        ignore_errors: yes
+      
+      - name: 2.2.15 | ROLLBACK | Postfix Current Configuration
+        shell: grep '^inet_interfaces' /etc/postfix/main.cf
+        register: postfix_conf_2_2_15
+        ignore_errors: yes
+
+      - name: 2.2.15 | ROLLBACK | Ensure Mail Transfer Agent is Configured for Local-Only Mode - Before
+        shell: ss -lntu | grep -E ':25\s' | grep -E -v '\s(127.0.0.1|\[?::1\]?):25\s'
+        register: current_mta_2_2_15
+        ignore_errors: yes
+
+      - name: 2.2.15 | ROLLBACK | Retrieve the Hardening Data
+        set_fact:
+          before_2_2_15_file: "{{ harden_results['2.2.15'].audits[0].content|b64decode }}"
+          before_2_2_15_service: "{{ harden_results['2.2.15'].audits[1] }}"
+          before_2_2_15_conf: "{{ harden_results['2.2.15'].audits[2] }}"
+          before_2_2_15_mta: "{{ harden_results['2.2.15'].audits[3] }}"
+          harden_2_2_15_changed: "{{ harden_results['2.2.15'].result[0].changed }}"
+        ignore_errors: yes
+
+    - name: 2.2.15 | ROLLBACK | Start Rollback
+      block:
+      - name: 2.2.15 | ROLLBACK | Ensure Mail Transfer Agent is Configured for Local-Only Mode - Modify
+        lineinfile:
+          path: /etc/postfix/main.cf
+          state: present
+          regexp: '^inet_interfaces ='
+          line: '{{ before_2_2_15_conf }}'
+        diff: yes
+        register: rollback_conf_2_2_15
+        ignore_errors: yes
+        when: (current_mta_2_2_15.stdout != before_2_2_15_mta) and harden_2_2_15_changed == true
+        notify: restart postfix
+    when: rhel9_rule_2_2_15
+    tags:
+     - level1
+     - rollback
+     - rule_2.2.15
+     - rhel9
+
+##### Rule 2.2.16 - TBD
+  - name: 2.2.16 | ROLLBACK | Ensure nfs-utils is not installed or the nfs-server service is masked (Automated)
+    block:
+    - name: 2.2.16 | ROLLBACK | Current nfs Service
+      set_fact:
+        current_nfs: "{{ all_services['nfs-server.service']|default({'name':'none', 'state':'none', 'status':'none'}) }}"
+      ignore_errors: yes
+
+    - name: 2.2.16 | ROLLBACK | Retrieving JSON Data for Rollback
+      set_fact:
+        before_2_2_16_state: "{{ 'started' if harden_results['2.2.16'].audits.state == 'running' else 'stopped' }}"
+        before_2_2_16_status: "{{ 'true' if harden_results['2.2.16'].audits.status == 'enabled' else 'false' }}"
+        harden_2_2_16_changed: "{{ harden_results['2.2.16'].result[0].changed }}"
+      ignore_errors: yes
+      
+    - name: 2.2.16 | ROLLBACK | Ensure nfs-utils is Not Installed or the nfs-server Service is Masked - Apply
+      service:
+        name: nfs-server
+        state: "{{ before_2_2_16_state }}"
+        enabled: "{{ before_2_2_16_status }}"
+      ignore_errors: yes
+      when: harden_2_2_16_changed == true and current_nfs.name != "none"
+    when: rhel9_rule_2_2_16
+    tags:
+      - rule_2.2.16
+      - package
+      - level1
+      - rollback
+
+##### Rule 2.2.17
+
+##### Rule 2.2.18
+  - name: " 2.2.18 | ROLLBACK | Ensure rsync-daemon is not installed or rsyncd service is masked"
+    block:
+    - set_fact:
+        before_status: "{{'true' if harden_results['2.2.18'].audits.status == 'enabled' else 'false'}}"
+      ignore_errors: yes
+    - set_fact:
+        before_state: "{{'started' if harden_results['2.2.18'].audits.state == 'running' else 'stopped'}}"
+      ignore_errors: yes
+    - name: " 2.2.18 | ROLLBACK | Ensure rsync service is not enabled"
+      systemd:
+        name: "rsyncd"
+        state: "{{ before_state }}"
+        enabled: "{{ before_status }}"
+        masked: no
+      ignore_errors: yes
+    when:
+     - rhel9_rule_2_2_18
+     - ( harden_results['2.2.18'].audits is defined )
+     - harden_results['2.2.18'].audits|length > 0
+    tags:
+     - level1
+     - rollback
+     - rule_2.2.18
+     - rhel9
+
+##### Rule 2.3.1
+##### Rule 2.3.2
+##### Rule 2.3.3
+##### Rule 2.3.4
+##### Rule 2.4
+
+#********* END *********#

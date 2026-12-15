@@ -1,0 +1,442 @@
+---
+# Copyright 2023
+# Description: This playbook is developed in order to security hardening purpose for Red Hat Enterprise Linux 9 OS server based
+
+##### Pre-requisite Tasks before Remediation
+
+# This section is contains pre-requisite tasks before hardening.
+# This section is aims to:
+    # 1. Backup any critical configuration files which directly affected by the remediation tasks
+    # 2. Collecting initial condition for each rules (in json format), which will later be used for the rollback process
+
+### Preparing backup
+  - name: RHEL 9 | BACKUP | Preparing All Required for Config Files Backup
+    block:
+    - set_fact:
+        config_backup_dir: "/home/ansible/rhel9-hardening-backup"
+
+    - name: RHEL 9 | BACKUP | Creating Directory for Config Backup on Each Target
+      file:
+        path: "{{ config_backup_dir }}"
+        recurse: yes
+        state: directory
+      ignore_errors: yes
+
+    - name: Finding Config Backup .zip is Exists
+      shell: find /home/ansible/ -name 'rhel9-hardening-backup.tar.gz' | wc -l
+      register: backup_exists
+      ignore_errors: yes
+    - debug:
+        var: backup_exists.stdout
+    tags: always
+
+### Query all installed packages on each machine
+  - name: Installed Packages
+    block:
+    - name: Query Installed Packages on Every Target
+      shell: rpm -qa > {{ config_backup_dir }}/installed_packages_{{ ansible_hostname }}.txt
+      register: installed_pkgs
+      ignore_errors: yes
+  
+    - name: Total Installad Packages on Every Target
+      shell: cat {{ config_backup_dir }}/installed_packages_{{ ansible_hostname }}.txt | wc -l
+      register: count_installed_pkgs
+      ignore_errors: yes
+
+    - name: Show Total Installed Packages on Every Target
+      debug:
+        msg: "{{ count_installed_pkgs.stdout }} packages"
+    tags: always
+
+### Backup all affected configuration files, this backup is stored on each target
+  - name: Initiating Backup
+    block:
+    - name: Copying Config Files to Backup Directory
+      copy:
+        src: "{{ item }}"
+        dest: "{{ config_backup_dir }}/"
+        remote_src: yes
+      diff: yes
+      ignore_errors: yes
+      loop:
+        - /boot/grub2/grub.cfg
+        - /etc/at.allow
+        - /etc/at.deny
+        - /etc/audit/auditd.conf
+        - /etc/audit/rules.d/*
+        - /etc/chrony.conf
+        - /etc/cron.allow
+        - /etc/cron.deny
+        - /etc/default/grub
+        - /etc/default/useradd
+        # - /etc/dconf/db/gdm.d/*
+        # - /etc/dconf/profile/*
+        - /etc/fstab
+        - /etc/issue
+        - /etc/issue.net
+        - /etc/login.defs
+        # - /etc/modprobe.d/usb_storage.conf
+        # - /etc/modprobe.d/dccp.conf
+        # - /etc/modprobe.d/sctp.conf
+        - /etc/motd
+        - /etc/ntp.conf
+        # - /etc/pam.d/*
+        - /etc/postfix/main.cf
+        - /etc/rsyslog.conf
+        - /etc/security/limits.conf
+        - /etc/security/pwquality.conf
+        - /etc/selinux/config
+        - /etc/ssh/sshd_config
+        - /etc/sudoers
+        - /etc/sysconfig/chronyd
+        - /etc/sysctl.conf
+        # - /etc/sysctl.d/*
+        - /etc/systemd/coredump.conf
+        - /etc/systemd/journald.conf
+        - /etc/profile
+        - /etc/passwd
+        - /etc/shadow
+        - /etc/group
+        - /etc/gshadow
+        - /etc/passwd-
+        - /etc/shadow-
+        - /etc/group-
+        - /etc/gshadow-
+        - /etc/yum.conf
+        - /etc/yum.repos.d/*
+        - /usr/lib/sysctl.d/*
+        - /usr/lib/systemd/system/rescue.service
+        - /usr/lib/systemd/system/emergency.service
+
+    - name: Compressing
+      archive:
+        path: /home/ansible/rhel9-hardening-backup
+        dest: /home/ansible/rhel9-hardening-backup.tar.gz
+        format: gz
+        # force_archive: true
+      ignore_errors: yes
+    when: backup_exists.stdout|int == 0
+    tags: always
+
+### finding audits JSON files
+  - name: Find JSON Files
+    block:
+    - name: Find Audits JSON Files on Master Nodes
+      find:
+        paths: "{{ audits_dir }}"
+        file_type: file
+        patterns: '*.json' 
+        recurse: yes
+      delegate_to: localhost
+      become: no
+      register: audit_json_files
+      ignore_errors: yes
+
+    - debug:
+        msg: "{{ audit_json_files.matched }} audits JSON files"
+    tags: always
+
+### verify the primary key to identify the audit caches on master nodes
+  - name: Find The Audits Contents and Primary Key Stored on Master Nodes
+    block:
+    - name: Finding the Primary Key on Audits Data
+      shell: grep -o '{{ the_key }}' {{ audits_files }}
+      register: primary_key
+      ignore_errors: yes
+      become: no
+      delegate_to: localhost
+
+    - debug:
+        var: primary_key.stdout
+    tags: always
+
+### *** ###
+
+## Gathering all configuration status before remediation, in case necesary for rollback purpose
+## Backup configuration data contents
+
+### No. 1 - Retrieve fstab config
+  - name: RHEL 9 | PRE-TASKS | Section 1
+    block:
+    - name: PRE-TASKS | Section 1 | Extracting /etc/fstab Contents
+      slurp:
+        src: /etc/fstab
+      register: section1_fstab
+      ignore_errors: yes
+    - set_fact:
+        section1_fstab_result: "{{ section1_fstab_result|default([]) + [item] }}"
+      loop:
+        - "{{ section1_fstab.source|default('null') }}"
+        - "{{ section1_fstab.content|default('null') }}"
+        - "{{ section1_fstab.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'1_fstab':{'result':section1_fstab_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-1
+      - audits-config-content
+      - audits
+
+### No. 2 - Retrieve /etc/postfix/main.cf config
+  - name: RHEL 9 | PRE-TASKS | Section 2
+    block:
+    - name: PRE-TASKS | Section 2 | Extracting /etc/postfix/main.cf Contents
+      slurp:
+        src: /etc/postfix/main.cf
+      register: section2_postfix
+      ignore_errors: yes
+    - set_fact:
+        section2_postfix_result: "{{ section2_postfix_result|default([]) + [item] }}"
+      loop:
+        - "{{ section2_postfix.source|default('null') }}"
+        - "{{ section2_postfix.content|default('null') }}"
+        - "{{ section2_postfix.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'3_postfix':{'result':section2_postfix_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-2
+      - audits-config-content
+      - audits
+
+### No. 3 - Retrieve /etc/sysctl.conf config
+  - name: RHEL 9 | PRE-TASKS | Section 3
+    block:
+    - name: PRE-TASKS | Section 3 | Extracting /etc/sysctl.conf Contents
+      slurp:
+        src: /etc/sysctl.conf
+      register: section3_sysctl
+      ignore_errors: yes
+    - set_fact:
+        section3_sysctl_result: "{{ section3_sysctl_result|default([]) + [item] }}"
+      loop:
+        - "{{ section3_sysctl.source|default('null') }}"
+        - "{{ section3_sysctl.content|default('null') }}"
+        - "{{ section3_sysctl.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'3_sysctl':{'result':section3_sysctl_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-3
+      - audits-config-content
+      - audits
+
+### No. 4 - Retrieve /etc/default/grub config
+  - name: RHEL 9 | PRE-TASKS | Section 4
+    block:
+    - name: PRE-TASKS | Section 4 | Extracting /etc/default/grub Contents
+      slurp:
+        src: /etc/default/grub
+      register: section4_grub
+      ignore_errors: yes
+    - set_fact:
+        section4_grub_result: "{{ section4_grub_result|default([]) + [item] }}"
+      loop:
+        - "{{ section4_grub.source|default('null') }}"
+        - "{{ section4_grub.content|default('null') }}"
+        - "{{ section4_grub.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'4_grub':{'result':section4_grub_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-4
+      - audits-config-content
+      - audits
+
+### No. 5 - Retrieve /boot/grub2/grub.cfg config
+  - name: RHEL 9 | PRE-TASKS | Section 4
+    block:
+    - name: PRE-TASKS | Section 4 | Extracting /boot/grub2/grub.cfg Contents
+      slurp:
+        src: /boot/grub2/grub.cfg
+      register: section4_grub_cfg
+      ignore_errors: yes
+    - set_fact:
+        section4_grub_cfg_result: "{{ section4_grub_cfg_result|default([]) + [item] }}"
+      loop:
+        - "{{ section4_grub_cfg.source|default('null') }}"
+        - "{{ section4_grub_cfg.content|default('null') }}"
+        - "{{ section4_grub_cfg.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'4_grub.cfg':{'result':section4_grub_cfg_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-5
+      - audits-config-content
+      - audits
+
+### No. 6 - Retrieve /etc/audit/auditd.conf config
+  - name: RHEL 9 | PRE-TASKS | Section 4
+    block:
+    - name: PRE-TASKS | Section 4 | Extracting /etc/systemd/journald.conf Contents
+      slurp:
+        src: /etc/systemd/journald.conf
+      register: section4_journald_conf
+      ignore_errors: yes
+    - set_fact:
+        section4_journald_conf_result: "{{ section4_journald_conf_result|default([]) + [item] }}"
+      loop:
+        - "{{ section4_journald_conf.source|default('null') }}"
+        - "{{ section4_journald_conf.content|default('null') }}"
+        - "{{ section4_journald_conf.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'4_journald.conf':{'result':section4_journald_conf_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-6
+      - audits-config-content
+      - audits
+
+  - name: RHEL 9 | PRE-TASKS | Section 4
+    block:
+    - name: PRE-TASKS | Section 4 | Extracting /etc/audit/auditd.conf Contents
+      slurp:
+        src: /etc/audit/auditd.conf
+      register: section4_auditd_conf
+      ignore_errors: yes
+    - set_fact:
+        section4_auditd_conf_result: "{{ section4_auditd_conf_result|default([]) + [item] }}"
+      loop:
+        - "{{ section4_auditd_conf.source|default('null') }}"
+        - "{{ section4_auditd_conf.content|default('null') }}"
+        - "{{ section4_auditd_conf.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'4_auditd.conf':{'result':section4_auditd_conf_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-6
+      - audits-config-content
+      - audits
+
+### No. 7 - Retrieve /etc/ssh/sshd_config config
+  - name: RHEL 9 | PRE-TASKS | Section 5
+    block:
+    - name: PRE-TASKS | Section 5 | Extracting /etc/ssh/sshd_config Contents
+      slurp:
+        src: /etc/ssh/sshd_config
+      register: section5_sshd
+      ignore_errors: yes
+    - set_fact:
+        section5_sshd_result: "{{ section5_sshd_result|default([]) + [item] }}"
+      loop:
+        - "{{ section5_sshd.source|default('null') }}"
+        - "{{ section5_sshd.content|default('null') }}"
+        - "{{ section5_sshd.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'5_sshd':{'result':section5_sshd_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-7
+      - audits-config-content
+      - audits
+
+### No. 8 - Retrieve /etc/cron.allow (if exists)
+  - name: RHEL 9 | PRE-TASKS | Section 5
+    block:
+    - name: PRE-TASKS | Section 5 | Extracting /etc/cron.allow Contents (if exists)
+      slurp:
+        src: /etc/cron.allow
+      register: section5_cron_allow
+      ignore_errors: yes
+    - set_fact:
+        section5_cron_allow_result: "{{ section5_cron_allow_result|default([]) + [item] }}"
+      loop:
+        - "{{ section5_cron_allow.source|default('null') }}"
+        - "{{ section5_cron_allow.content|default('null') }}"
+        - "{{ section5_cron_allow.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'5_cron-allow':{'result':section5_cron_allow_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-8
+      - audits-config-content
+      - audits
+
+### No. 9 - Retrieve /etc/cron.deny (if exists)
+  - name: RHEL 9 | PRE-TASKS | Section 5
+    block:
+    - name: PRE-TASKS | Section 5 | Extracting /etc/cron.deny Contents (if exists)
+      slurp:
+        src: /etc/cron.deny
+      register: section5_cron_deny
+      ignore_errors: yes
+    - set_fact:
+        section5_cron_deny_result: "{{ section5_cron_deny_result|default([]) + [item] }}"
+      loop:
+        - "{{ section5_cron_deny.source|default('null') }}"
+        - "{{ section5_cron_deny.content|default('null') }}"
+        - "{{ section5_cron_deny.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'5_cron-deny':{'result':section5_cron_deny_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-9
+      - audits-config-content
+      - audits
+
+### No. 10 - Retrieve /etc/at.allow (if exists)
+  - name: RHEL 9 | PRE-TASKS | Section 5
+    block:
+    - name: PRE-TASKS | Section 5 | Extracting /etc/at.allow Contents (if exists)
+      slurp:
+        src: /etc/at.allow
+      register: section5_at_allow
+      ignore_errors: yes
+    - set_fact:
+        section5_at_allow_result: "{{ section5_at_allow_result|default([]) + [item] }}"
+      loop:
+        - "{{ section5_at_allow.source|default('null') }}"
+        - "{{ section5_at_allow.content|default('null') }}"
+        - "{{ section5_at_allow.encoding|default('null') }}"
+
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'5_at-allow':{'result':section5_at_allow_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-8
+      - audits-config-content
+      - audits
+
+### No. 11 - Retrieve /etc/at.deny (if exists)
+  - name: RHEL 9 | PRE-TASKS | Section 5
+    block:
+    - name: PRE-TASKS | Section 5 | Extracting /etc/at.deny Contents (if exists)
+      slurp:
+        src: /etc/at.deny
+      register: section5_at_deny
+      ignore_errors: yes
+    - set_fact:
+        section5_at_deny_result: "{{ section5_at_deny_result|default([]) + [item] }}"
+      loop:
+        - "{{ section5_at_deny.source|default('null') }}"
+        - "{{ section5_at_deny.content|default('null') }}"
+        - "{{ section5_at_deny.encoding|default('null') }}"
+    - set_fact:
+        audits_results: "{{ audits_results|combine({'5_at-deny':{'result':section5_at_deny_result}}) }}"
+    ignore_errors: yes
+    when: json_primary_key.rc != 0
+    tags:
+      - audits-11
+      - audits-config-content
+      - audits

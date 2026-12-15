@@ -1,0 +1,401 @@
+# Playbook Type: Hardening
+# Linux Distribution: Red Hat Enterprise Linux 9
+# This playbooks is developed based on CIS Red Hat Enterprise Linux 9 Benchmark v1.0.0
+
+#Project Name
+Project_Name: "Ansible"
+
+### Variables
+
+# This is for user creating - login.defs
+#password_max_days: 90
+#password_min_days: 7
+#password_min_len:  8
+#password_warn_age: 7
+
+# pwquality.conf
+#minlen: 14
+dcredit: "-1"
+ucredit: "-1"
+ocredit: "-1"
+lcredit: "-1"
+
+#####
+
+#NTP Server
+ntp_servers: !!str 0.rhel.pool.ntp.org|1.rhel.pool.ntp.org
+
+#Login Banner Text
+login_banner_text: !!str You are accessing a Private Information System that is provided for authorized\nuse only
+
+#Warning Messages
+warning_text: !!str Authorized uses only. All activity may be monitored and reported.
+
+#/etc/fstab or systemd used for mount
+etc_fstab_used: false
+systemd_used: true
+#UEFI used
+rhel9_cis_rule_1_1_1_4_uefi: false
+
+#Set selinux mode to enforcing or permissive
+selinux_mode: !!str enforcing
+
+#Cron daemon requirement
+crond_required: true
+
+#at daemon requirement
+at_required: true
+
+#Set account expiration following inactivity
+var_account_disable_post_pw_expiration: "30"
+
+#Grub2 password
+grub2_password: redhat
+
+#Empty group name for su command 5.6
+groupname_for_su: !!str sugroup
+
+#Ensure SSH access is limited to the following users and groups 5.2.4
+allow_users: !!str root
+allow_groups: !!str root
+deny_users: !!str user1
+deny_groups: !!str group1
+
+#SSH LogLevel (VERBOSE or INFO) 5.2.5
+log_level: !!str VERBOSE
+
+#SSH idle timeout interval 5.2.16
+clientaliveinterval: "300"
+clientalivecountmax: "3"
+
+#Host designated as log host 4.2.1.6
+designated_log_host: true
+
+#GNOME Display Manager requirement
+rhel9_cis_rule_1_10_gdm_required: true
+
+#Wired networks available
+rhel9_cis_rule_3_1_2_wired: true
+
+# Disable IPv6
+rhel9_cis_rule_3_1_1_ipv6_disable: false
+# Disable IPv6 through one of the following option
+ipv6_disable_through_grub2: true
+ipv6_disable_through_sysctl: true
+
+#Host itself act as a router 3.2.2
+rhel9_cis_is_router: false
+
+#Default Zone set according to company policy
+default_zone: !!str public
+
+#Audit Log Storage size according to company policy
+log_storage_size: "8"
+audit_backlog_limit: "2048"
+
+# Choose if either pam_faillock.so module or pam_tally2.so module is used
+# If neither, set both variables to false
+# rhel9_cis_rule_4_17: true
+pam_faillock: true
+pam_tally2: true
+
+# Audit Logs System Arch
+system_bit: 64
+
+# Choose if either pam_pwhistory.so module OR pam_unix.so module is used
+#
+pam_pwhistory: true
+pam_unix: true
+
+#Central Log Host
+central_loghost: loghost.example.com
+
+# Time Synchronization
+# To be configured to synchronize their time using a service such as NTP or chrony
+# synchronize_service_name: chrony
+synchronize_service_name: ntp
+
+### Primary key
+the_key: "TheMonaLisa"
+
+### Audits Section Tasks - Collecting JSON data
+audits00: true
+audits01: true
+audits02: true
+audits03: true
+audits04: true
+audits05: true
+audits06: true
+
+### CIS Sections and Rules
+section01: true
+section02: true
+section03: true
+section04: true
+section05: true
+section06: true
+
+### CIS Section 1
+rhel9_rule_1_1_1_1: false
+rhel9_rule_1_1_1_2: false
+rhel9_rule_1_1_2_1: true
+rhel9_rule_1_1_2_2: true
+rhel9_rule_1_1_2_3: true
+rhel9_rule_1_1_2_4: true
+rhel9_rule_1_1_3_1: true
+rhel9_rule_1_1_3_2: false
+rhel9_rule_1_1_3_3: false
+rhel9_rule_1_1_4_1: true
+rhel9_rule_1_1_4_2: true
+rhel9_rule_1_1_4_3: true
+rhel9_rule_1_1_4_4: true
+rhel9_rule_1_1_5_1: true
+rhel9_rule_1_1_5_2: false
+rhel9_rule_1_1_5_3: false
+rhel9_rule_1_1_5_4: false
+rhel9_rule_1_1_6_1: true
+rhel9_rule_1_1_6_2: false
+rhel9_rule_1_1_6_3: false
+rhel9_rule_1_1_6_4: false
+rhel9_rule_1_1_7_1: true
+rhel9_rule_1_1_7_2: true
+rhel9_rule_1_1_7_3: false
+rhel9_rule_1_1_8_1: false
+rhel9_rule_1_1_8_2: true
+rhel9_rule_1_1_8_3: true
+rhel9_rule_1_1_8_4: true
+rhel9_rule_1_1_9: false
+rhel9_rule_1_2_1: false
+rhel9_rule_1_2_2: false
+rhel9_rule_1_2_3: false
+rhel9_rule_1_2_4: false
+rhel9_rule_1_3_1: false
+rhel9_rule_1_3_2: false
+rhel9_rule_1_3_3: false
+rhel9_rule_1_4_1: false
+rhel9_rule_1_4_2: false
+rhel9_rule_1_5_1: false
+rhel9_rule_1_5_2: false
+rhel9_rule_1_5_3: true
+rhel9_rule_1_6_1_1: false
+rhel9_rule_1_6_1_2: false
+rhel9_rule_1_6_1_3: false
+rhel9_rule_1_6_1_4: false
+rhel9_rule_1_6_1_5: false
+rhel9_rule_1_6_1_6: false
+rhel9_rule_1_6_1_7: false
+rhel9_rule_1_6_1_8: false
+rhel9_rule_1_7_1: true
+rhel9_rule_1_7_2: true
+rhel9_rule_1_7_3: true
+rhel9_rule_1_7_4: true
+rhel9_rule_1_7_5: true
+rhel9_rule_1_7_6: true
+rhel9_rule_1_8_1: false
+rhel9_rule_1_8_2: false
+rhel9_rule_1_8_3: false
+rhel9_rule_1_8_4: false
+rhel9_rule_1_8_5: false
+rhel9_rule_1_8_6: false
+rhel9_rule_1_8_7: false
+rhel9_rule_1_8_8: false
+rhel9_rule_1_8_9: false
+rhel9_rule_1_8_10: false
+
+### CIS Section 2
+rhel9_rule_2_1_1: false
+rhel9_rule_2_1_2: false
+rhel9_rule_2_2_1: false
+rhel9_rule_2_2_2: false
+rhel9_rule_2_2_3: false
+rhel9_rule_2_2_4: true
+rhel9_rule_2_2_5: true
+rhel9_rule_2_2_6: true
+rhel9_rule_2_2_7: false
+rhel9_rule_2_2_8: true
+rhel9_rule_2_2_9: true
+rhel9_rule_2_2_10: true
+rhel9_rule_2_2_11: true
+rhel9_rule_2_2_12: false
+rhel9_rule_2_2_13: false
+rhel9_rule_2_2_14: false
+rhel9_rule_2_2_15: true
+rhel9_rule_2_2_16: false
+rhel9_rule_2_2_17: false
+rhel9_rule_2_2_18: true
+rhel9_rule_2_3_1: false
+rhel9_rule_2_3_2: false
+rhel9_rule_2_3_3: false
+rhel9_rule_2_3_4: false
+rhel9_rule_2_4: false
+
+### CIS Section 3
+rhel9_rule_3_1_1: false
+rhel9_rule_3_1_2: false
+rhel9_rule_3_1_3: false
+rhel9_rule_3_2_1: true
+rhel9_rule_3_2_2: true
+rhel9_rule_3_3_1: true
+rhel9_rule_3_3_2: true
+rhel9_rule_3_3_3: true
+rhel9_rule_3_3_4: true
+rhel9_rule_3_3_5: true
+rhel9_rule_3_3_6: true
+rhel9_rule_3_3_7: false
+rhel9_rule_3_3_8: true
+rhel9_rule_3_3_9: true
+rhel9_rule_3_4_1_1: false
+rhel9_rule_3_4_1_2: false
+rhel9_rule_3_4_2_1: false
+rhel9_rule_3_4_2_2: false
+rhel9_rule_3_4_2_3: false
+rhel9_rule_3_4_2_4: false
+rhel9_rule_3_4_2_5: false
+rhel9_rule_3_4_2_6: false
+rhel9_rule_3_4_2_7: false
+
+### CIS Section 4
+rhel9_rule_4_1_1_1: false
+rhel9_rule_4_1_1_2: true
+rhel9_rule_4_1_1_3: true
+rhel9_rule_4_1_1_4: true
+rhel9_rule_4_1_2_1: true
+rhel9_rule_4_1_2_2: true
+rhel9_rule_4_1_2_3: false
+rhel9_rule_4_1_3_1: true
+rhel9_rule_4_1_3_2: false
+rhel9_rule_4_1_3_3: false
+rhel9_rule_4_1_3_4: false
+rhel9_rule_4_1_3_5: true
+rhel9_rule_4_1_3_6: false
+rhel9_rule_4_1_3_7: false
+rhel9_rule_4_1_3_8: true
+rhel9_rule_4_1_3_9: false
+rhel9_rule_4_1_3_10: false
+rhel9_rule_4_1_3_11: true
+rhel9_rule_4_1_3_12: true
+rhel9_rule_4_1_3_13: false
+rhel9_rule_4_1_3_14: false
+rhel9_rule_4_1_3_15: false
+rhel9_rule_4_1_3_16: false
+rhel9_rule_4_1_3_17: false
+rhel9_rule_4_1_3_18: false
+rhel9_rule_4_1_3_19: false
+rhel9_rule_4_1_3_20: false
+rhel9_rule_4_1_3_21: false
+rhel9_rule_4_1_4_1: false
+rhel9_rule_4_1_4_2: false
+rhel9_rule_4_1_4_3: false
+rhel9_rule_4_1_4_4: false
+rhel9_rule_4_1_4_5: false
+rhel9_rule_4_1_4_6: false
+rhel9_rule_4_1_4_7: false
+rhel9_rule_4_1_4_8: false
+rhel9_rule_4_1_4_9: false
+rhel9_rule_4_1_4_10: false
+rhel9_rule_4_2_1_1: true
+rhel9_rule_4_2_1_2: true
+rhel9_rule_4_2_1_3: true
+rhel9_rule_4_2_1_4: true
+rhel9_rule_4_2_1_5: false
+rhel9_rule_4_2_1_6: false
+rhel9_rule_4_2_1_7: false
+rhel9_rule_4_2_2_1_1: false
+rhel9_rule_4_2_2_1_2: false
+rhel9_rule_4_2_2_1_3: false
+rhel9_rule_4_2_2_1_4: false
+rhel9_rule_4_2_2_2: false
+rhel9_rule_4_2_2_3: true
+rhel9_rule_4_2_2_4: true
+rhel9_rule_4_2_2_5: false
+rhel9_rule_4_2_2_6: false
+rhel9_rule_4_2_2_7: false
+rhel9_rule_4_2_3: false
+rhel9_rule_4_3: false
+
+### CIS Section 5
+rhel9_rule_5_1_1: true
+rhel9_rule_5_1_2: true
+rhel9_rule_5_1_3: true
+rhel9_rule_5_1_4: true
+rhel9_rule_5_1_5: true
+rhel9_rule_5_1_6: true
+rhel9_rule_5_1_7: true
+rhel9_rule_5_1_8: true
+rhel9_rule_5_1_9: true
+rhel9_rule_5_2_1: true
+rhel9_rule_5_2_2: false
+rhel9_rule_5_2_3: false
+rhel9_rule_5_2_4: false
+rhel9_rule_5_2_5: true
+rhel9_rule_5_2_6: false
+rhel9_rule_5_2_7: false
+rhel9_rule_5_2_8: true
+rhel9_rule_5_2_9: true
+rhel9_rule_5_2_10: true
+rhel9_rule_5_2_11: true
+rhel9_rule_5_2_12: true
+rhel9_rule_5_2_13: true
+rhel9_rule_5_2_14: false
+rhel9_rule_5_2_15: true
+rhel9_rule_5_2_16: true
+rhel9_rule_5_2_17: true
+rhel9_rule_5_2_18: true
+rhel9_rule_5_2_19: true
+rhel9_rule_5_2_20: true
+rhel9_rule_5_3_1: false
+rhel9_rule_5_3_2: false
+rhel9_rule_5_3_3: false
+rhel9_rule_5_3_4: false
+rhel9_rule_5_3_5: false
+rhel9_rule_5_3_6: false
+rhel9_rule_5_3_7: false
+rhel9_rule_5_4_1: false
+rhel9_rule_5_4_2: false
+rhel9_rule_5_5_1: false
+rhel9_rule_5_5_2: false
+rhel9_rule_5_5_3: false
+rhel9_rule_5_5_4: false
+rhel9_rule_5_6_1_1: false
+rhel9_rule_5_6_1_2: false
+rhel9_rule_5_6_1_3: false
+rhel9_rule_5_6_1_4: false
+rhel9_rule_5_6_1_5: false
+rhel9_rule_5_6_2: false
+rhel9_rule_5_6_3: false
+rhel9_rule_5_6_4: false
+rhel9_rule_5_6_5: false
+rhel9_rule_5_6_6: false
+
+### CIS Section 6
+rhel9_rule_6_1_1: true
+rhel9_rule_6_1_2: true
+rhel9_rule_6_1_3: true
+rhel9_rule_6_1_4: true
+rhel9_rule_6_1_5: true
+rhel9_rule_6_1_6: true
+rhel9_rule_6_1_7: true
+rhel9_rule_6_1_8: true
+rhel9_rule_6_1_9: false
+rhel9_rule_6_1_10: false
+rhel9_rule_6_1_11: false
+rhel9_rule_6_1_12: false
+rhel9_rule_6_1_13: false
+rhel9_rule_6_1_14: false
+rhel9_rule_6_1_15: false
+rhel9_rule_6_2_1: false
+rhel9_rule_6_2_2: true
+rhel9_rule_6_2_3: false
+rhel9_rule_6_2_4: false
+rhel9_rule_6_2_5: false
+rhel9_rule_6_2_6: false
+rhel9_rule_6_2_7: false
+rhel9_rule_6_2_8: false
+rhel9_rule_6_2_9: false
+rhel9_rule_6_2_10: false
+rhel9_rule_6_2_11: false
+rhel9_rule_6_2_12: false
+rhel9_rule_6_2_13: true
+rhel9_rule_6_2_14: true
+rhel9_rule_6_2_15: true
+rhel9_rule_6_2_16: false
